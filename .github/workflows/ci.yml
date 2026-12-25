@@ -31,7 +31,7 @@ jobs:
       - run: |
           docker run --detach --rm --name avyentra-ci --publish 127.0.0.1:8000:8000 avyentra:ci
           trap 'docker stop avyentra-ci' EXIT
-          curl --retry 12 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8000/health
+          curl --retry 12 --retry-all-errors --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8000/health
           docker exec avyentra-ci python -m app.knowledge.cli demo > /dev/null
 
   deploy-to-render:
