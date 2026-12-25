@@ -33,8 +33,8 @@ def load_cases(split):
     return cases
 
 
-def seed(store):
-    for file in sorted((HERE / "corpus").glob("*.md")):
+def seed(store, corpus_folder=HERE / "corpus"):
+    for file in sorted(corpus_folder.glob("*.md")):
         tenant = "northport" if file.name.startswith("other-tenant-") else READER.tenant
         scope = "admin" if file.name.startswith("restricted-") else "all"
         raw = file.read_bytes()

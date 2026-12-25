@@ -29,7 +29,22 @@ MODELS = {
              "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201"),
         ],
     ),
+    "granite350m": (
+        "ibm-granite/granite-4.0-350m-GGUF", "e9eb7109c8415b16669bb0a2207c151babc4d18a",
+        [
+            ("granite-4.0-350m-Q4_K_M.gguf", "granite-4.0-350m-Q4_K_M.gguf",
+             "771c588a49607f274a2bba3185733607ebe6f74b996ab90e2d6bee0d98bcec52"),
+        ],
+    ),
+    "qwen35": (
+        "unsloth/Qwen3.5-0.8B-GGUF", "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+        [
+            ("Qwen3.5-0.8B-Q4_K_M.gguf", "Qwen3.5-0.8B-Q4_K_M.gguf",
+             "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"),
+        ],
+    ),
 }
+LOCAL_COMPARE = ("smollm2", "granite350m", "qwen35")
 
 
 def get_file(url: str, target: Path, expected: str):
@@ -58,9 +73,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path(".workspace/models"))
     parser.add_argument("--with-llm", action="store_true", help="Also download the 386 MB local model.")
+    parser.add_argument("--compare-llms", action="store_true", help="Download all three selectors (about 1.16 GB).")
     args = parser.parse_args()
     for model, (repository, revision, files) in MODELS.items():
-        if model == "smollm2" and not args.with_llm:
+        if model in LOCAL_COMPARE and not (args.compare_llms or model == "smollm2" and args.with_llm):
             continue
         folder = args.out / model
         folder.mkdir(parents=True, exist_ok=True)
