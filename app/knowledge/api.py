@@ -1,0 +1,348 @@
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+import json
+import logging
+import os
+from pathlib import Path
+import re
+from threading import Lock
+from time import monotonic, perf_counter
+from typing import Annotated, Literal
+from urllib.parse import quote
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, StringConstraints
+from starlette.concurrency import run_in_threadpool
+
+from app.knowledge.answer import OpenAISelector, answer_question
+from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extract
+from app.knowledge.models import CrossEncoder, MiniLM
+from app.knowledge.ranking import Ranker
+from app.knowledge.store import Conflict, Principal, Store
+
+
+ROOT = Path(__file__).resolve().parents[2]
+LOGGER = logging.getLogger("avyentra.knowledge")
+Category = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40, pattern=r"^[a-z0-9-]+$")]
+DocumentId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
+Mode = Literal["exact", "sparse", "dense", "hybrid", "rerank"]
+Scope = Literal["all", "editor", "admin"]
+TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{43}")
+
+
+class RequestModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Question(RequestModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+    category: Category | None = None
+    mode: Mode | None = None
+
+
+class Feedback(RequestModel):
+    helpful: bool
+
+
+class Citation(BaseModel):
+    document: DocumentId
+    version: int
+    position: int
+    source: str
+    section: str | None
+    page: int | None
+    quote: str
+
+
+class Answer(BaseModel):
+    id: DocumentId
+    status: Literal["answered", "clarify", "insufficient_evidence"]
+    answer: str
+    citations: list[Citation]
+
+
+class WriteResult(BaseModel):
+    id: DocumentId
+    version: int
+    duplicate: bool
+
+
+class RateLimit:
+    """Bound the authenticated per-user request rate in a single API process."""
+
+    def __init__(self, limit: int):
+        self.limit = limit
+        self.lock = Lock()
+        self.windows = defaultdict(deque)
+
+    def check(self, key: tuple[str, str]):
+        now = monotonic()
+        with self.lock:
+            if len(self.windows) >= 1024:
+                self.windows = defaultdict(
+                    deque, {entry: hits for entry, hits in self.windows.items() if hits[-1] > now - 60},
+                )
+                if len(self.windows) >= 1024 and key not in self.windows:
+                    raise HTTPException(429, "Request limit reached.", headers={"Retry-After": "60"})
+            hits = self.windows[key]
+            while hits and hits[0] <= now - 60:
+                hits.popleft()
+            if len(hits) >= self.limit:
+                raise HTTPException(429, "Request limit reached.", headers={"Retry-After": "60"})
+            hits.append(now)
+
+
+def selector_from_env():
+    provider = os.getenv("AVYENTRA_PROVIDER", "extractive")
+    if provider == "extractive":
+        return None
+    if provider == "local":
+        return OpenAISelector(
+            os.getenv("AVYENTRA_MODEL", "smollm2-360m"), os.getenv("AVYENTRA_LOCAL_KEY", "local"),
+            os.getenv("AVYENTRA_LOCAL_URL", "http://127.0.0.1:18119/v1"), (0.0, 0.0),
+        )
+    if provider == "openai":
+        key = os.getenv("OPENAI_API_KEY")
+        if not key:
+            raise RuntimeError("The OpenAI provider requires OPENAI_API_KEY.")
+        rates = os.getenv("AVYENTRA_USD_PER_MILLION")
+        pricing = tuple(map(float, rates.split(","))) if rates else None
+        if pricing is not None and (len(pricing) != 2 or not all(0 <= rate < 1_000_000 for rate in pricing)):
+            raise ValueError("Provide two nonnegative OpenAI rates per million tokens.")
+        return OpenAISelector(os.getenv("AVYENTRA_MODEL", "gpt-4o-mini"), key, rates_per_million=pricing)
+    raise RuntimeError("AVYENTRA_PROVIDER must be extractive, local or openai.")
+
+
+def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.store = Store(database or os.getenv("AVYENTRA_DB", ".workspace/knowledge.db"))
+        dense_path = os.getenv("AVYENTRA_DENSE_DIR")
+        rerank_path = os.getenv("AVYENTRA_RERANK_DIR")
+        app.state.embedder = MiniLM(dense_path) if dense_path else None
+        app.state.reranker = CrossEncoder(rerank_path) if rerank_path else None
+        app.state.selector = selector_from_env()
+        app.state.mode = os.getenv("AVYENTRA_RETRIEVAL", "sparse")
+        if app.state.mode not in ("exact", "sparse", "dense", "hybrid", "rerank"):
+            raise RuntimeError("AVYENTRA_RETRIEVAL is invalid.")
+        if app.state.mode in ("dense", "hybrid", "rerank") and not app.state.embedder:
+            raise RuntimeError("Set AVYENTRA_DENSE_DIR for dense or fused retrieval.")
+        if app.state.mode == "rerank" and not app.state.reranker:
+            raise RuntimeError("Set AVYENTRA_RERANK_DIR for cross-encoder retrieval.")
+        yield
+
+    app = FastAPI(title="Avyentra Knowledge Workspace", version="0.1.0", lifespan=lifespan)
+    bearer = HTTPBearer(auto_error=False)
+    limiter = RateLimit(requests_per_minute)
+
+    @app.middleware("http")
+    async def protected_response(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        if request.url.path.startswith("/workspace/"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+            )
+        return response
+
+    @app.exception_handler(Conflict)
+    async def conflict_handler(_request, error):
+        return JSONResponse({"detail": str(error)}, status_code=409)
+
+    def identity(request: Request, credentials=Depends(bearer)) -> Principal:
+        token = credentials.credentials if isinstance(credentials, HTTPAuthorizationCredentials) else ""
+        principal = request.app.state.store.authenticate(token) if TOKEN_PATTERN.fullmatch(token) else None
+        if principal is None:
+            raise HTTPException(401, "A valid workspace token is required.", headers={"WWW-Authenticate": "Bearer"})
+        limiter.check((principal.tenant, principal.user))
+        return principal
+
+    def require_role(principal: Principal, *roles: str):
+        if principal.role not in roles:
+            raise HTTPException(403, "You do not have permission for this action.")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return RedirectResponse("/workspace/")
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    @app.get("/api/me")
+    def me(principal: Principal = Depends(identity)):
+        return principal
+
+    @app.get("/api/documents")
+    def documents(request: Request, principal: Principal = Depends(identity)):
+        return request.app.state.store.list_documents(principal)
+
+    @app.get("/api/documents/{document}/source")
+    def download(
+        document: DocumentId, request: Request, version: int | None = Query(None, ge=1),
+        principal: Principal = Depends(identity),
+    ):
+        store = request.app.state.store
+        row = store.source(principal, document, version)
+        if row is None:
+            raise HTTPException(404, "Document not found.")
+        store.audit(principal, "document.downloaded", {"document": document, "version": row["number"]})
+        return Response(
+            row["raw"], media_type="application/octet-stream",
+            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(row['filename'], safe='')}"},
+        )
+
+    def save(
+        store: Store, principal: Principal, filename: str, raw: bytes, category: str, scope: str,
+        size: int, overlap: int, **revision,
+    ):
+        try:
+            if filename in {".", ".."} or any(char in '/\\:' or ord(char) < 32 for char in filename):
+                raise InvalidDocument("Use a filename without path components.")
+            passages = chunk(extract(filename, raw), size, overlap)
+            return store.save_document(principal, filename, raw, category, scope, passages, size, overlap, **revision)
+        except (InvalidDocument, ValueError) as error:
+            if isinstance(error, Conflict):
+                raise
+            store.audit(principal, "document.ingest_failed", {"type": type(error).__name__})
+            raise HTTPException(422, str(error)) from error
+        except KeyError as error:
+            raise HTTPException(404, "Document not found.") from error
+        except PermissionError as error:
+            raise HTTPException(403, "You do not have permission for this action.") from error
+
+    async def receive(request):
+        if request.headers.get("content-type", "").partition(";")[0] != "application/octet-stream":
+            raise HTTPException(415, "Send the file as application/octet-stream.")
+        raw = bytearray()
+        async for part in request.stream():
+            if len(raw) + len(part) > MAX_UPLOAD_BYTES:
+                raise HTTPException(413, "File size exceeds 5 MiB.")
+            raw.extend(part)
+        return bytes(raw)
+
+    @app.post("/api/documents", response_model=WriteResult)
+    async def upload(
+        request: Request, filename: Annotated[str, Query(min_length=1, max_length=180)],
+        category: Category = "general", scope: Scope = "all",
+        size: int = Query(105, ge=30, le=220), overlap: int = Query(18, ge=0, le=219),
+        principal: Principal = Depends(identity),
+    ):
+        require_role(principal, "admin" if scope == "admin" else "editor", "admin")
+        raw = await receive(request)
+        return await run_in_threadpool(
+            save, request.app.state.store, principal, filename, raw, category, scope, size, overlap,
+        )
+
+    @app.put("/api/documents/{document}", response_model=WriteResult)
+    async def update(
+        document: DocumentId, request: Request, filename: Annotated[str, Query(min_length=1, max_length=180)],
+        expected: Annotated[int, Query(ge=1)], category: Category = "general", scope: Scope = "all",
+        size: int = Query(105, ge=30, le=220), overlap: int = Query(18, ge=0, le=219),
+        principal: Principal = Depends(identity),
+    ):
+        require_role(principal, "editor", "admin")
+        store = request.app.state.store
+        current = await run_in_threadpool(store.source, principal, document)
+        if not current:
+            raise HTTPException(404, "Document not found.")
+        if principal.role != "admin" and scope != current["scope"]:
+            raise HTTPException(403, "Changing an existing document's access requires an administrator.")
+        raw = await receive(request)
+        return await run_in_threadpool(
+            save, store, principal, filename, raw, category, scope, size, overlap,
+            document=document, expected=expected,
+        )
+
+    @app.patch("/api/documents/{document}/metadata", response_model=WriteResult)
+    def metadata(
+        document: DocumentId, request: Request, expected: Annotated[int, Query(ge=1)],
+        category: Category = "general", scope: Scope = "all",
+        principal: Principal = Depends(identity),
+    ):
+        require_role(principal, "admin")
+        store = request.app.state.store
+        current = store.source(principal, document)
+        if not current:
+            raise HTTPException(404, "Document not found.")
+        return save(
+            store, principal, current["filename"], current["raw"], category, scope,
+            current["size"], current["overlap"], document=document, expected=expected,
+        )
+
+    @app.post("/api/documents/{document}/reindex", response_model=WriteResult)
+    def reindex(
+        document: DocumentId, request: Request, expected: Annotated[int, Query(ge=1)],
+        principal: Principal = Depends(identity),
+    ):
+        require_role(principal, "editor", "admin")
+        store = request.app.state.store
+        current = store.source(principal, document)
+        if not current:
+            raise HTTPException(404, "Document not found.")
+        if current["current"] != expected:
+            raise Conflict("The document changed. Refresh and retry.")
+        return save(
+            store, principal, current["filename"], current["raw"], current["category"], current["scope"],
+            current["size"], current["overlap"], document=document, expected=expected, reindex=True,
+        )
+
+    @app.delete("/api/documents/{document}", status_code=204)
+    def delete(
+        document: DocumentId, request: Request, expected: Annotated[int, Query(ge=1)],
+        principal: Principal = Depends(identity),
+    ):
+        require_role(principal, "admin")
+        if not request.app.state.store.delete(principal, document, expected):
+            raise HTTPException(404, "Document not found.")
+
+    @app.post("/api/ask", response_model=Answer)
+    def ask(payload: Question, request: Request, principal: Principal = Depends(identity)):
+        state = request.app.state
+        mode = payload.mode or state.mode
+        if mode in ("dense", "hybrid", "rerank") and not state.embedder:
+            raise HTTPException(422, "Dense retrieval is not configured.")
+        if mode == "rerank" and not state.reranker:
+            raise HTTPException(422, "The reranker is not configured.")
+        started = perf_counter()
+        try:
+            evidence = state.store.corpus(principal, payload.category)
+            ranker = Ranker(evidence, state.embedder, state.reranker)
+            result, telemetry = answer_question(payload.question, ranker, mode, state.selector)
+        except Exception as error:
+            state.store.audit(principal, "answer.failed", {"type": type(error).__name__, "mode": mode})
+            LOGGER.warning("answer.failed type=%s mode=%s", type(error).__name__, mode)
+            raise HTTPException(503, "The answer service is temporarily unavailable.") from None
+        telemetry.update(status=result["status"], total_ms=round((perf_counter() - started) * 1000, 3))
+        return {"id": state.store.save_answer(principal, result, telemetry), **result}
+
+    @app.get("/api/history", response_model=list[Answer])
+    def history(request: Request, principal: Principal = Depends(identity)):
+        return request.app.state.store.history(principal)
+
+    @app.put("/api/history/{answer}/feedback", status_code=204)
+    def feedback(answer: DocumentId, payload: Feedback, request: Request, principal: Principal = Depends(identity)):
+        if not request.app.state.store.feedback(principal, answer, payload.helpful):
+            raise HTTPException(404, "Answer not found.")
+
+    @app.get("/api/admin/events")
+    def events(request: Request, principal: Principal = Depends(identity)):
+        require_role(principal, "admin")
+        return request.app.state.store.events(principal)
+
+    @app.get("/api/admin/evaluation")
+    def evaluation(principal: Principal = Depends(identity)):
+        require_role(principal, "admin")
+        report = Path(os.getenv("AVYENTRA_EVALUATION_REPORT", ROOT / "evaluation/results/heldout.json"))
+        if not report.is_file():
+            raise HTTPException(404, "No evaluation report is configured.")
+        return json.loads(report.read_text(encoding="utf-8"))
+
+    app.mount("/workspace", StaticFiles(directory=ROOT / "frontend/knowledge", html=True), name="workspace")
+    return app

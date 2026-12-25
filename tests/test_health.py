@@ -1,18 +1,11 @@
-import os
-
-os.environ.setdefault("OPENAI_API_KEY", "test-key")
-
 from fastapi.testclient import TestClient
-from main import app
 
-client = TestClient(app)
+from app.knowledge.api import create_app
 
 
-def test_health_endpoint():
-    response = client.get("/health")
-
+def test_health_endpoint(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with TestClient(create_app(tmp_path / "workspace.db")) as client:
+        response = client.get("/health")
     assert response.status_code == 200
-
-    data = response.json()
-
-    assert data["status"] == "ok"
+    assert response.json()["status"] == "ok"

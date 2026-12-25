@@ -1,17 +1,13 @@
 FROM python:3.12-slim
 
 WORKDIR /app
-
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 AVYENTRA_DB=/workspace/state/knowledge.db
 COPY requirements.txt .
-
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
-
+RUN pip install --no-cache-dir -r requirements.txt \
+    && groupadd --system avyentra \
+    && useradd --system --gid avyentra avyentra \
+    && install -d -o avyentra -g avyentra /workspace/state
 COPY . .
-
+USER avyentra
 EXPOSE 8000
-
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

@@ -22,6 +22,8 @@ venv/
 
 # Database files
 *.db
+.workspace/
+reports/
 
 # Chroma Vector Database
 data/vector_store/

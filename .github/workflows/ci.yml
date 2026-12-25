@@ -2,68 +2,44 @@ name: Enterprise AI Platform CI/CD
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   test-and-build:
-    name: Test and Build
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: "pip"
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Verify Python syntax
-        run: |
-          python -m compileall app main.py
-
-      - name: Verify FastAPI application
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          python -c "from main import app; print(app.title, app.version)"
-
-      - name: Run automated tests
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          python -m pytest tests -q
-
-      - name: Build Docker image
-        run: |
-          docker build -t enterprise-ai-platform:ci .
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m compileall -q app evaluation main.py legacy_main.py
+      - run: python -c "from main import app; print(app.title, app.version)"
+      - run: python -m pytest tests -q
+      - run: python -m evaluation.benchmark --split heldout --repeats 1 --gate --out reports/heldout.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heldout-offline-evaluation
+          path: reports/heldout.json
+      - run: docker build -t avyentra:ci .
+      - run: |
+          docker run --detach --rm --name avyentra-ci --publish 127.0.0.1:8000:8000 avyentra:ci
+          trap 'docker stop avyentra-ci' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8000/health
+          docker exec avyentra-ci python -m app.knowledge.cli demo > /dev/null
 
   deploy-to-render:
-    name: Deploy to Render
     runs-on: ubuntu-latest
     needs: test-and-build
-
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AVYENTRA_ENABLE_RENDER == 'true'
     steps:
       - name: Trigger Render deployment
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          curl --fail --show-error --silent \
-            --request POST \
-            "$RENDER_DEPLOY_HOOK_URL"
+        run: curl --fail --show-error --silent --request POST "$RENDER_DEPLOY_HOOK_URL"
