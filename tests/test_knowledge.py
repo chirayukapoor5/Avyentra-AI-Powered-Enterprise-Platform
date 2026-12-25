@@ -187,3 +187,48 @@ def test_rate_limit_and_token_revocation(tmp_path):
         assert client.get("/api/documents", headers=headers).status_code == 429
         assert store.revoke("plant", "alice") == 1
         assert client.get("/api/me", headers=headers).status_code == 401
+
+
+def test_composite_answer_requires_every_authorized_part(workspace):
+    client, _, accounts = workspace
+    admin, reader = accounts["admin"], accounts["reader"]
+    assert upload(
+        client, admin, b"# Opal hours\n\nThe Opal office closes at 17:20.",
+        filename="office.md",
+    ).status_code == 200
+    assert upload(
+        client, admin, b"# Cobalt loans\n\nStaff may borrow the Cobalt laptop for seven business days.",
+        filename="loaners.md",
+    ).status_code == 200
+    assert upload(
+        client, admin, b"# Private Juno access\n\nThe Juno access code is PROTECTED-491.",
+        filename="juno.md", scope="admin",
+    ).status_code == 200
+    result = ask(client, reader, "When does the Opal office close and how many days can I borrow the Cobalt laptop?").json()
+    assert result["status"] == "answered"
+    assert [citation["source"] for citation in result["citations"]] == ["office.md", "loaners.md"]
+    assert "17:20" in result["answer"] and "seven business days" in result["answer"]
+    refused = ask(client, reader, "When does the Opal office close and what is the private Juno access code?").json()
+    assert refused["status"] == "insufficient_evidence"
+    assert refused["citations"] == [] and "PROTECTED-491" not in str(refused)
+
+
+def test_faceted_selector_rejects_ids_from_the_wrong_part():
+    class WrongGroupSelector:
+        model = "test-double"
+
+        def select_facets(self, question, parts, option_count):
+            assert len(parts) == 2 and option_count == 2
+            return Selection([2, 1])
+
+    evidence = [
+        Evidence("office", 1, 1, "office.md", "general", "The Opal office closes at 17:20.", "Opal", None),
+        Evidence("loans", 1, 1, "loan.md", "general", "The Cobalt laptop is loaned for seven business days.", "Cobalt", None),
+    ]
+    result, telemetry = answer_question(
+        "When does the Opal office close? How long is a Cobalt laptop loan?",
+        Ranker(evidence), "sparse", WrongGroupSelector(),
+    )
+    assert result["status"] == "insufficient_evidence"
+    assert result["citations"] == []
+    assert telemetry["facet_count"] == 2
