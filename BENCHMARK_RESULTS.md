@@ -1,5 +1,7 @@
 # Benchmark results
 
+These results describe the original pipeline. The latest cross-document scores use the preceding PR revision as a control on a new set of questions. [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
+
 The measured comparison uses 99 held-out questions on the same laptop, with identical corpora, source labels and rank depth across retrieval modes. The reproducible machine-readable data and package/model details are linked at the bottom.
 
 ## Retrieval

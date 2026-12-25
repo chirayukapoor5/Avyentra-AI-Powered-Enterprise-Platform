@@ -34,6 +34,8 @@ llama-server -m .workspace/models/smollm2/smollm2-360m-instruct-q8_0.gguf --host
 
 Get `llama-server` from the official [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases). The evaluation used [build b13710](https://github.com/ggml-org/llama.cpp/releases/tag/b13710). On a shared machine, add a llama.cpp API key and configure `AVYENTRA_LOCAL_KEY`. Keep the inference listener private.
 
+For the three-model comparison, run `python -m evaluation.fetch_models --compare-llms` and follow the [multi-document benchmark commands](MULTIDOC_BENCHMARK.md). For use in the workspace, run the chosen GGUF in llama.cpp with `--host 127.0.0.1 --port 18119 --ctx-size 4096 --reasoning off`. Set `AVYENTRA_PROVIDER=local` and match `AVYENTRA_MODEL` to the server's `--alias`.
+
 | Variable | Meaning |
 | --- | --- |
 | `AVYENTRA_RETRIEVAL` | `sparse` by default, or `exact`, `dense`, `hybrid`, `rerank` |

@@ -6,7 +6,21 @@ Avyentra lets employees ask questions about company procedures and check the sou
 
 This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
-## Measured quality and efficiency
+## Multi-document improvement and free local models
+
+On **41 fresh held-out questions** from a separate 14-document corpus, complete answers improved from **12/32 (37.50%)** to **23/32 (71.88%)**, a **34.38 percentage-point gain**. Appropriate abstention improved from **2/9 to 8/9**. Citation relevance rose from **71.21% to 91.94%**. P95 answer-pipeline latency increased from **0.286 ms to 0.667 ms** on the same laptop, an increase of **0.381 ms** or **133.43%**.
+
+| Answer pipeline | Complete answers | Appropriate abstentions | P95 |
+| --- | ---: | ---: | ---: |
+| Previous extractive | 12/32 | 2/9 | 0.286 ms |
+| **New extractive default** | **23/32** | **8/9** | **0.667 ms** |
+| Qwen3.5 0.8B Q4_K_M | 16/32 | 8/9 | 2,597 ms |
+| IBM Granite 4.0 350M Q4_K_M | 5/32 | 8/9 | 981 ms |
+| SmolLM2-360M Q8_0 | 5/32 | 8/9 | 2,540 ms |
+
+Qwen was the highest-scoring local model and Granite had the lowest model latency. Each ran through llama.cpp on CPU with **$0 in inference API fees**. The extractive path stays the default. One case with a missing second subject still received an answer. The report includes token totals, exact timings, earlier SmolLM2 results and commands to reproduce the comparison. [Multi-document report](MULTIDOC_BENCHMARK.md) · [Raw results](evaluation/multidoc/results.json)
+
+## Original retrieval and answer benchmark
 
 The corpus contains 22 mostly synthetic documents. The benchmark defines 131 questions across 32 development and 99 held-out cases. Retrieval quality uses the 80 held-out questions with labeled evidence. Retrieval latency uses five passes over all 99 held-out questions on an Intel Core i5-10300H CPU.
 
@@ -20,7 +34,7 @@ The corpus contains 22 mostly synthetic documents. The benchmark defines 131 que
 
 - **Quality improvement.** Hybrid raised Recall@5 by **3.13 percentage points** over BM25, a **3.27% relative increase**. The cross-encoder raised MRR@5 from 0.9271 to 0.9542 compared with hybrid and lowered Recall@5 by 0.63 points.
 - **Retrieval efficiency.** BM25 had **95.75% lower P95 retrieval latency** than hybrid and **99.88% lower** P95 than reranking on this corpus. Its speed and retained recall make it the local default.
-- **Answer correctness.** The default extractive selector scored **62/99 (62.63%)**. A real SmolLM2-360M CPU run using the same BM25 retrieval scored **45/99 (45.45%)**. The extractive lead was **17.17 percentage points**. Multi-document correctness was **0/10** for extractive and **1/10** for SmolLM2.
+- **Answer correctness at the preceding PR revision.** Extractive selection scored **62/99 (62.63%)**. A real SmolLM2-360M CPU run using the same BM25 retrieval scored **45/99 (45.45%)**. The extractive lead was **17.17 percentage points**. That revision scored **0/10** for extractive and **1/10** for SmolLM2 on the original multi-document cases.
 - **Citation accuracy and abstention.** The extractive selector produced **81.71%** relevant citations and correctly abstained or requested clarification on **18/19** cases. SmolLM2 had **73.68%** citation accuracy and **19/19** appropriate abstentions. All returned quotes matched their cited passages.
 - **Access and cost.** Each selector exposed **0/6** labeled unauthorized markers and **0/4** instruction-fixture markers. SmolLM2 made 76 reported model calls using 9,949 input tokens and 1,174 output tokens. Local provider fees were **$0**. Electricity and hardware costs were outside the measurement.
 
@@ -40,7 +54,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 
 For Docker Compose, optional local models and the separate inherited prototype, see the [deployment guide](DEPLOYMENT_GUIDE.md). Developers can use [local OpenAPI](http://127.0.0.1:8000/docs) and run `python -m pytest tests -q`.
 
-Local verification passed 10 automated tests, Docker startup and a Chromium workflow covering document upload, citation download and permission changes. [Verification details](EVALUATION_REPORT.md#workspace-verification)
+The current branch passes 12 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. A Qwen server also returned a two-source answer through FastAPI in the follow-up. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
 
 ## Engineering and review
 

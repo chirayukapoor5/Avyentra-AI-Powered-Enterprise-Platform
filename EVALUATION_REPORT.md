@@ -1,5 +1,7 @@
 # Evaluation methodology and verification
 
+This report describes the original 131-question benchmark. The follow-up evaluates compound questions on independently frozen Harbor documents and queries. [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
+
 ## Dataset and scoping
 
 The checked-in dataset has 131 independently specified question labels. The 32-question development split was used for initial checks and guardrails. The 99-question held-out split has 58 factual, 10 multi-document, five ambiguous, eight unanswerable, five current/historical or conflicting, six unauthorized, four document-instruction and three metadata-filter cases. They use 22 source files, including one public NIST paraphrase. The reader can see 20 documents and 78 passages. Gold evidence keys identify file and section. Expected facts and prohibited fixture markers are recorded independently of the outputs of the tested pipeline. Questions are disjoint across splits. The source documents are shared. [Dataset](evaluation/) · [Provenance](CONTRIBUTIONS.md)
