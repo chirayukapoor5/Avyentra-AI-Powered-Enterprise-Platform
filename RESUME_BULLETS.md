@@ -1,0 +1,10 @@
+# Resume-ready evidence
+
+Use these as descriptions of the AI-assisted work after reviewing the branch and being able to explain and reproduce the implementation. Cite the published change with any claims.
+
+- Built an AI-assisted FastAPI knowledge workspace with tenant-scoped retrieval, document access roles, versioned ingestion across four formats and downloadable citations.
+- Evaluated five retrieval strategies on 131 source-labeled questions, including a 99-question held-out split. Measured 98.75% Recall@5 for hybrid retrieval versus 95.63% for BM25, while retaining BM25 as the default for 95.75% lower P95 retrieval latency.
+- Compared extractive evidence selection against a real quantized local language model with no hosted API fees. Measured 62.63% versus 45.45% held-out correctness and disclosed the multi-document and current-policy failure rates.
+- Added local Docker and GitHub Actions verification, permission and update regression tests, an audit trail and a browser workflow for document ingestion, cited answers and feedback.
+
+[Benchmarks](BENCHMARK_RESULTS.md) · [Authorship and provenance](CONTRIBUTIONS.md)

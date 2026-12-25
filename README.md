@@ -1,105 +1,51 @@
-# Avyentra AI Platform
+# Avyentra Knowledge Workspace
 
-Production-oriented retrieval-augmented generation (RAG) portfolio adaptation.
+Avyentra lets employees ask questions about company procedures and check the source for each answer. An employee can find where to get a temporary badge, see the relevant policy excerpt, and open the original document. Access is limited to the organization and documents associated with the employee’s account.
 
 [![CI workflow](https://github.com/chirayukapoor5/Avyentra-AI-Powered-Enterprise-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/chirayukapoor5/Avyentra-AI-Powered-Enterprise-Platform/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi)
-![Docker](https://img.shields.io/badge/Docker-container-2496ED?logo=docker)
 
-## Project provenance and contribution scope
+This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
-Avyentra is a repository maintained under [chirayukapoor5](https://github.com/chirayukapoor5), with branding and documentation changes to the [Enterprise AI Platform repository by aramradif](https://github.com/aramradif/Enterprise-AI-Platform). Credit for the upstream implementation belongs to its original contributors.
+## Measured quality and efficiency
 
-The initial import includes the RAG application, frontend, Docker configuration, CI/CD workflow and health test. A source comparison found identical Git blobs for `main.py`, `app/services/rag_service.py`, `frontend/js/api.js`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` and `tests/test_health.py`. Repository ownership and an import commit do not establish original implementation authorship.
+The corpus contains 22 mostly synthetic documents. The benchmark defines 131 questions across 32 development and 99 held-out cases. Retrieval quality uses the 80 held-out questions with labeled evidence. Retrieval latency uses five passes over all 99 held-out questions on an Intel Core i5-10300H CPU.
 
-Documented repository-specific changes include branding and README updates. See the [commit history](https://github.com/chirayukapoor5/Avyentra-AI-Powered-Enterprise-Platform/commits/main/) for the actual change record. Additional engineering contributions should be assessed from their individual diffs and test evidence, not attributed to the maintainer solely because they appear in this repository.
+| Retrieval | Recall@5 | Precision@5 | MRR@5 | P50 | P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Exact phrase control | 0.00% | 0.00% | 0.0000 | 0.051 ms | 0.080 ms |
+| BM25 baseline and default | 95.63% | 21.50% | 0.9188 | 0.121 ms | 0.201 ms |
+| MiniLM dense | 97.50% | 21.75% | 0.9240 | 3.151 ms | 4.816 ms |
+| Hybrid BM25 + dense with RRF | **98.75%** | 22.00% | 0.9271 | 3.071 ms | 4.736 ms |
+| Hybrid + cross-encoder | 98.13% | 22.00% | **0.9542** | 77.790 ms | 169.784 ms |
 
-## What the inherited implementation demonstrates
+- **Quality improvement.** Hybrid raised Recall@5 by **3.13 percentage points** over BM25, a **3.27% relative increase**. The cross-encoder raised MRR@5 from 0.9271 to 0.9542 compared with hybrid and lowered Recall@5 by 0.63 points.
+- **Retrieval efficiency.** BM25 had **95.75% lower P95 retrieval latency** than hybrid and **99.88% lower** P95 than reranking on this corpus. Its speed and retained recall make it the local default.
+- **Answer correctness.** The default extractive selector scored **62/99 (62.63%)**. A real SmolLM2-360M CPU run using the same BM25 retrieval scored **45/99 (45.45%)**. The extractive lead was **17.17 percentage points**. Multi-document correctness was **0/10** for extractive and **1/10** for SmolLM2.
+- **Citation accuracy and abstention.** The extractive selector produced **81.71%** relevant citations and correctly abstained or requested clarification on **18/19** cases. SmolLM2 had **73.68%** citation accuracy and **19/19** appropriate abstentions. All returned quotes matched their cited passages.
+- **Access and cost.** Each selector exposed **0/6** labeled unauthorized markers and **0/4** instruction-fixture markers. SmolLM2 made 76 reported model calls using 9,949 input tokens and 1,174 output tokens. Local provider fees were **$0**. Electricity and hardware costs were outside the measurement.
 
-- FastAPI REST endpoints for retrieval, streaming, sessions and request logs.
-- Hybrid semantic and keyword retrieval with ChromaDB and OpenAI embeddings.
-- GPT-4o-mini integration, conversation memory and source citations.
-- Evaluation and observability fields for latency, token counts and estimated costs.
-- HTML/CSS/JavaScript frontend and local API integration.
-- Docker and Docker Compose configuration.
-- A GitHub Actions workflow for syntax checks, application import, pytest, image build and a conditional Render deployment hook.
+These measurements cover the workspace benchmark. The inherited OpenAI-backed pipeline had no credentialed run, so no end-to-end speedup or quality gain is claimed against it. Warm retrieval timing excludes index construction, HTTP, browser rendering and LLM work. See the [benchmark results](BENCHMARK_RESULTS.md), [methodology](EVALUATION_REPORT.md) and [raw held-out report](evaluation/results/heldout.json).
 
-These are features of the codebase, not a claim that the Avyentra maintainer independently authored or operated all of them.
-
-## Architecture
-
-The inherited architecture separates the web client, FastAPI endpoints, RAG orchestration, retrieval, conversation management and logging. See the [upstream repository](https://github.com/aramradif/Enterprise-AI-Platform) for its original diagrams and screenshots.
-
-```text
-Web client -> FastAPI -> RAG service -> Hybrid retrieval -> ChromaDB
-                            |               |
-                            |               +-> Retrieved context
-                            +-> Conversation memory -> OpenAI
-                            +-> Evaluation / request logs
-```
-
-## Run locally
-
-Python 3.12 matches the checked-in Dockerfile and CI configuration.
+## Five-minute demo after setup
 
 ```bash
-git clone https://github.com/chirayukapoor5/Avyentra-AI-Powered-Enterprise-Platform.git
-cd Avyentra-AI-Powered-Enterprise-Platform
-python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows PowerShell instead: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m app.knowledge.cli demo
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Copy `.env.example` to `.env` and supply your own required configuration, including an OpenAI API key for provider-backed functionality. Do not commit credentials. Then run:
+1. Open [the workspace](http://127.0.0.1:8000/workspace/) and sign in with the demo reader token printed by the CLI.
+2. Ask **“Where do I collect a temporary badge if I forgot mine?”** Open the source next to the excerpt and select **Helpful**.
+3. Ask **“What is the policy?”** to see a clarification. Sign out and use the admin token to upload a small file, change its access, and inspect activity and benchmark results.
 
-```bash
-uvicorn main:app --reload
-```
+For Docker Compose, optional local models and the separate inherited prototype, see the [deployment guide](DEPLOYMENT_GUIDE.md). Developers can use [local OpenAPI](http://127.0.0.1:8000/docs) and run `python -m pytest tests -q`.
 
-Local endpoints: [Swagger UI](http://127.0.0.1:8000/docs) and [health](http://127.0.0.1:8000/health). The frontend is configured for the local API at port 8000 and can be served separately from the repository root (for example, using VS Code Live Server).
+Local verification passed 10 automated tests, Docker startup and a Chromium workflow covering document upload, citation download and permission changes. [Verification details](EVALUATION_REPORT.md#workspace-verification)
 
-Docker build:
+## Engineering and review
 
-```bash
-docker build -t avyentra:local .
-docker run --rm --env-file .env -p 8000:8000 avyentra:local
-```
+- [Baseline audit](docs/BASELINE_AUDIT.md) and [before-and-after architecture](ARCHITECTURE.md)
+- [Security model](SECURITY.md), [deployment guide](DEPLOYMENT_GUIDE.md) and [known limitations](KNOWN_LIMITATIONS.md)
+- [Contributions and provenance](CONTRIBUTIONS.md), [interview preparation](INTERVIEW_PREPARATION.md) and [resume evidence](RESUME_BULLETS.md)
 
-## Verification and deployment status
-
-| Item | Evidence / status |
-| --- | --- |
-| CI configuration | [Repository workflow](.github/workflows/ci.yml) |
-| Automated test | [Health endpoint test](tests/test_health.py) |
-| CI execution | [This repository's workflow runs](https://github.com/chirayukapoor5/Avyentra-AI-Powered-Enterprise-Platform/actions/workflows/ci.yml); successful execution not independently established in the documentation audit |
-| Docker runtime | [Dockerfile](Dockerfile); build/run not independently verified in the documentation audit |
-| Render deployment | Conditional deployment hook configured; credentials, service ownership and successful deployment not verified |
-| Public demo | No independently verified Avyentra-owned deployment currently documented |
-
-Run the checked-in automated test suite locally:
-
-```bash
-python -m compileall app main.py
-python -m pytest tests -q
-```
-
-The workflow uses Python 3.12 and attempts tests and a Docker build before calling a Render deployment hook on pushes to main. It requires repository-specific configuration and secrets. A configured hook does not establish a successful deployment or a production-grade operating environment.
-
-The Render URL previously listed in this README also appears in the upstream README. It is not presented as an Avyentra-owned service. No third-party endpoint, CI run, screenshot or benchmark is evidence of independent Avyentra deployment.
-
-## Next engineering milestones (not completed)
-
-- Confirm upstream licensing and permissions.
-- Add original, independently reviewable engineering changes with unit and integration tests.
-- Establish successful CI runs within this repository.
-- Configure an independently controlled deployment with post-deployment smoke tests.
-- Document measured reliability and performance, including test environment and limitations.
-
-## License and attribution
-
-The upstream README describes the project as MIT-licensed, but no standalone LICENSE, LICENSE.md or LICENSE.txt was located in either repository during the documentation audit. The previous MIT badge is therefore not used as independent confirmation of licensing. Confirm the applicable license and preserve any required copyright and permission notices before further redistribution or deployment. This README does not grant new rights over upstream code.
-
-Upstream project: [aramradif/Enterprise-AI-Platform](https://github.com/aramradif/Enterprise-AI-Platform).
+The inherited application, design assets and original CI scaffold came from [aramradif/Enterprise-AI-Platform](https://github.com/aramradif/Enterprise-AI-Platform). The upstream README describes an MIT license. The audit found no standalone license or copyright notice, and their status should be confirmed before organizational redistribution or deployment. The new implementation and verification are attributable to this feature branch and were AI-assisted.
