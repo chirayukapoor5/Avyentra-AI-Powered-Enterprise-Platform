@@ -26,12 +26,14 @@ jobs:
       - run: python -m pytest tests -q
       - run: python -m evaluation.benchmark --split heldout --repeats 1 --gate --out reports/heldout.json
       - run: python -m evaluation.multidoc_benchmark --extractive-passes 1 --gate --out reports/multidoc.json
+      - run: python -m evaluation.evidence_guard_benchmark --passes 1 --gate --out reports/evidence-guard.json
       - uses: actions/upload-artifact@v4
         with:
           name: heldout-offline-evaluation
           path: |
             reports/heldout.json
             reports/multidoc.json
+            reports/evidence-guard.json
       - run: docker build -t avyentra:ci .
       - run: |
           docker run --detach --rm --name avyentra-ci --publish 127.0.0.1:8000:8000 avyentra:ci

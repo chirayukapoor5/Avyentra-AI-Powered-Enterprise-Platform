@@ -42,14 +42,27 @@ class Variant:
     selector: Selector | None = None
 
 
-def load_baseline():
+def load_revision_module(revision, filename, name):
     source = subprocess.check_output(
-        ["git", "show", f"{PREVIOUS}:app/knowledge/answer.py"], cwd=ROOT,
+        ["git", "show", f"{revision}:app/knowledge/{filename}.py"], cwd=ROOT,
     )
-    module = ModuleType("avyentra_previous_answer")
+    module = ModuleType(name)
     sys.modules[module.__name__] = module
-    exec(compile(source, f"{PREVIOUS}:app/knowledge/answer.py", "exec"), module.__dict__)
+    exec(compile(source, f"{revision}:app/knowledge/{filename}.py", "exec"), module.__dict__)
     return module
+
+
+def load_baseline(revision=PREVIOUS, *, includes_facets=False):
+    if not includes_facets:
+        return load_revision_module(revision, "answer", "avyentra_previous_answer")
+    # Bind the previous answer module to its previous facet logic during the import.
+    facet_name = "app.knowledge.multidoc"
+    current = sys.modules[facet_name]
+    try:
+        load_revision_module(revision, "multidoc", facet_name)
+        return load_revision_module(revision, "answer", "avyentra_previous_faceted_answer")
+    finally:
+        sys.modules[facet_name] = current
 
 
 def load_fresh():

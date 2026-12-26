@@ -232,3 +232,31 @@ def test_faceted_selector_rejects_ids_from_the_wrong_part():
     assert result["status"] == "insufficient_evidence"
     assert result["citations"] == []
     assert telemetry["facet_count"] == 2
+
+
+def test_evidence_supports_exact_asset_current_policy_and_requested_value():
+    evidence = [
+        Evidence("loans", 1, 1, "tools.md", "general",
+                 "The Quartz 12 scanner is kept at Counter A. The Quartz 21 scanner is kept at Counter B.",
+                 "Quartz 12 and Quartz 21", None),
+        Evidence("policy", 1, 1, "booking.md", "general",
+                 "A Cobalt press reservation lasts five hours.", "Cobalt press", None),
+        Evidence("archive", 1, 1, "archive.md", "general",
+                 "The Cobalt press reservation lasted two hours.", "Retired Cobalt press policy", None),
+    ]
+    ranker = Ranker(evidence)
+    current, _ = answer_question(
+        "Where is the Quartz 21 scanner kept and how many hours can I reserve the Cobalt press?",
+        ranker, "sparse",
+    )
+    assert current["status"] == "answered"
+    assert "Counter B" in current["answer"] and "Counter A" not in current["answer"]
+    assert "five hours" in current["answer"] and "two hours" not in current["answer"]
+    for question in (
+        "Where is the Quartz 21 scanner kept and how many hours can I reserve the opal press?",
+        "Where is the Quartz 22 scanner kept and how many hours can I reserve the Cobalt press?",
+        "Where is the Quartz 21 scanner kept and what is the booking fee for the Cobalt press?",
+    ):
+        missing, _ = answer_question(question, ranker, "sparse")
+        assert missing["status"] == "insufficient_evidence"
+        assert missing["citations"] == []

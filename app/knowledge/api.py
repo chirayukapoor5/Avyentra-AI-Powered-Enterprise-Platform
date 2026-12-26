@@ -122,8 +122,13 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         app.state.store = Store(database or os.getenv("AVYENTRA_DB", ".workspace/knowledge.db"))
         dense_path = os.getenv("AVYENTRA_DENSE_DIR")
         rerank_path = os.getenv("AVYENTRA_RERANK_DIR")
+        evidence_path = os.getenv("AVYENTRA_ANSWER_RERANK_DIR")
         app.state.embedder = MiniLM(dense_path) if dense_path else None
         app.state.reranker = CrossEncoder(rerank_path) if rerank_path else None
+        app.state.evidence_reranker = (
+            app.state.reranker if evidence_path == rerank_path
+            else CrossEncoder(evidence_path) if evidence_path else None
+        )
         app.state.selector = selector_from_env()
         app.state.mode = os.getenv("AVYENTRA_RETRIEVAL", "sparse")
         if app.state.mode not in ("exact", "sparse", "dense", "hybrid", "rerank"):
@@ -314,7 +319,9 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         try:
             evidence = state.store.corpus(principal, payload.category)
             ranker = Ranker(evidence, state.embedder, state.reranker)
-            result, telemetry = answer_question(payload.question, ranker, mode, state.selector)
+            result, telemetry = answer_question(
+                payload.question, ranker, mode, state.selector, evidence_reranker=state.evidence_reranker,
+            )
         except Exception as error:
             state.store.audit(principal, "answer.failed", {"type": type(error).__name__, "mode": mode})
             LOGGER.warning("answer.failed type=%s mode=%s", type(error).__name__, mode)

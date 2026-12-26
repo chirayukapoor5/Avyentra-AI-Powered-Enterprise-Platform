@@ -5,7 +5,7 @@ from time import perf_counter
 from typing import Protocol
 
 from app.knowledge.multidoc import Candidate, Facet, INSTRUCTION, plan, shortlist
-from app.knowledge.ranking import Ranker, terms
+from app.knowledge.ranking import Ranker, Reranker, terms
 from app.knowledge.store import Evidence
 
 
@@ -164,6 +164,7 @@ def choose_facets(
 
 def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
+    *, evidence_reranker: Reranker | None = None,
 ) -> tuple[dict, dict]:
     model = selector.model if selector else "extractive"
     telemetry = {
@@ -183,10 +184,11 @@ def answer_question(
     if facets:
         telemetry.update(
             prompt_version=FACET_PROMPT_VERSION, answer_strategy="faceted", facet_count=len(facets),
+            evidence_ranking="cross_encoder" if evidence_reranker else "lexical",
         )
         if len(facets) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
-        groups = [shortlist(facet, ranker, mode) for facet in facets]
+        groups = [shortlist(facet, ranker, mode, evidence_reranker) for facet in facets]
         telemetry.update(
             retrieval_ms=round((perf_counter() - start) * 1000, 3),
             facets_with_candidates=sum(bool(group) for group in groups),
