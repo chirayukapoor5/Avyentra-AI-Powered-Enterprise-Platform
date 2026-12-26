@@ -6,6 +6,36 @@ Avyentra lets employees ask questions about company procedures and check the sou
 
 This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
+## Verified fallback for DistilRoBERTa
+
+When DistilRoBERTa abstains, the fallback tries additional authorized quotes and requires agreement from ELECTRA and a TinyRoBERTa span check. On a separate **48-question set spanning six domains**, complete-answer coverage rose from **17/24 (70.83%) to 19/24 (79.17%)**, with **1/24 unsupported answers** in both runs. The fallback recovered a film negative retention period and a compound workshop question.
+
+Shadow P95 increased from **54.182 ms to 181.382 ms**. At 100% cascade shadow sampling, serving API P95 was **28.724 ms** against **26.322 ms** in its control. The policy stays opt-in in shadow. [Recovery results, setup and raw replays](SEMANTIC_FALLBACK_BENCHMARK.md#fresh-recovery-results)
+
+## Local model comparison on the same questions
+
+All rows use the same 60 labeled questions across six domains. Complete answers require the labeled facts and sources. Unsupported answers count responses to questions with no authorized answer. P95 measures the answer path or background shadow worker as indicated. The local model runs incurred zero inference API charges. [Benchmark setup and raw results](SEMANTIC_FALLBACK_BENCHMARK.md#model-comparison)
+
+| Model or path | Role | Complete answers | Unsupported answers | Strict accuracy | P95 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Serving rules | Extractive control | 23/30 | 21/30 | 32/60 | 3.494 ms serving pipeline |
+| Fixed verifier | Rule checks in shadow | 1/30 | 0/30 | 31/60 | 1.087 ms shadow |
+| MiniLM-L6-v2 | Hybrid retrieval | 23/30 | 21/30 | 32/60 | 5.658 ms pipeline |
+| MS MARCO MiniLM-L6-v2 | Candidate reranking | 26/30 | 21/30 | 35/60 | 13.566 ms pipeline |
+| TinyRoBERTa SQuAD2 | Span reader in shadow | 28/30 | 7/30 | 51/60 | 37.470 ms shadow |
+| QNLI ELECTRA | Quote verification in shadow | 18/30 | 1/30 | 47/60 | 116.847 ms shadow |
+| QNLI DistilRoBERTa | Quote verification in shadow | 21/30 | 2/30 | 49/60 | 57.158 ms shadow |
+| DistilRoBERTa + first fallback | Verified recovery in shadow | 21/30 | 2/30 | 49/60 | 101.706 ms shadow |
+| SmolLM2-360M Q8_0 | Local quote selector | 15/30 | 16/30 | 29/60 | 3,615.246 ms pipeline |
+| IBM Granite 4.0 350M Q4_K_M | Local quote selector | 12/30 | 14/30 | 28/60 | 1,228.259 ms pipeline |
+| Qwen3.5 0.8B Q4_K_M | Local quote selector | 18/30 | 5/30 | 43/60 | 2,033.798 ms pipeline |
+
+TinyRoBERTa covered the most answerable questions. ELECTRA produced the fewest unsupported answers among the model-assisted paths. The first fallback added latency without recovering any complete answers. [Follow-up recovery benchmark](SEMANTIC_FALLBACK_BENCHMARK.md)
+
+## Shared evidence shortlist and section-aware verification
+
+Single and compound questions now use the same shortlist. QNLI reads the section heading with the quote and records the highest logit for each replay case. On the original 48 questions, DistilRoBERTa recovered the Juniper ticket deadline and improved from **16/24 to 17/24** complete answers, with **2/24** unsupported answers in both runs. The serving rules reduced unsupported answers from **24/24 to 18/24**, with complete answers moving from **20/24 to 19/24**. ELECTRA completed **10/24**, down from **12/24**, with **1/24** unsupported answers in both runs. [Before-and-after results and per-case diagnostics](SEMANTIC_VERIFIER_BENCHMARK.md#shortlisting-and-section-context-follow-up)
+
 ## Semantic evidence verification in shadow
 
 Avyentra can use a local QNLI model to check whether a cited sentence answers each part of a question. On **48 fresh labeled questions across six domains**, DistilRoBERTa completed **16/24 (66.67%)** answerable questions, compared with **0/24** for the fixed verifier and **20/24 (83.33%)** for the serving rules. It returned **2/24** unsupported answers versus **24/24** for the serving rules, a **91.67% reduction** on this challenge set. ELECTRA completed **12/24** and returned **1/24** unsupported answers.
@@ -98,7 +128,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 
 For Docker Compose, optional local models and the separate inherited prototype, see the [deployment guide](DEPLOYMENT_GUIDE.md). Developers can use [local OpenAPI](http://127.0.0.1:8000/docs) and run `python -m pytest tests -q`.
 
-The current branch passes 31 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. Separate FastAPI checks returned two cited sources with the local Qwen selector, MiniLM reranker and TinyRoBERTa reader. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
+The current branch passes 38 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. Separate FastAPI checks returned two cited sources with the local Qwen selector, MiniLM reranker and TinyRoBERTa reader. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
 
 ## Engineering and review
 

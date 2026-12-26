@@ -1,5 +1,47 @@
 # Semantic evidence verification in shadow
 
+## Shortlisting and section-context follow-up
+
+Both question paths now use the same shortlist and its subject, staleness, missing-evidence and value-shape checks. The anchor check ignores sentence-initial capitalization by itself, so `Up` in the Juniper ticket exchange question no longer blocks evidence. QNLI scores the section heading with the sentence when a heading is available. The response still cites the sentence verbatim. Each replay measurement includes `verifier_pairs` and `verifier_top_logit`, which is null when no pair was scored.
+
+| Path | Complete answers before → after | Unsupported before → after | Strict accuracy before → after | Shadow P95 before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Serving rules | 20/24 → 19/24 | 24/24 → 18/24 | 20/48 → 25/48 | — |
+| QNLI ELECTRA | 12/24 → 10/24 | 1/24 → 1/24 | 35/48 → 33/48 | 130.267 → 180.494 ms |
+| QNLI DistilRoBERTa | 16/24 → 17/24 | 2/24 → 2/24 | 38/48 → 39/48 | 66.680 → 69.486 ms |
+
+The before and after runs used the same 48 labels, pinned model weights and thresholds. DistilRoBERTa recovered the Juniper exchange deadline and the Mica pool adult requirement, and missed the Juniper captions location it previously answered. Its two unsupported answers were the same cases as before. [Updated DistilRoBERTa replay](evaluation/semantic_verifier/roberta_updated.json) · [Updated ELECTRA replay](evaluation/semantic_verifier/electra_updated.json)
+
+### Remaining DistilRoBERTa failures
+
+| Case | Expected fact or unsupported request | Result | Scored pairs | Top raw logit |
+| --- | --- | --- | ---: | ---: |
+| `observatory-2` | Minimum visitor age | Missed | 3 | 2.969 |
+| `observatory-3` | Phone mounting requirement | Missed | 2 | 0.470 |
+| `observatory-4` | Booking change and phone mount | Missed | 5 | 4.958 |
+| `archive-4` | Digital copy request and accession paperwork | Missed | 5 | 5.616 |
+| `theater-2` | Captions location | Missed | 2 | −5.178 |
+| `compute-2` | Action after the lamp turns red | Missed | 3 | 2.086 |
+| `compute-4` | Cart return deadline and checklist filing location | Missed | 6 | 4.720 |
+| `observatory-5` | Booking phone line closing time | Unsupported answer | 2 | 5.937 |
+| `archive-8` | Shelf assignment after inspection | Unsupported answer | 2 | 4.403 |
+
+The 0.97 threshold corresponds to a raw logit of about 3.476. Compound answers require a passing quote for every part. A high case-level maximum can accompany abstention when another part is below threshold. Every residual case above reached QNLI on at least one pair.
+
+### Regression gates
+
+| Suite | Previous quality | Updated quality | Result |
+| --- | --- | --- | --- |
+| Offline held-out | 69/99 correct, 18/19 appropriate abstentions | 74/99 correct, 18/19 appropriate abstentions | Pass |
+| Multi-document | 31/32 complete, 9/9 appropriate abstentions | 31/32 complete, 9/9 appropriate abstentions | Pass |
+| Evidence guard | 28/30 complete, 15/16 appropriate abstentions | 28/30 complete, 15/16 appropriate abstentions | Pass |
+
+All 38 automated tests passed. The previous benchmark counts come from the prior PR revision’s CI artifacts. [Previous CI run](https://github.com/chirayukapoor5/Avyentra-AI-Powered-Enterprise-Platform/actions/runs/51934611056)
+
+## Original semantic verifier
+
+The results below were recorded at revision `2475409`, before the shortlisting and section-context follow-up.
+
 Avyentra can replay the extractive serving rules and use a local QNLI cross-encoder to score whether each shortlisted quote answers the question. It checks each part of a compound question and only returns a shadow answer when every part has a passing quote. It preserves the document authorization, citation checks and existing retrieval shortlists. Before inference, it checks that each exact quote contains the question’s detected names or identifiers and excludes instruction-like, superseded and explicitly missing evidence according to the existing rules. The model scores question and quote pairs in a bounded batch. It can select a better quote from the shortlist or abstain. The original serving answer is the response saved to history and sent to the user.
 
 The comparison uses two Apache-2.0 models from Sentence Transformers. QNLI models are trained to score whether a passage answers a question. Both used the pinned 8-bit CPU ONNX exports and the existing ONNX Runtime encoder, with zero inference API charges. The ELECTRA ONNX file is 110.8 MB and the DistilRoBERTa file is 82.8 MB. [Sentence Transformers source](https://github.com/huggingface/sentence-transformers) · [QNLI training task and models](https://sbert.net/docs/cross_encoder/pretrained_models.html#squad-qnli) · [ELECTRA weights](https://huggingface.co/cross-encoder/qnli-electra-base/tree/c7dea87c98b2269a935686c31336e97e837cbbeb/onnx) · [DistilRoBERTa weights](https://huggingface.co/cross-encoder/qnli-distilroberta-base/tree/7dd04ee0a6040c06fb381ad7edcb8585f4d937fd/onnx)
