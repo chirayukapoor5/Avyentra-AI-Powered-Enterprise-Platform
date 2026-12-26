@@ -5,6 +5,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import sqlite3
 import re
 from threading import Lock
 from time import monotonic, perf_counter
@@ -278,6 +279,15 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
     def health():
         return {"status": "ok"}
 
+    @app.get("/ready")
+    def ready(request: Request):
+        try:
+            with request.app.state.store.connect() as db:
+                db.execute("SELECT id FROM documents LIMIT 1").fetchone()
+        except sqlite3.Error:
+            raise HTTPException(503, "Workspace storage is unavailable.") from None
+        return {"status": "ready"}
+
     @app.get("/api/me")
     def me(principal: Principal = Depends(identity)):
         return principal
@@ -305,10 +315,10 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         store: Store, principal: Principal, filename: str, raw: bytes, category: str, scope: str,
         size: int, overlap: int, **revision,
     ):
+        diagnostics = []
         try:
             if filename in {".", ".."} or any(char in '/\\:' or ord(char) < 32 for char in filename):
                 raise InvalidDocument("Use a filename without path components.")
-            diagnostics = []
             passages = chunk(extract(filename, raw, diagnostics=diagnostics), size, overlap)
             return store.save_document(
                 principal, filename, raw, category, scope, passages, size, overlap,
@@ -317,7 +327,10 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         except (InvalidDocument, ValueError) as error:
             if isinstance(error, Conflict):
                 raise
-            store.audit(principal, "document.ingest_failed", {"type": type(error).__name__})
+            store.audit(principal, "document.ingest_failed", {
+                "type": type(error).__name__,
+                "review_pages": [item for item in diagnostics if item["status"] != "text"],
+            })
             raise HTTPException(422, str(error)) from error
         except KeyError as error:
             raise HTTPException(404, "Document not found.") from error
@@ -400,21 +413,22 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             current["size"], current["overlap"], document=document, expected=expected, reindex=True,
         )
 
-    @app.get("/api/admin/documents/{document}/access", response_model=AccessPolicy)
-    @app.put("/api/admin/documents/{document}/access", response_model=AccessPolicy)
-    def document_access(
-        document: DocumentId, request: Request, policy: AccessPolicy | None = None,
-        principal: Principal = Depends(identity),
-    ):
+    def access(store, principal, document, policy=None):
         require_role(principal, "admin")
-        if request.method == "PUT" and policy is None:
-            raise HTTPException(422, "An access policy is required.")
         try:
-            return request.app.state.store.document_access(
-                principal, document, policy=policy.model_dump() if request.method == "PUT" else None,
-            )
+            return store.document_access(principal, document, policy=policy)
         except KeyError as error:
             raise HTTPException(404, "Document not found.") from error
+
+    @app.get("/api/admin/documents/{document}/access", response_model=AccessPolicy)
+    def read_access(document: DocumentId, request: Request, principal: Principal = Depends(identity)):
+        return access(request.app.state.store, principal, document)
+
+    @app.put("/api/admin/documents/{document}/access", response_model=AccessPolicy)
+    def update_access(
+        document: DocumentId, policy: AccessPolicy, request: Request, principal: Principal = Depends(identity),
+    ):
+        return access(request.app.state.store, principal, document, policy.model_dump())
 
     @app.put("/api/admin/groups/{group}/members", status_code=204)
     def group_members(group: AccountName, members: GroupMembers, request: Request, principal: Principal = Depends(identity)):

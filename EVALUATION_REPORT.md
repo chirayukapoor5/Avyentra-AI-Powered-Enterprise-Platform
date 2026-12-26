@@ -45,3 +45,19 @@ Baseline commit `8ea5253` failed a credential-free Python app import with the Op
 | Reproduction | Both the fully configured held-out run and a provider-free rerun passed the benchmark guardrails. |
 
 The benchmark measures how often the system retrieves and selects labeled policy evidence. Employee productivity and business ROI need a deployment study. [Benchmark results](BENCHMARK_RESULTS.md)
+## V3 public document replay
+
+The development split contains 54 OSHA cases. Held-out contains 108 DOE and NIST cases. Each answerable case has a paraphrased gold answer plus physical PDF pages and claim anchors. Files are downloaded from the frozen source manifest and verified by SHA-256. The prior NIST incident response revision is retained in history, then replaced by the current revision for retrieval. PDFs stay outside Git.
+
+Page retrieval counts each relevant source/page once. Precision uses K as denominator, and MRR uses the first matching page. The answer scorer checks all required claim anchors on their respective pages, exact citation provenance for each returned quote, unsupported answers and expected abstention. This deterministic scorer can mark a valid alternative page or wording incorrect. It can also credit a quote containing keywords despite a subtle change of meaning. A second human reviewer has not certified the gold set.
+
+Use a Python 3.12 environment. The model download verifies artifact hashes.
+
+
+```bash
+python -m evaluation.fetch_models --with-verifiers --with-nli-fp32
+python -m evaluation.industrial_benchmark --split dev --fetch --out reports/industrial-dev.json
+python -m evaluation.industrial_benchmark --split heldout --fetch --out reports/industrial-heldout.json
+python -m evaluation.industrial_benchmark --split heldout --legacy --fetch --out reports/industrial-heldout-v2-pdf.json
+python -m evaluation.industrial_gates --dev reports/industrial-dev.json --heldout reports/industrial-heldout.json --out reports/industrial-gates.json
+```

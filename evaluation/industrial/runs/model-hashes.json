@@ -1,0 +1,18 @@
+[
+  {
+    "model": "minilm",
+    "sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21"
+  },
+  {
+    "model": "reranker",
+    "sha256": "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9"
+  },
+  {
+    "model": "qnli-roberta",
+    "sha256": "7037afc2d93bfabb15637a98f0a183eab8c3064dfd2b62d286d6f38a149cefe1"
+  },
+  {
+    "model": "nli-deberta-xsmall-fp32",
+    "sha256": "7a0a3d4e02a3775a182177b42380b61da65bc632c76fb5795b25ba28c22e7066"
+  }
+]

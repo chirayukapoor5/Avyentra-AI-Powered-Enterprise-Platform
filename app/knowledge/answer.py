@@ -205,6 +205,7 @@ def answer_question(
         if len(facets) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
         groups = [shortlist(facet, ranker, mode, evidence_reranker) for facet in facets]
+        retrieval_ms = (perf_counter() - start) * 1000
         if verifier:
             groups = verified_groups([facet.query for facet in facets], groups)
         if verify_rules:
@@ -213,7 +214,7 @@ def answer_question(
                 for facet, group in zip(facets, groups, strict=True)
             ]
         telemetry.update(
-            retrieval_ms=round((perf_counter() - start) * 1000, 3),
+            retrieval_ms=round(retrieval_ms, 3),
             facets_with_candidates=sum(bool(group) for group in groups),
         )
         if not all(groups):

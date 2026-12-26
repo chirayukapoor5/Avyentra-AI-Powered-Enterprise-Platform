@@ -1,0 +1,2552 @@
+{
+  "workload": "synthetic 384-dimensional vectors",
+  "seed": 2026,
+  "environment": "Windows-11-10.0.26300-SP0",
+  "security_probe": "tenant, user, group, role, atomic replacement and stale revision probes passed",
+  "collections": [
+    {
+      "passages": 10000,
+      "documents": 100,
+      "restricted_documents": 34,
+      "ingest_ms": 27751.18250000014,
+      "ingest_passages_per_second": 360.34500511824854,
+      "server_version": "16.14 (Debian 16.14-1.pgdg12+1)",
+      "vector_extension": "0.8.2",
+      "index_bytes": 20496384,
+      "total_passage_relation_bytes": 37814272,
+      "maximum_numpy_input_bytes": 251904,
+      "scenarios": [
+        {
+          "concurrency": 1,
+          "ef_search": 80,
+          "queries": 64,
+          "sample_filtered_plan": [
+            {
+              "node": "Limit",
+              "index": null
+            },
+            {
+              "node": "Nested Loop",
+              "index": null
+            },
+            {
+              "node": "Index Scan",
+              "index": "passage_embedding"
+            },
+            {
+              "node": "Memoize",
+              "index": null
+            },
+            {
+              "node": "Index Scan",
+              "index": "document_pkey"
+            }
+          ],
+          "throughput_qps": 99.12274819051775,
+          "p50_ms": 9.9549,
+          "p95_ms": 13.1362,
+          "recall_vs_exact_at_5": 0.559375,
+          "unauthorized_hits": 0,
+          "minimum_hits": 5,
+          "rows": [
+            {
+              "elapsed_ms": 17.486999999164254,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.301299999307957,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.621699999523116,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.288499999660417,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.229499999899417,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.960000001228764,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.844500000530388,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.521200001065154,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.44589999926393,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.315900000729016,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.543800000756164,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.06500000039523,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.492599999750382,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.236199999577366,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.332900000619702,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.67879999896104,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.295400000861264,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.03040000027977,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.954700000482262,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.635000000547734,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.823099998859107,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.834899999579648,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.52930000089691,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.424199999557459,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.818099998985417,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.74310000128753,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.109300000796793,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.543200000029174,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.87230000080308,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.411700001190184,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.120299999674899,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.480100001383107,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.974200000622659,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.13389999975334,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.061400000064168,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.391200000114623,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.66200000140816,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.392100000899518,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.017000000516418,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.915000000750297,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.889599999747588,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.257299998556846,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.652600000161328,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.620200000223122,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.327500000334112,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.343599999032449,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.834099999963655,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.985900000378024,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.130400000183727,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.073299999930896,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.949799999958486,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.50690000031318,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.390999999595806,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.087900000347872,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.612300000095274,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.76910000119824,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.938199998941855,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.197299999868846,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.291700000379933,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.791500000166707,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.136199999280507,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.733099999517435,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.118800000374904,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 7.786199999827659,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            }
+          ]
+        },
+        {
+          "concurrency": 1,
+          "ef_search": 320,
+          "queries": 64,
+          "sample_filtered_plan": [
+            {
+              "node": "Limit",
+              "index": null
+            },
+            {
+              "node": "Sort",
+              "index": null
+            },
+            {
+              "node": "Hash Join",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            },
+            {
+              "node": "Hash",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            }
+          ],
+          "throughput_qps": 72.80139778686708,
+          "p50_ms": 13.1858,
+          "p95_ms": 17.1731,
+          "recall_vs_exact_at_5": 1.0,
+          "unauthorized_hits": 0,
+          "minimum_hits": 5,
+          "rows": [
+            {
+              "elapsed_ms": 13.181000000258791,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.741300000721822,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.612399999648915,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.965699998356286,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.824500000235275,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.835900001140544,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.50620000125491,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.372100000196951,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.318299999809824,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.402899998662178,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.363799998842296,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.341500000024098,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.520300001095165,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.190600000598351,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.218699999721139,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.836699999956181,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.261600000987528,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.634200000524288,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.171499998861691,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.81659999929252,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.371799999527866,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.439800000516698,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.306999999462278,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.687300000834512,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.379199999486445,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.93150000028254,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.173099999126862,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.680100000987295,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.287600000898237,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.628199999104254,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.022300000055111,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.003599999137805,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.652000000045518,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.924399999974412,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.616799999406794,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.482599999202648,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.649599999553175,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.933100001348066,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 20.653800000218325,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.84570000017993,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.849999999569263,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.172200000553858,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.249199999539996,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.06020000083663,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.762300000555115,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.035300000206917,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.110600000392878,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.671500000171363,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.437900000804802,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.153900001067086,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.105199999699835,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 24.747400000705966,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.266799998746137,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.416000001394423,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.402099999031634,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.21369999984745,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.48759999887261,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.12219999959052,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.447199998656288,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.622899999565561,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.028499999563792,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.630999999804772,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.766800000259536,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.161299999206676,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            }
+          ]
+        },
+        {
+          "concurrency": 1,
+          "ef_search": 800,
+          "queries": 64,
+          "sample_filtered_plan": [
+            {
+              "node": "Limit",
+              "index": null
+            },
+            {
+              "node": "Sort",
+              "index": null
+            },
+            {
+              "node": "Hash Join",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            },
+            {
+              "node": "Hash",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            }
+          ],
+          "throughput_qps": 64.89902016670644,
+          "p50_ms": 11.7089,
+          "p95_ms": 31.7437,
+          "recall_vs_exact_at_5": 1.0,
+          "unauthorized_hits": 0,
+          "minimum_hits": 5,
+          "rows": [
+            {
+              "elapsed_ms": 31.612000000677654,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.20450000053097,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.077499999373686,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.397199998915312,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.573400000997935,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.35920000160695,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.724300000219955,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.305899999570101,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.62069999918458,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.031700000079582,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.62569999905827,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.985600000116392,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.948200001119403,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.60130000062054,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.919399999896996,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.114500000985572,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.479699998744763,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.462400000003981,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.460999998846091,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.964600000283099,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.540599998625112,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.463299999377341,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.887900000147056,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.640900000202237,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.776800000006915,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.207099998908234,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.195700001029763,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.858599999366561,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.668199999301578,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.352699999813922,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.52170000023034,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.501200000566314,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.902700001679477,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.437499999577994,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.821100000815932,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 21.247399999992922,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.91439999861177,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.25460000023304,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.258300000918098,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.856600000101025,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.899699999456061,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.536599999089958,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.03770000008808,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.389300000402727,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.576600000305916,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 31.74370000124327,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 106.31570000077772,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 52.73790000137524,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.000699999087374,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 46.58639999979641,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.068600000522565,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.104400000273017,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.90700000047218,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.561500001131208,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.143399998923996,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.065599999710685,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.064699999929871,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.064500000225962,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.300399999527144,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.061500000025262,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.778499999811174,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.118599999463186,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.297499999272986,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.8514000003197,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            }
+          ]
+        },
+        {
+          "concurrency": 4,
+          "ef_search": 80,
+          "queries": 64,
+          "sample_filtered_plan": [
+            {
+              "node": "Limit",
+              "index": null
+            },
+            {
+              "node": "Nested Loop",
+              "index": null
+            },
+            {
+              "node": "Index Scan",
+              "index": "passage_embedding"
+            },
+            {
+              "node": "Memoize",
+              "index": null
+            },
+            {
+              "node": "Index Scan",
+              "index": "document_pkey"
+            }
+          ],
+          "throughput_qps": 304.27072487584945,
+          "p50_ms": 11.2813,
+          "p95_ms": 24.9211,
+          "recall_vs_exact_at_5": 0.559375,
+          "unauthorized_hits": 0,
+          "minimum_hits": 5,
+          "rows": [
+            {
+              "elapsed_ms": 9.205000000292785,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.835499998705927,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 33.919999999852735,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 23.760899999615503,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 28.28369999951974,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 37.912100000539795,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 19.79899999969348,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.427999999999884,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 19.212600000173552,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.85639999898558,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 24.921100000938168,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.441500000932137,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.534299999970244,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.120800000047893,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.491600000023027,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.98999999865191,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.06769999973767,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.349499998686952,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.689200000546407,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.90329999999085,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.61920000029204,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.491499999261578,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.77259999915259,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.580299998968258,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.213100000531995,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.376799999401555,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.855000001261942,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.774499998660758,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.254700000587036,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.347799999886774,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.338299999712035,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.927700000844197,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.09169999997539,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.223400000337278,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.363400000846013,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.493899999550194,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.481499999717926,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.599699999351287,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.35939999949187,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.759099999631871,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.842199999184231,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.815999999977066,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.184500000832486,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.386399999129935,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.276299999532057,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.795199999847682,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.084500000128173,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.79250000132015,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.334800001553958,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.711599999922328,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.082499998839921,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.889699998893775,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.815399999046349,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.110299999520066,
+              "recall_at_5": 0.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.609399999841116,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.833299998514121,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.673399999883259,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.36260000000766,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 9.66070000140462,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.397199999919394,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.879399999088491,
+              "recall_at_5": 0.8,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 10.49099999909231,
+              "recall_at_5": 0.4,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.779300000242074,
+              "recall_at_5": 0.6,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 8.31800000014482,
+              "recall_at_5": 0.2,
+              "unauthorized_hits": 0,
+              "hits": 5
+            }
+          ]
+        },
+        {
+          "concurrency": 4,
+          "ef_search": 320,
+          "queries": 64,
+          "sample_filtered_plan": [
+            {
+              "node": "Limit",
+              "index": null
+            },
+            {
+              "node": "Sort",
+              "index": null
+            },
+            {
+              "node": "Hash Join",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            },
+            {
+              "node": "Hash",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            }
+          ],
+          "throughput_qps": 257.1228038598549,
+          "p50_ms": 14.9661,
+          "p95_ms": 17.8627,
+          "recall_vs_exact_at_5": 1.0,
+          "unauthorized_hits": 0,
+          "minimum_hits": 5,
+          "rows": [
+            {
+              "elapsed_ms": 12.15299999967101,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.68860000143468,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.910999999803607,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 11.855700000523939,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.479499998444226,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.739499999952386,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.511399999217247,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.488599999822327,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.56149999871559,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.885700000173529,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.391500000579981,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.86200000080862,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.895000000251457,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.170800000007148,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.666300000200863,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.928999999028747,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.59170000089216,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.548699999068049,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.722200000207522,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.392000000749249,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.034400001648464,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.077800001061405,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.88160000089556,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.86269999865908,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.3888999997871,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.939400000002934,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.463900001122965,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.913099999830592,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.590799999699811,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.559799999915413,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.99100000000908,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.941100000214647,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.548300001275493,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.969699999302975,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.645299999552662,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.797899999393849,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.12960000016028,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.367199999265722,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.086700001120334,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.023899999301648,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.609100000598119,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.01590000023134,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.005399998903158,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.621799999280483,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.760699999693315,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.809800000672112,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.213200000289362,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.925999999832129,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.718599999672733,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.078099999504047,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.440299999681883,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.181799999481882,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.751900000192109,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.85479999994277,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.990299999932176,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.229399999749148,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.017599999031518,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.719300001568627,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.866799998548231,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.880400000241934,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.202899998257635,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.100900000106776,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.751400000430294,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.67300000008254,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            }
+          ]
+        },
+        {
+          "concurrency": 4,
+          "ef_search": 800,
+          "queries": 64,
+          "sample_filtered_plan": [
+            {
+              "node": "Limit",
+              "index": null
+            },
+            {
+              "node": "Sort",
+              "index": null
+            },
+            {
+              "node": "Hash Join",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            },
+            {
+              "node": "Hash",
+              "index": null
+            },
+            {
+              "node": "Seq Scan",
+              "index": null
+            }
+          ],
+          "throughput_qps": 244.4530172746001,
+          "p50_ms": 15.9921,
+          "p95_ms": 18.3328,
+          "recall_vs_exact_at_5": 1.0,
+          "unauthorized_hits": 0,
+          "minimum_hits": 5,
+          "rows": [
+            {
+              "elapsed_ms": 12.639999999009888,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.790499999842723,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.29130000078294,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.116299998931936,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.336399998588604,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.630799998689326,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.360999999553314,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.617600000245147,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.399499999650288,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.827300001546973,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.742200000706362,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.13140000133717,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.022099998939666,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.243100000792765,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.115999999077758,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.21449999968172,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.73759999923641,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.086200001154793,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.4007999994501,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.181900000447058,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.610700000048382,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.4007999994501,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.2578000001522,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.561899999942398,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.33280000028026,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.615700000125798,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 19.13789999889559,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.691899998681038,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.34399999966263,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.30019999902288,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.843799999449402,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.447900000755908,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.701099999205326,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.584699998929864,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.318599999067374,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.860900000916445,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.205900000888505,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.83939999929862,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.0469999989582,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.761399999973946,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.459600001529907,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.392700001233607,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.281799998774659,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.977900000711088,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 18.314099999770406,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.990600000601262,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.305200000919285,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.495300001522992,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.878599999268772,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.852600001380779,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.250300000436255,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 17.1156999986124,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.897900000709342,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.648099998841644,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 12.542899999971269,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.799700000774465,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.294999999241554,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.329100000599283,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 19.698099999004626,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 16.26419999956852,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.484000001379172,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 15.181900000243331,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 13.304299998708302,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            },
+            {
+              "elapsed_ms": 14.870700000756187,
+              "recall_at_5": 1.0,
+              "unauthorized_hits": 0,
+              "hits": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

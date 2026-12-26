@@ -9,3 +9,10 @@
 - The benchmark uses a small, mostly synthetic English corpus with shared documents across splits. Held-out questions exercise fixed methods but do not validate new document domains, multilingual data, semantic entailment, real customer outcomes, population-level security or load.
 - Logs and model usage are local and structured; there is no observability collector, centralized alerting, export pipeline or append-only external audit store. Raw documents, source versions and history require an operator-managed retention and backup policy.
 - Provider measurements cover one small local model. Hosted OpenAI and the inherited provider-backed experience require credentials and separate live evaluation. Production SSO, private networks, managed backup and cloud deployment remain unverified.
+## V3 remaining limits
+
+- The industrial labels were derived from source pages with AI assistance. They lack independent expert adjudication and do not represent an organization’s private or site-specific procedures.
+- PDF geometry is heuristic. Some horizontal-only and continued tables, graphics, formulas and multicolumn pages remain unreliable. The proof of OCR is one synthetic scan. Warnings require operator review.
+- A quotation can be exact and still fail to support the requested fact. Shadow policies trade coverage for abstention, and current serving behavior is inadequate for unsupervised industrial advice.
+- SQLite serving still scans the authorized collection and prepares in-process rankings. The optional pgvector schema and synthetic workload cover vector retrieval only. Durable distributed ingestion, exact recall at scale, Entra sign-in and cross-instance rate limits remain open.
+- No Azure deployment, production load, verified customer data or voluntary user results are available. The [pilot protocol](docs/V3_PILOT_PROTOCOL.md) defines a future supervised test.

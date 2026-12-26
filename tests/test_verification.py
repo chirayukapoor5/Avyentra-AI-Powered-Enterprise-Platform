@@ -197,3 +197,26 @@ def test_fallback_requires_agreement_and_a_span_for_an_unrecognized_fact(agrees,
     assert pairs == 2
     assert groups == ([[first], [second]] if accepted else primary_groups)
     assert primary_groups == [[first], []]
+
+
+def test_adaptive_checks_conflicts_before_inference():
+    from app.knowledge.verification import AdaptiveVerifier
+
+    class BatchVerifier:
+        def verify(self, queries, groups):
+            assert queries == ["Why does the thermal sensor drift?"]
+            return Verification(groups, [PartScore(1, 1, 1, True)])
+
+    def candidate(doc, text):
+        return Candidate(Evidence(doc, 1, 1, doc + ".md", "general", text, None, None), text)
+
+    question = "What time does Orion Gate close?"
+    first = candidate("first", "Orion Gate closes at 17:20.")
+    second = candidate("second", "Orion Gate closes at 19:20.")
+    drift = candidate("sensor", "The thermal sensor can drift after repeated thermal cycling.")
+    result = AdaptiveVerifier(BatchVerifier()).verify(
+        [question, question, "Why does the thermal sensor drift?"],
+        [[first, second], [first], [drift]],
+    )
+    assert result.groups == [[], [first], [drift]]
+    assert result.pairs == 1

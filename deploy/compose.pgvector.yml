@@ -1,0 +1,18 @@
+services:
+  retrieval-db:
+    image: pgvector/pgvector:0.8.2-pg16-bookworm@sha256:00ba258a66dac104fd5171074a0084462a64a1369d8513f3d0a634e2f24d15bc
+    environment:
+      POSTGRES_DB: avyentra_retrieval
+      POSTGRES_USER: avyentra_bench
+      POSTGRES_PASSWORD: ${AVYENTRA_PG_BENCH_PASSWORD:?Set a local benchmark password}
+    ports:
+      - "127.0.0.1:15433:5432"
+    volumes:
+      - vector-state:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "avyentra_bench", "-d", "avyentra_retrieval"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  vector-state:

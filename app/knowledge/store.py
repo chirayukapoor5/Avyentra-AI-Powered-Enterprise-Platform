@@ -1,4 +1,4 @@
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -103,6 +103,34 @@ class Store:
                 yield db
         finally:
             db.close()
+
+    def backup(self, destination: str | Path):
+        """Create a consistent SQLite snapshot, including transactions committed in WAL."""
+        path = Path(destination)
+        with path.open("xb"):
+            pass
+        try:
+            with self.connect() as source, closing(sqlite3.connect(path)) as target:
+                source.backup(target)
+                if target.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    raise RuntimeError("The snapshot failed SQLite integrity validation.")
+        except Exception:
+            path.unlink()
+            raise
+
+    def prune(self, tenant: str, days: int) -> dict:
+        if days < 1:
+            raise ValueError("Retention days must be positive.")
+        now = int(time.time())
+        cutoff = now - days * 86_400
+        with self.connect(write=True) as db:
+            removed = {
+                "answers": db.execute("DELETE FROM answers WHERE tenant=? AND created < ?", (tenant, cutoff)).rowcount,
+                "audit": db.execute("DELETE FROM audit WHERE tenant=? AND created < ?", (tenant, cutoff)).rowcount,
+                "tokens": db.execute("DELETE FROM tokens WHERE tenant=? AND expires <= ?", (tenant, now)).rowcount,
+            }
+            self.record(db, Principal(tenant, "maintenance", "admin"), "tenant.records_pruned", removed)
+            return removed
 
     def issue(self, principal: Principal, hours: int) -> str:
         if principal.role not in ROLES or not 1 <= hours <= 720:
