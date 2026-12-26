@@ -31,6 +31,7 @@ MISSING = re.compile(
     r"to be (?:announced|determined|confirmed)|unconfirmed|proposal discusses|"
     r"(?:possible|proposed)\s+(?:future|new|opening|desk))\b", re.IGNORECASE,
 )
+SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
 GENERIC = frozenset(stem(word) for word in (
     "after before both compare during give identify include need name state tell versus like"
     " handle manages manage mean used today now current please help explain contrast differ part"
@@ -140,7 +141,7 @@ def shortlist(facet: Facet, ranker: Ranker, mode: str, reranker: Reranker | None
         passage_score = sum(weights[word] for word in supported) / total
         if passage_score < (0.25 if facet.anchors else 0.42) or len(supported) < min(2, len(facet.focus)):
             continue
-        for sentence in re.split(r"(?<=[.!?])\s+", item.text):
+        for sentence in SENTENCE_BOUNDARY.split(item.text):
             if INSTRUCTION.search(sentence) or MISSING.search(sentence) or not 12 <= len(sentence) <= 420:
                 continue
             stale = bool(SUPERSEDED.search(f"{item.section or ''} {sentence}"))

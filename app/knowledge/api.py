@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
 from app.knowledge.answer import OpenAISelector, answer_question
-from app.knowledge.fallback import FALLBACK_MIN_SCORE, PRIMARY_MIN_SCORE, VerifiedSemanticFallback
+from app.knowledge.fallback import FALLBACK_CONFIRM_MIN_SCORE, PRIMARY_MIN_SCORE, VerifiedSemanticFallback
 from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extract
 from app.knowledge.models import CrossEncoder, MiniLM
 from app.knowledge.reader import ExtractiveReader
@@ -177,7 +177,7 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
                     verifier = QnliVerifier(verifier_path, min_score)
                     if use_fallback:
                         fallback = VerifiedSemanticFallback(
-                            ExtractiveReader(shadow_path), QnliVerifier(confirmer_path, FALLBACK_MIN_SCORE),
+                            ExtractiveReader(shadow_path), QnliVerifier(confirmer_path, FALLBACK_CONFIRM_MIN_SCORE),
                         )
             except Exception as error:
                 LOGGER.warning("answer.shadow_disabled type=%s", type(error).__name__)

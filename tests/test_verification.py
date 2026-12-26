@@ -136,7 +136,7 @@ def test_fallback_requires_agreement_and_a_span_for_an_unrecognized_fact(agrees,
     class Reader:
         def read_candidates(self, query, evidence):
             assert query == questions[1]
-            return [second]
+            return []
 
         def spans(self, query, quotes):
             assert query == questions[1] and quotes == [proposal]
@@ -144,7 +144,7 @@ def test_fallback_requires_agreement_and_a_span_for_an_unrecognized_fact(agrees,
 
     class Primary:
         def verify(self, queries, candidates, *, min_score):
-            assert queries == questions[1:] and min_score == 0.95
+            assert queries == questions[1:] and min_score == 0.27
             return candidates, 1, 3.0
 
     class Confirmer:

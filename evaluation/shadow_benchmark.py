@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.knowledge.answer import answer_question
 from app.knowledge.api import create_app
-from app.knowledge.fallback import FALLBACK_MIN_SCORE, FALLBACK_SPAN_MARGIN, PRIMARY_MIN_SCORE
+from app.knowledge.fallback import FALLBACK_CONFIRM_MIN_SCORE, FALLBACK_MIN_SCORE, FALLBACK_SPAN_MARGIN, PRIMARY_MIN_SCORE
 from app.knowledge.shadow import SHADOW_POLICIES
 from app.knowledge.store import Store
 from app.knowledge.verification import QnliVerifier
@@ -218,7 +218,10 @@ def main():
         "passes": args.passes, "domains": sorted(domains), "data_sha256": bundle_hash([labels, *paths]),
         "weights": weights, "policy": args.policy,
         "verifier_min_score": min_score if verifier else None,
-        "fallback_thresholds": {"min_score": FALLBACK_MIN_SCORE, "span_margin": FALLBACK_SPAN_MARGIN} if use_fallback else None,
+        "fallback_thresholds": {
+            "min_score": FALLBACK_MIN_SCORE, "confirmation_min_score": FALLBACK_CONFIRM_MIN_SCORE,
+            "span_margin": FALLBACK_SPAN_MARGIN,
+        } if use_fallback else None,
         "environment": {"os": platform.platform(), "python": platform.python_version(),
                                            "cpu": platform.processor(), "parallel_queries": 1},
         **summary(rows, len(cases)), "measurements": rows,

@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-import re
 
 from app.knowledge.evidence import CURRENT, HISTORICAL, SUPERSEDED, contains_anchors, named_anchors
 from app.knowledge.models import OnnxEncoder
-from app.knowledge.multidoc import Candidate, INSTRUCTION, MISSING
+from app.knowledge.multidoc import Candidate, INSTRUCTION, MISSING, SENTENCE_BOUNDARY
 from app.knowledge.store import Evidence
 from app.knowledge.verification import supports_fact
 
@@ -63,7 +62,7 @@ class ExtractiveReader(OnnxEncoder):
             if not historical and SUPERSEDED.search(item.section or ""):
                 continue
             sentences = []
-            for sentence in re.split(r"(?<=[.!?])\s+", item.text):
+            for sentence in SENTENCE_BOUNDARY.split(item.text):
                 if INSTRUCTION.search(sentence) or MISSING.search(sentence):
                     continue
                 if not historical and SUPERSEDED.search(sentence):
