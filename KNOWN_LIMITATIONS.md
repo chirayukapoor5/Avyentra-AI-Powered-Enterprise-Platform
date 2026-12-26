@@ -16,3 +16,7 @@
 - A quotation can be exact and still fail to support the requested fact. Shadow policies trade coverage for abstention, and current serving behavior is inadequate for unsupervised industrial advice.
 - SQLite serving still scans the authorized collection and prepares in-process rankings. The optional pgvector schema and synthetic workload cover vector retrieval only. Durable distributed ingestion, exact recall at scale, Entra sign-in and cross-instance rate limits remain open.
 - No Azure deployment, production load, verified customer data or voluntary user results are available. The [pilot protocol](docs/V3_PILOT_PROTOCOL.md) defines a future supervised test.
+
+### Evidence-recovery follow-up
+
+The recovery policy remains in shadow after improving unsupported answers and net complete coverage. It fell short of the absolute held-out coverage gate and had a 1.43-second shadow worker P95 on the local CPU. The development diagnostic found all required anchors in the candidate pools for 26 of 47 answerable cases, with table and multi-document proposals particularly sparse. The original held-out labels remain useful for regression, with an independently reviewed new split required for another confirmatory release assessment. [Evidence-recovery results](docs/V3_EVIDENCE_RECOVERY_REPORT.md)

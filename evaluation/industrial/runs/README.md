@@ -8,3 +8,5 @@ These files contain measured local results. Case rows document selected physical
 - One-pass timing varied with Windows and Docker host load. For capacity decisions, rerun with dedicated resources, independent repetitions and controlled warm-up.
 
 See the [evaluation commands](../../../EVALUATION_REPORT.md#v3-public-document-replay) and [release assessment](../../../docs/V3_RELEASE_ASSESSMENT.md).
+
+The follow-up evidence-recovery files are prefixed with recovery. The calibration report contains the two development grids and stage-coverage diagnostic. The replay reports contain case-level complete-answer transitions, authorization-safe shadow telemetry and exact parity checks on the live API responses. The recovery-pg-security-probe artifact is a separate synthetic scope check, and the original-heldout, multidoc and evidence-guard files repeat the existing regression gates.

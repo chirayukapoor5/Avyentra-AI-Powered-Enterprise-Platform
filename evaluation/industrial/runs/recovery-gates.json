@@ -1,0 +1,95 @@
+{
+  "decisions": {
+    "development": {
+      "rules": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": false,
+        "gold_citation_precision": false
+      },
+      "distilroberta": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "deberta": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "borderline": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "adaptive": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "evidence_recovery": {
+        "unsupported_reduction": true,
+        "retained_coverage": true,
+        "absolute_coverage": true,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      }
+    },
+    "heldout": {
+      "rules": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "distilroberta": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "deberta": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "borderline": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "adaptive": {
+        "unsupported_reduction": true,
+        "retained_coverage": false,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      },
+      "evidence_recovery": {
+        "unsupported_reduction": true,
+        "retained_coverage": true,
+        "absolute_coverage": false,
+        "citation_integrity": true,
+        "gold_citation_precision": true
+      }
+    }
+  },
+  "eligible_for_api_load_and_security_validation": [],
+  "serving_promotion_authorized": false,
+  "reason": "Offline quality gates failed."
+}

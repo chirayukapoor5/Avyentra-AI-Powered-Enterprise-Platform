@@ -53,3 +53,7 @@ A future adapter can consume the answer ID and immutable citation references as 
 | Deployment | Loopback Docker | Same local profile plus an internal, transient ACA staging template |
 
 Document writes commit version, chunk and audit together. Readers only retrieve current versions. Restricting a document preserves access policy across the next revision, and history is filtered again on read. The query vector cache contains only model inputs and vectors inside the process. It is not a cache of authorization decisions or user-visible results. Additional notes and measured outcomes are in the [assessment](docs/V3_RELEASE_ASSESSMENT.md).
+
+### Evidence recovery in shadow
+
+An optional shadow candidate uses the existing sparse shortlist and QNLI. When its initial quote is weak, it inspects bounded windows from seven already authorized passages and calls the existing extractive reader. It checks each explicit question facet and refuses a combined answer if any facet cannot be supported. The worker rechecks exact citation and token visibility before recording the candidate result. Only outcome, timing and inference counts are recorded. The displayed answer and its history still come from the normal serving path.

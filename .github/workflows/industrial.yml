@@ -24,7 +24,7 @@ jobs:
       - run: |
           python -m evaluation.industrial_gates --dev reports/industrial-dev.json \
             --heldout reports/industrial-heldout.json --out reports/industrial-gates.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: industrial-replay

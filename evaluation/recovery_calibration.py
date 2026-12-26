@@ -1,6 +1,7 @@
 """Reproduce the evidence-recovery threshold study on the frozen development split."""
 
 import argparse
+from collections import defaultdict
 from dataclasses import asdict
 from hashlib import file_digest
 from itertools import product
@@ -14,7 +15,7 @@ from app.knowledge.reader import ExtractiveReader
 from app.knowledge.recovery import EvidenceRecovery, RecoveryThresholds, SHADOW_THRESHOLDS, recovery_facets
 from app.knowledge.store import Store
 from app.knowledge.verification import QnliVerifier
-from evaluation.industrial_benchmark import HERE, READER, answer_case, freeze_inputs, load_cases, read, seed
+from evaluation.industrial_benchmark import HERE, READER, answer_case, freeze_inputs, load_cases, normalized, read, seed
 
 
 GRIDS = (
@@ -45,6 +46,29 @@ def capture(cases, engine, ranker):
         ] if len(facets) <= 3 else []
         signals.append((ambiguous or len(facets) > 3, parts))
     return signals
+
+
+def proposal_diagnostic(cases, signals, items):
+    """Count cases with label anchors available to each stage, independently of thresholding."""
+    def covers(parts, candidates):
+        return all(
+            any(item.source == source and item.page == page and all(pattern.search(quote) for pattern in anchors)
+                for item, quote in candidates)
+            for source, page, anchors in parts
+        )
+
+    chunks = [(item, normalized(item.text)) for item in items]
+    result = defaultdict(lambda: {"answerable": 0, "anchors_in_any_chunk": 0, "all_anchors_in_proposals": 0})
+    for case, (_, groups) in zip(cases, signals, strict=True):
+        if not case["parts"]:
+            continue
+        proposed = [(row.candidate.item, normalized(row.candidate.quote))
+                    for _, primary, expanded in groups for row in primary + expanded]
+        counts = result[case["kind"]]
+        counts["answerable"] += 1
+        counts["anchors_in_any_chunk"] += covers(case["parts"], chunks)
+        counts["all_anchors_in_proposals"] += covers(case["parts"], proposed)
+    return dict(result)
 
 
 def judge_trial(cases, signals, by_position, control_complete, thresholds):
@@ -123,6 +147,7 @@ def study(args, db):
         "inputs": inputs, "models": artifacts, "control_complete": len(control_complete),
         "control_unsupported": control_unsupported,
         "selected": max(eligible, key=ordering, default=None), "rounds": rounds,
+        "proposal_diagnostic": proposal_diagnostic(cases, signals, items),
     }
 
 

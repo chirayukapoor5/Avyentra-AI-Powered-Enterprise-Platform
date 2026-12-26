@@ -80,3 +80,18 @@ For the synthetic vector experiment, install requirements-pgvector.txt in additi
 The [Azure staging specification](deploy/azure/README.md) includes an internal Container Apps Bicep template. The host had no signed-in Azure subscription. No Azure resource or registry image was created. Before any provisioning, confirm exact subscription eligibility, regional quotas, the monthly cost ceiling and inherited-code rights. Treat the Azure template as transient public-document staging. It needs a durable application store and an identity adapter for a pilot.
 
 Microsoft publishes monthly consumption grants of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million Container Apps requests per subscription. Azure for Students advertises $100 credit for eligible students and an eligible PostgreSQL free amount of 750 Burstable B1MS hours, 32 GB storage and 32 GB backup storage. Compute, database storage, backups, networking, registry and log ingestion have separate billing terms. The available credits and region-specific prices require subscription verification. [Container Apps pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/) · [Azure for Students](https://azure.microsoft.com/en-us/free/students/) · [PostgreSQL pricing](https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/)
+
+## Evidence-recovery follow-up
+
+The evidence-recovery candidate is configured through the shadow worker. For the default sparse extractive profile, fetch the existing reader and verifier artifacts and set the variables below before starting the API. Start with a low sample rate and retain the bounded queue. During a labeled verification run, use the benchmark flags in the [evaluation report](EVALUATION_REPORT.md#evidence-recovery-follow-up).
+
+
+```bash
+python -m evaluation.fetch_models --with-verifiers --with-nli-fp32 --with-reader
+export AVYENTRA_SHADOW_POLICY=evidence_recovery
+export AVYENTRA_SHADOW_VERIFIER_DIR=.workspace/models/qnli-roberta
+export AVYENTRA_SHADOW_READER_DIR=.workspace/models/tinyroberta
+export AVYENTRA_SHADOW_SAMPLE_RATE=0.1
+export AVYENTRA_SHADOW_CAPACITY=4
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
+```

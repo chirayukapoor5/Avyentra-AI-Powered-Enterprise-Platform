@@ -1,5 +1,7 @@
 # Avyentra V3 release assessment
 
+[The later evidence-recovery review](V3_EVIDENCE_RECOVERY_REPORT.md) records the follow-up frozen replay and current release decision.
+
 **Verdict.** Portfolio-ready as an engineering case study with reproducible evidence and release decisions. Suitable for a facilitator-led local demo with public documents. The serving quality, unvalidated cloud controls and unresolved upstream notice prevent an enterprise pilot or a production release.
 
 ## 1. Problems identified in V2

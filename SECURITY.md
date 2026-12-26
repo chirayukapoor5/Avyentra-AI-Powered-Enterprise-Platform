@@ -20,3 +20,7 @@ The administrator API provides GET and PUT on /api/admin/documents/{id}/access a
 Audit entries record access-policy changes, group changes, request IDs, system timing and ingestion review flags. Backups contain source bytes, answers and token digests and require encrypted storage and tight access. Restored snapshots can reintroduce old credentials and grants. Revoke restored tokens and reconcile permissions against the latest approved inventory before allowing traffic. Prune applies to answers, their associated feedback, audit entries and expired tokens for the selected tenant. Document deletion and backup expiration have separate lifecycle requirements.
 
 Current security evidence is scoped to the defined local test suite. An Entra federated login, private managed PostgreSQL and subscription-level monitoring remain deployment prerequisites. The [Azure identity profile](deploy/azure/README.md) records the required trust boundary and tests.
+
+### Evidence-recovery security verification
+
+The follow-up suite exercises both models' inputs with role-, group-, tenant- and revision-restricted synthetic markers and an instruction-like document sentence. It also removes a source grant while inference is active and checks that the worker skips the result, the saved answer is hidden from history, and candidate excerpts do not enter the audit log. A clarification request takes neither model path. These tests complement the earlier SQLite and pgvector authorization probes.

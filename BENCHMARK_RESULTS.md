@@ -98,3 +98,7 @@ Each concurrency setting issued 64 queries against 384-dimensional synthetic vec
 Zero unauthorized hits appeared in the workload. A separate fresh 10,000-vector run captured the actual authorized query plans. Search breadth 80 selected HNSW and produced Recall@5 0.559. Breadth 320 and 800 selected sequential scans with a sort and produced exact result sets. At concurrency four, breadth 80 processed 304.3 queries/s, breadth 320 processed 257.1, and breadth 800 processed 244.5. This is a query-planner trade-off. The benchmark has not shown that tuning HNSW alone recovers the missing neighbors.
 
 See [raw measurement artifacts](evaluation/industrial/runs/) and the [benchmark commands](EVALUATION_REPORT.md#v3-public-document-replay).
+
+### Evidence-recovery follow-up
+
+The new shadow candidate lowered unsupported answers from 54 to 18 on the frozen 108-case holdout and increased complete answers from 19 to 32 out of 94 answerable cases. It retained 14 control answers, gained 18 and lost five. Its 34.0% coverage missed the frozen 40% floor. All 108 live responses matched the control during shadow replay. [Follow-up benchmark and release review](docs/V3_EVIDENCE_RECOVERY_REPORT.md)

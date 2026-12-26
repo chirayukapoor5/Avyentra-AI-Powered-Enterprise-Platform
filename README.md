@@ -13,6 +13,8 @@ V3 adds page-level evaluation over eight pinned public OSHA, DOE and NIST PDFs, 
 
 The default serving answer path still uses the original extractive rules. The draft carries a shadow-only adaptive verifier, user and group document grants, citation integrity checks and tested SQLite backup. The PostgreSQL vector experiment and Azure staging configuration are available for engineering review.
 
+The follow-up evidence-recovery candidate cut unsupported holdout answers from 54 to 18 and increased complete answers from 19 to 32. Coverage remained below the release floor, so the candidate stays in shadow. [Evidence-recovery review](docs/V3_EVIDENCE_RECOVERY_REPORT.md)
+
 See the [V3 assessment](docs/V3_RELEASE_ASSESSMENT.md), [baseline and plan](docs/V3_BASELINE.md), and [reproduction commands](EVALUATION_REPORT.md#v3-public-document-replay).
 
 ## DeBERTa entailment in shadow
