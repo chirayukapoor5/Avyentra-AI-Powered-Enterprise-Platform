@@ -14,7 +14,7 @@ from app.knowledge.verification import EvidenceVerifier
 
 
 LOGGER = logging.getLogger("avyentra.knowledge.shadow")
-SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback", "verified_nli")
+SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback", "verified_nli", "adaptive_nli")
 
 
 def citation_keys(answer: dict) -> frozenset[tuple[str, int, int]]:
@@ -117,7 +117,9 @@ class ShadowEvaluator:
             elif attempted:
                 decision = "semantic_fallback_accepted" if answered else "semantic_fallback_withheld"
             elif self.verifier:
-                decision = "nli_verified" if self.policy == "verified_nli" else "semantic_verified"
+                decision = {"verified_nli": "nli_verified", "adaptive_nli": "adaptive_verified"}.get(
+                    self.policy, "semantic_verified",
+                )
             elif self.policy == "verified_rules":
                 decision = "rules_verified"
             metrics.update(

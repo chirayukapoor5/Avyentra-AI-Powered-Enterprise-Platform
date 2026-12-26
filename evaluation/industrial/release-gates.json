@@ -1,0 +1,28 @@
+{
+  "development_inputs": {
+    "sources.json": "1680c7bac6c2b28e499a06bb7b39fdec82446cc4f1413144884c55641653b1fd",
+    "dev.psv": "24381f8a36c7964d1266d50bbb1219d9232f23aa70d5bfbb253f8ccbe236e9a5"
+  },
+  "heldout_inputs": {
+    "sources.json": "1680c7bac6c2b28e499a06bb7b39fdec82446cc4f1413144884c55641653b1fd",
+    "heldout-doe.psv": "078513937b5bbd85b443920047e27eed0bb42363cd4200574281269ad51f6323",
+    "heldout-nist.psv": "791b674792f05f6d8a1f3af17caaab2b4adad24ef13fd92e91e79f91862a07fa"
+  },
+  "minimum_relative_unsupported_reduction": 0.5,
+  "minimum_relative_complete_coverage": 0.9,
+  "minimum_absolute_complete_coverage": 0.4,
+  "minimum_exact_citation_rate": 1.0,
+  "minimum_relative_gold_citation_precision": 1.0,
+  "maximum_unauthorized_disclosures": 0,
+  "maximum_candidate_e2e_p95_ms": 500,
+  "maximum_candidate_e2e_p95_increment_ms": 300,
+  "candidate_thresholds": {
+    "distilroberta_probability": 0.97,
+    "deberta_probability": 0.5,
+    "borderline_nli_low_margin": -2.5,
+    "borderline_nli_high_margin": 0.5,
+    "borderline_qnli_logit": 4.0,
+    "adaptive_nli_probability": 0.5
+  },
+  "high_level_policy": "A shadow candidate must satisfy the development and held-out gates on the same corpus as its serving control. Latency measurements inside the candidate function are screening metrics. Promotion also needs measured API latency and a green security suite."
+}

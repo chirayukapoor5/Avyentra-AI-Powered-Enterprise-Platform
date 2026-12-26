@@ -5,7 +5,7 @@ import re
 from zipfile import ZipFile
 
 from docx import Document
-from pypdf import PdfReader
+
 
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -23,7 +23,7 @@ class Passage:
     page: int | None = None
 
 
-def extract(filename: str, raw: bytes) -> list[Passage]:
+def extract(filename: str, raw: bytes, *, diagnostics: list[dict] | None = None) -> list[Passage]:
     suffix = PurePath(filename).suffix.lower()
     if suffix not in FORMATS:
         raise InvalidDocument("Upload a PDF, DOCX, Markdown or UTF-8 text file.")
@@ -31,13 +31,9 @@ def extract(filename: str, raw: bytes) -> list[Passage]:
         raise InvalidDocument("The file must be between 1 byte and 5 MiB.")
     try:
         if suffix == ".pdf":
-            reader = PdfReader(BytesIO(raw))
-            if reader.is_encrypted or len(reader.pages) > 100:
-                raise InvalidDocument("Use an unencrypted PDF with at most 100 pages.")
-            passages = [
-                Passage(page.extract_text() or "", page=number)
-                for number, page in enumerate(reader.pages, start=1)
-            ]
+            from app.knowledge.pdf import extract_pdf
+
+            passages = extract_pdf(raw, diagnostics if diagnostics is not None else [])
         elif suffix == ".docx":
             with ZipFile(BytesIO(raw)) as archive:
                 if sum(member.file_size for member in archive.infolist()) > 20 * 1024 * 1024:

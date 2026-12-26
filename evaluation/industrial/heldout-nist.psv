@@ -1,0 +1,52 @@
+kind|evidence|question|gold
+factual|nist-ir3@10~observable occurrence~computing assets|How does Revision 3 define an event?|An observable occurrence involving computing assets.
+factual|nist-ir3@10~negative consequence~regardless of cause|What distinguishes an adverse event from a general event in the guide?|Association with a negative consequence, regardless of cause.
+factual|nist-ir3@10~analysis~indicate that a cybersecurity incident|Why might an adverse cybersecurity event require analysis?|To establish whether it actually indicates a cybersecurity incident.
+factual|nist-ir3@11~details~change so often~single static publication|Why does Revision 3 avoid trying to specify every detailed response procedure?|Procedures change quickly and vary too widely across contexts for one static publication.
+factual|nist-ir3@13~govern~identify~protect~prepare|Which three CSF functions support preparation for incident handling?|Govern, Identify and Protect.
+factual|nist-ir3@13~detect~respond~recover~eradicate|Which three functions discover, manage and recover from incidents?|Detect, Respond and Recover.
+table|nist-ir3@14~post.incident activity~improvement category|Where does Revision 3 map Revision 2's Post-Incident Activity phase?|The Improvement category of Identify.
+table|nist-ir3@14~detection.{1,6}analysis~detect~improvement category|Where does the Revision 3 mapping put the previous Detection and Analysis phase?|Detect and the Improvement category of Identify.
+table|nist-ir3@14~containment~eradication~respond~recover|Which two operational CSF functions map to the old Containment, Eradication and Recovery phase?|Respond and Recover, with improvement also mapped to Identify.
+procedure|nist-ir3@14~framework or model~suits them best|Must an organization use the incident response model in SP 800-61 Revision 3?|It should use the framework or model that suits it best.
+factual|nist-ir3@15~leadership~allocates funding~decision.making|Which role oversees incident response and decides on high-impact recovery action?|Leadership.
+factual|nist-ir3@15~incident handlers~verify~evidence|Who verifies that a suspected incident occurred and collects evidence?|Incident handlers.
+factual|nist-ir3@15~on staff~on contract~available when needed|In what staffing arrangements can incident handlers be available?|On staff, under contract, or available through external parties when needed.
+factual|nist-ir3@16~offboarding~position changes~human resources|Why can HR need to participate in cybersecurity risk management?|Risk considerations apply to screening, onboarding, offboarding and position changes.
+factual|nist-ir3@16~asset owners~response and recovery priorities|What input can asset owners provide to incident response?|Priorities for response and recovery of affected assets.
+procedure|nist-ir3@17~prioritizing incidents~estimating their severity|What guidance should a response policy give for triaging incoming incidents?|How to prioritize incidents and estimate their severity, among other response actions.
+procedure|nist-ir3@17~exercised periodically~accuracy~train|What are two uses for exercising documented response procedures periodically?|Verify accuracy and help train staff.
+procedure|nist-ir3@17~common types of incidents~procedures|If documenting every possible incident is impractical, what types should still get procedures?|The most common incidents and threats, plus particularly important emergency processes.
+factual|nist-ir3@18~community profile~baseline~shared interests|What is a CSF Community Profile in Revision 3?|A published baseline of shared CSF outcomes for a community or use case.
+factual|nist-ir3@19~not defined~context of their own|How should adopting organizations interpret terms the profile leaves undefined?|Define terms according to their environment, use cases, and applicable laws and regulations.
+procedure|nist-ir3@23~contracts~incident disclosure~information sharing|Which incident requirements should be considered in supplier cybersecurity contracts?|Incident disclosure and information sharing alongside other cybersecurity requirements.
+procedure|nist-ir3@24~inventories~software~automatically updated|What should operations keep current to support software and service vulnerability work?|Inventories of internal and external software, services and systems.
+table|nist-ir3@27~ID.IM.02~high~third parties|What priority does Revision 3 assign ID.IM-02, covering exercises with suppliers and other parties?|High.
+procedure|nist-ir3@28~synchronize~business continuity plans~incident response plans|How should response planning relate to business continuity planning?|Synchronize the two plans.
+procedure|nist-ir3@28~update all cybersecurity plans periodically~significant improvements|When should teams revisit cybersecurity plans?|Periodically or when significant improvements are identified.
+table|nist-ir3@30~PR.DS.11~backups~high|What priority does the incident-response profile give to creating and testing backups?|High.
+factual|nist-ir3@36~escalation~resources~higher level of management|What is the distinction between escalation and elevation of incidents?|Escalation increases resources or time, while elevation involves higher management.
+procedure|nist-ir3@37~integrity and provenance~investigation|What record qualities should be preserved for actions performed during an investigation?|Integrity and provenance.
+factual|nist-ir3@38~incident coordination~current and planned|What distinguishes incident coordination from formal incident notification?|Coordination shares active and planned response activities. Notification formally informs affected parties.
+factual|nist-csf2@6~functions~categories~subcategories|What levels make up the hierarchy of the CSF Core?|Functions, Categories and Subcategories.
+factual|nist-csf2@7~all sizes and sectors|Which organizations does CSF 2.0 target, in terms of size and sector?|Organizations of all sizes and sectors.
+factual|nist-csf2@8~not a checklist~vary|Is the CSF Core a prescribed checklist of actions?|Its outcomes are not a prescribed checklist, and actions vary by context.
+procedure|nist-csf2@10~continuously~ready at all times|How does CSF 2.0 distinguish the timing of preparedness functions from Respond and Recover?|Govern, Identify, Protect and Detect run continuously. Respond and Recover are ready and activated for incidents.
+factual|nist-csf2@11~cur\s*rent profile~currently achieving|What does a Current Organizational Profile capture?|Outcomes currently achieved or attempted and how they are being achieved.
+factual|nist-csf2@11~target profile~selected and prioritized|What does a Target Organizational Profile capture?|Desired cybersecurity outcomes selected and prioritized by the organization.
+procedure|nist-csf2@12~scope the organizational profile~facts and assumptions|What is the first step in building an Organizational Profile?|Scope it and record the facts and assumptions defining the scope.
+procedure|nist-csf2@12~gap~prioritized action plan|What should follow comparison of Current and Target Profiles?|Analyze gaps and create a prioritized action plan.
+factual|nist-csf2@13~complement~rather than replace|Should CSF Tiers replace the existing risk management methodology?|They should complement the existing methodology.
+factual|nist-csf2@14~informative references~mappings~relationships|What do CSF Informative References provide?|Mappings between CSF outcomes and other standards, guidance, regulations or content.
+multi|nist-ir3@18~community profile~baseline;nist-csf2@11~target profile~desired outcomes|How does an incident-response Community Profile differ from a company's Target Profile?|The community profile provides a shared baseline. The Target Profile expresses the company's selected desired outcomes.
+multi|nist-ir3@13~detect~respond~recover;nist-csf2@10~ready at all times~incidents occur|Which functions handle discovery and response, and when are Respond and Recover enacted?|Detect, Respond and Recover handle discovery and response. Respond and Recover are ready continuously and enacted for incidents.
+multi|nist-ir3@17~exercised periodically~accuracy;nist-csf2@12~gap~prioritized action plan|How can a team validate response procedures and translate gaps between CSF profiles into work?|Exercise response procedures and use profile gaps to prioritize an action plan.
+conflict|nist-ir3@14~post.incident activity~improvement category|An archived lifecycle diagram calls Post-Incident Activity a phase. Which CSF 2.0 category does the current publication map it to?|Identify, specifically Improvement.
+conflict|nist-ir3@11~scope of this publication differs~previous versions;nist-csf2@8~not a checklist~vary|A team treats older detailed procedures as the required CSF checklist. What do the current NIST sources say about that premise?|Revision 3 focuses on risk management across functions. The CSF Core specifies outcomes rather than a universal checklist.
+unanswerable||What is the extension number of the person who leads incident response at our company?|The publication identifies roles and no company contacts.
+unanswerable||What is our approval ticket ID for the most recent recovery test?|No internal ticket is present.
+unanswerable||How many minutes exactly should our executive team wait before elevating an incident?|No organization-specific waiting time is given.
+unanswerable||Which registrar controls the domain used for this company's incident-notification email?|A company-specific registrar is unavailable.
+unanswerable||How many terabytes does our production backup retain in its cold tier?|The guide discusses backups and gives no organization-specific storage measurement.
+unanswerable||What is the license renewal cost for the response platform used by this team?|The corpus provides no team-specific license costs.
+ambiguous||What is the policy?|Ask which policy or process the user means.

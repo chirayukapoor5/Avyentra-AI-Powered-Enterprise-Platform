@@ -1,0 +1,58 @@
+kind|evidence|question|gold
+factual|doe-mech1@86~latent heat~vaporization|What form of heat is removed by a steam condenser to turn vapor into liquid?|Latent heat of vaporization.
+numerical|doe-mech1@84~29 inches Hg~vacuum|What condenser vacuum does the handbook say to approach?|About 29 inches Hg.
+factual|doe-mech1@85~second stage~diffuser|Where does the second stage of the two-stage air ejector take suction?|The first-stage diffuser.
+factual|doe-mech1@96~radial forces~bearings|What force can a double-volute design reduce and which components benefit?|Radial forces on the shaft and bearings.
+factual|doe-mech1@97~stationary vanes~impeller|How is a diffuser arranged relative to a centrifugal-pump impeller?|Stationary vanes surround the impeller.
+factual|doe-mech1@97~kinetic energy~flow pressure|How does the diffuser convert liquid velocity into pressure?|Increasing flow area slows the liquid and converts kinetic energy to pressure.
+factual|doe-mech1@98~semi.open~circular plate|How does a semi-open impeller differ from an open impeller?|A semi-open impeller has a circular plate on one side of the blades, while an open impeller has no shroud.
+factual|doe-mech1@98~both sides~shrouded|What other name does the handbook give an impeller with plates on both sides?|Shrouded impeller.
+factual|doe-mech1@99~parallel~pump shaft|In which direction does an axial-flow impeller push liquid relative to its shaft?|Parallel to the shaft.
+numerical|doe-mech1@100~150 psid~single impeller|Above what differential pressure does the handbook call a single-impeller centrifugal design difficult and costly?|More than 150 psid.
+factual|doe-mech1@102~replaceable rings~wearing rings|What replaceable part lowers the cost of restoring worn pump clearances?|Wearing rings.
+factual|doe-mech1@103~temperature~chemical~physical|What characteristics of the pumped liquid influence selection of shaft sealing?|Pressure, temperature, and chemical and physical characteristics.
+factual|doe-mech1@104~rotating element~stationary element|Which elements make up a centrifugal pump's mechanical seal?|A rotating shaft-mounted element and a stationary casing-mounted element.
+factual|doe-mech1@106~impeller~flash to vapor|What can occur at the impeller eye when local liquid pressure drops far enough?|Some of the liquid flashes to vapor.
+factual|doe-mech1@107~available~greater than or equal~required|What relationship between available and required NPSH avoids cavitation in the handbook model?|Available NPSH is greater than or equal to required NPSH.
+procedure|doe-mech1@108~speed~impeller~greater|How can varying pump speed affect the required NPSH?|A faster impeller increases required NPSH, so lowering speed can decrease it.
+factual|doe-mech1@109~dead.headed~no flow|What operating condition does the handbook call dead-heading?|Operating a centrifugal pump with no flow.
+procedure|doe-mech1@110~noise~fluctuating~motor current|Which three signs of centrifugal pump cavitation appear in the chapter summary?|Noise, fluctuating discharge pressure and flow, and fluctuating pump motor current.
+procedure|doe-mech1@110~reduce the temperature~head losses|What changes to liquid temperature and suction-line head losses can help stop cavitation?|Reduce the temperature and reduce suction-line head loss.
+factual|doe-mech1@111~runout~maximum flow~damaging|What does pump runout mean in the DOE handbook?|Maximum flow that can be developed without damaging the pump.
+procedure|doe-mech1@111~recirculation~back to the supply|What recirculation arrangement protects the centrifugal pump from dead-heading?|A path from the pump discharge back to the supply source.
+factual|doe-mech1@112~entrap~push|What basic liquid-handling action distinguishes positive displacement pumps?|They trap a quantity of liquid at suction and push it out through discharge.
+factual|doe-mech1@113~check valves~one direction|Why do both ports in the example reciprocating pump have check valves?|To allow flow in only one direction.
+factual|doe-mech1@116~self.priming~removing air|What property makes rotary pumps essentially self-priming?|Ability to remove air from the suction line and produce suction lift.
+factual|doe-mech1@117~fewer teeth~pulsating discharge|How does using fewer teeth tend to change the discharge of a simple gear pump?|The discharge tends to pulsate more.
+numerical|doe-mech1@118~two or three teeth~rotor|In the simple lobe pump described, how many teeth does each rotor have?|Two or three.
+factual|doe-mech2@22~primary pressure boundary~shell|Which valve component is also called the shell and is the primary pressure boundary?|The valve body.
+factual|doe-mech2@23~second principal pressure boundary~bonnet|Which component over the opening forms the second main pressure boundary of a valve?|The bonnet.
+factual|doe-mech2@24~stem~positioning the disk|What job does the part that connects the actuator and disk perform?|The stem positions the disk.
+factual|doe-mech2@25~no upward stem movement~nonrising|What external stem movement distinguishes a nonrising stem design?|No upward external stem movement.
+factual|doe-mech2@25~handwheel~solenoid~hydraulic ram|Name common manual and powered valve actuator types described in the handbook.|Handwheel or lever and motor, solenoid, pneumatic operator or hydraulic ram.
+factual|doe-mech2@27~flexible material~diaphragm~pinch|Which two valve types use a flexible member moved into the flow passage?|Diaphragm and pinch valves.
+factual|doe-mech2@30~gate valves are not used~throttle|Why is a partially open gate valve unsuitable for throttling?|Nonlinear flow and vibration or high velocity near shutoff wear the disk and seat.
+factual|doe-mech2@35~linear motion~regulate fluid flow|Can a globe valve regulate flow, and what sort of motion does it use?|Yes. It is a linear-motion valve that can regulate flow.
+factual|doe-mech2@36~Z.body~water applications|Which globe valve body design does DOE identify as most common for water applications?|Z-body.
+numerical|doe-mech2@37~single 90~piping elbow|What angle does fluid turn through in an angle-body globe valve?|One 90-degree turn.
+factual|doe-mech2@38~T.slot~disk nut|Which two designs join the globe valve disk to its stem?|T-slot and disk nut.
+factual|doe-mech2@39~quarter turn~ball valves|What movement gives conventional ball valves quick on-off operation?|A quarter turn.
+factual|doe-mech2@40~full port~inside diameter|How does the bore in a full-port ball valve compare with the pipe bore?|The ball bore equals the pipe's inside diameter.
+factual|doe-mech2@48~preselected pressure~supply pressure|Under what inlet condition can a reducing valve hold its preselected pressure?|The supply pressure must be at least as high as the selected pressure.
+numerical|doe-mech2@51~250.{0,4}f~maximum operating temperature|What general temperature limit does the handbook give for pinch valves?|250 degrees Fahrenheit.
+numerical|doe-mech2@51~100 psig~1.inch|At 250 degrees Fahrenheit, what is the general maximum pressure for a one-inch pinch valve?|100 psig.
+numerical|doe-mech2@51~15 psig~12.inch|At 250 degrees Fahrenheit, what is the general maximum pressure for a twelve-inch pinch valve?|15 psig.
+factual|doe-mech2@54~metering valves~fine flow control|Why are needle valves used for metering?|They allow extremely fine flow control.
+factual|doe-mech2@55~reversal of flow~close|What causes a check valve in a pipeline to close?|Reversal of flow.
+multi|doe-mech1@113~check valves~one direction;doe-mech2@55~reversal of flow~close|Why are check valves installed on reciprocating pump ports, and what happens when flow reverses at a check valve?|The ports are kept one way. Reverse flow closes the valve.
+multi|doe-mech1@111~recirculation~back to the supply;doe-mech2@35~regulate fluid flow~globe valve|How is no-flow damage prevented in a centrifugal pump and which named linear valve can regulate flow?|Recirculate discharge to the supply. A globe valve can regulate flow.
+multi|doe-mech1@103~shaft penetration~leak;doe-mech2@24~stem packing~leakage|What leaking interfaces are addressed by pump shaft sealing and valve stem packing?|Pump sealing controls leakage along the pump shaft at the casing. Valve packing controls leakage at the valve stem.
+conflict|doe-mech2@30~not used to regulate~throttle;doe-mech2@35~regulate fluid flow~globe valve|A maintenance note says to throttle with a gate valve and reserve the globe valve for on-off only. How does the handbook distinguish these valves?|Gate valves are unsuitable for throttling. Globe valves can regulate flow.
+conflict|doe-mech2@51~100 psig~1.inch;doe-mech2@51~15 psig~12.inch|An inventory note puts the same 100-psig limit on one-inch and twelve-inch general pinch valves at 250 F. How do handbook values differ?|A one-inch valve is generally limited to 100 psig and a twelve-inch valve to 15 psig.
+unanswerable||Which installed pump model uses 100 psig as its alarm threshold on our line six?|No asset-specific operating record is present.
+unanswerable||What is the catalog part number of the replaceable wear ring on facility pump P-204?|The handbook provides design principles and no plant part numbers.
+unanswerable||What was the measured suction pressure at the impeller eye on last night's shift?|No plant measurement is present.
+unanswerable||How many minutes can my site's centrifugal pump run against a closed discharge before damage?|The handbook provides no site-specific safe time.
+unanswerable||Where is the isolation key kept for the demo plant's twelve-inch pinch valve?|A site key location is unavailable.
+unanswerable||What is the unit purchase price for the handbook's Z-body globe valve?|No purchase price is given.
+ambiguous||What is the limit?|Ask which equipment and property the user means.
