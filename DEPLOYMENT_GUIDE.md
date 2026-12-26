@@ -42,6 +42,7 @@ For the three-model comparison, run `python -m evaluation.fetch_models --compare
 | `AVYENTRA_DENSE_DIR` | Directory with the MiniLM ONNX file and tokenizer |
 | `AVYENTRA_RERANK_DIR` | Directory with the cross-encoder ONNX file and tokenizer |
 | `AVYENTRA_ANSWER_RERANK_DIR` | Optional cross-encoder ONNX and tokenizer directory for ranking candidate sentences in compound answers |
+| `AVYENTRA_READER_DIR` | Optional local TinyRoBERTa reader directory. Download with `python -m evaluation.fetch_models --with-reader`. |
 | `AVYENTRA_PROVIDER` | `extractive` by default, or `local` or `openai` |
 | `AVYENTRA_LOCAL_URL` | OpenAI-compatible base URL, defaults to http://127.0.0.1:18119/v1 |
 | `AVYENTRA_MODEL` | Model alias, defaults to `smollm2-360m` for local or `gpt-4o-mini` for hosted |

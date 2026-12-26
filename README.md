@@ -6,6 +6,12 @@ Avyentra lets employees ask questions about company procedures and check the sou
 
 This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
+## Generalization to unseen domains
+
+On **32 held-out questions** from transit, gardening, festival operations and housing, the local TinyRoBERTa reader with BM25 completed **14/16** answerable questions versus **10/16** with the existing evidence rules. It correctly abstained on **13/16** versus **15/16**, and P95 increased from **0.357 ms** to **41.495 ms**. Hybrid retrieval reached **15/16** complete answers at **158.138 ms** P95.
+
+The reader abstained on the previous undocumented birthdate case. It remains optional because it returned more unsupported answers on the fresh set. The evidence rules are the default. The comparison used the pretrained model without fine-tuning or paid API calls. [Cross-domain benchmark](GENERALIZATION_BENCHMARK.md) · [Raw results](evaluation/generalization/results.json)
+
 ## Evidence checks and sentence reranking
 
 The pipeline now checks each requested asset or identifier against the evidence and excludes superseded policy text from current-policy answers. It correctly abstained on the earlier Nimbus and Saturn case. On **46 fresh held-out questions**, complete answers improved from **23/30 to 28/30** and appropriate abstention from **8/16 to 15/16**.
@@ -66,7 +72,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 
 For Docker Compose, optional local models and the separate inherited prototype, see the [deployment guide](DEPLOYMENT_GUIDE.md). Developers can use [local OpenAPI](http://127.0.0.1:8000/docs) and run `python -m pytest tests -q`.
 
-The current branch passes 13 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. The Qwen selector and the MiniLM sentence reranker each returned a two-source answer through FastAPI during separate checks. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
+The current branch passes 14 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. Separate FastAPI checks returned two cited sources with the local Qwen selector, MiniLM reranker and TinyRoBERTa reader. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
 
 ## Engineering and review
 
