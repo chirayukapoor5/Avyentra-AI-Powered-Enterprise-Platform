@@ -8,7 +8,7 @@ from app.knowledge.multidoc import Candidate, Facet, INSTRUCTION, plan, shortlis
 from app.knowledge.ranking import Ranker, Reranker, terms
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence
-from app.knowledge.verification import supports_rule_evidence
+from app.knowledge.verification import QnliVerifier, supports_rule_evidence
 
 
 PROMPT_VERSION = "evidence-ids-v1"
@@ -167,7 +167,7 @@ def choose_facets(
 def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
     *, evidence_reranker: Reranker | None = None, reader: ExtractiveReader | None = None,
-    verify_rules: bool = False,
+    verify_rules: bool = False, verifier: QnliVerifier | None = None,
 ) -> tuple[dict, dict]:
     model = reader.model if reader else selector.model if selector else "extractive"
     telemetry = {
@@ -179,6 +179,12 @@ def answer_question(
 
     def abstain(reason: str, message: str):
         return {"status": reason, "answer": message, "citations": []}, telemetry
+
+    def verified_groups(queries, groups):
+        verification_started = perf_counter()
+        groups, count = verifier.verify(queries, groups)
+        telemetry.update(verifier_pairs=count, verification_ms=round((perf_counter() - verification_started) * 1000, 3))
+        return groups
 
     if not terms(question) or AMBIGUOUS.fullmatch(question.strip()):
         return abstain("clarify", "Which policy, asset or process do you mean?")
@@ -206,6 +212,8 @@ def answer_question(
         if len(facets) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
         groups = [shortlist(facet, ranker, mode, evidence_reranker) for facet in facets]
+        if verifier:
+            groups = verified_groups([facet.query for facet in facets], groups)
         if verify_rules:
             groups = [
                 [candidate for candidate in group if supports_rule_evidence(facet.query, candidate)]
@@ -221,6 +229,9 @@ def answer_question(
     else:
         evidence = ranker.search(question, mode, k=5)
         options = candidate_sentences(question, evidence)
+        if verifier:
+            groups = verified_groups([question], [[Candidate(*option) for option in options]])
+            options = [(candidate.item, candidate.quote) for candidate in groups[0]]
         if verify_rules:
             options = [option for option in options if supports_rule_evidence(question, Candidate(*option))]
         telemetry["retrieval_ms"] = round((perf_counter() - start) * 1000, 3)

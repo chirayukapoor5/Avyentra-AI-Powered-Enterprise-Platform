@@ -1,12 +1,14 @@
 """Conservative relation and value checks for extractive answers."""
 
 from dataclasses import dataclass
+from math import log
 import re
 
 from app.knowledge.evidence import (
     CAPACITY, CLOCK, CURRENT, DURATION, HISTORICAL, MONEY, PLACE, SUPERSEDED,
     contains_anchors, named_anchors, stem,
 )
+from app.knowledge.models import OnnxEncoder
 from app.knowledge.multidoc import Candidate, INSTRUCTION, MISSING
 from app.knowledge.ranking import terms
 
@@ -88,12 +90,17 @@ def supports_fact(question: str, candidate: Candidate, start: int, end: int) -> 
     )
 
 
-def supports_rule_evidence(question: str, candidate: Candidate) -> bool:
+def eligible_evidence(question: str, candidate: Candidate) -> bool:
     quote = candidate.quote
     if INSTRUCTION.search(quote) or MISSING.search(quote):
         return False
     historical = HISTORICAL.search(question) and not CURRENT.search(question)
-    if not historical and SUPERSEDED.search(f"{candidate.item.section or ''} {quote}"):
+    return bool(historical) or not SUPERSEDED.search(f"{candidate.item.section or ''} {quote}")
+
+
+def supports_rule_evidence(question: str, candidate: Candidate) -> bool:
+    quote = candidate.quote
+    if not eligible_evidence(question, candidate):
         return False
     if not supports_fact(question, candidate, 0, len(quote)):
         return False
@@ -102,3 +109,37 @@ def supports_rule_evidence(question: str, candidate: Candidate) -> bool:
         selected.predicate.search(clause) and selected.value.search(clause)
         for clause in CLAUSE_BOUNDARY.split(quote)
     )
+
+
+class QnliVerifier(OnnxEncoder):
+    """Score whether an exact candidate quote answers its question or facet."""
+
+    model = "onnx-qnli"
+    default_min_score = 0.5
+
+    def __init__(self, path, min_score: float):
+        if not 0 < min_score < 1:
+            raise ValueError("The QNLI score threshold must be between 0 and 1.")
+        super().__init__(path)
+        self.min_logit = log(min_score / (1.0 - min_score))
+
+    def verify(self, queries: list[str], groups: list[list[Candidate]]) -> tuple[list[list[Candidate]], int]:
+        pairs = []
+        for index, (query, group) in enumerate(zip(queries, groups, strict=True)):
+            anchors = named_anchors(query)
+            for candidate in group:
+                if eligible_evidence(query, candidate) and contains_anchors(anchors, candidate.quote):
+                    pairs.append((index, query, candidate))
+
+        verified = [[] for _ in groups]
+        if not pairs:
+            return verified, 0
+        logits, _ = self.predict([(query, candidate.quote) for _, query, candidate in pairs])
+        if logits.shape != (len(pairs), 1) or not self.np.isfinite(logits).all():
+            raise ValueError("QNLI must return one finite logit per evidence pair.")
+        order = self.np.argsort(-logits[:, 0], kind="stable")
+        for position in order:
+            if logits[position, 0] >= self.min_logit:
+                index, _, candidate = pairs[position]
+                verified[index].append(candidate)
+        return verified, len(pairs)

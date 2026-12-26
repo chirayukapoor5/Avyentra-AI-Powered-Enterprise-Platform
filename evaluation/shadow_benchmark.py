@@ -14,8 +14,11 @@ from fastapi.testclient import TestClient
 
 from app.knowledge.answer import answer_question
 from app.knowledge.api import create_app
+from app.knowledge.shadow import SHADOW_POLICIES
 from app.knowledge.store import Store
+from app.knowledge.verification import QnliVerifier
 from evaluation.benchmark import READER, bundle_hash, generation_scores, latency, seed, source_label
+from evaluation.fetch_models import VERIFIERS
 from evaluation.generalization_benchmark import DATASET, verify_weights
 
 
@@ -40,7 +43,8 @@ def call(client, headers, question):
     return response.json(), elapsed
 
 
-def replay(cases, database, token, corpus, reader, passes, policy="reader"):
+def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
+           verifier=None, min_score=QnliVerifier.default_min_score):
     settings = {
         "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "", "AVYENTRA_RETRIEVAL": "sparse",
         "AVYENTRA_ANSWER_RERANK_DIR": "", "AVYENTRA_DENSE_DIR": "", "AVYENTRA_RERANK_DIR": "",
@@ -62,6 +66,8 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
         shadow_settings = {
             "AVYENTRA_SHADOW_READER_DIR": str(reader) if reader else "",
             "AVYENTRA_SHADOW_POLICY": policy,
+            "AVYENTRA_SHADOW_VERIFIER_DIR": str(verifier) if verifier else "",
+            "AVYENTRA_SHADOW_VERIFIER_MIN_SCORE": str(min_score),
         }
         with patch.dict("os.environ", shadow_settings), TestClient(shadow_app) as shadow:
             audit = shadow_app.state.store.audit
@@ -102,6 +108,8 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
                             "shadow": score(case, candidate, corpus),
                             "candidate_evaluated": detail["candidate_evaluated"],
                             "reader_invoked": detail["reader_invoked"], "decision": detail["decision"],
+                            "verifier_pairs": detail.get("verifier_pairs", 0),
+                            "verification_ms": detail.get("verification_ms", 0.0),
                             "control_http_ms": primary_ms, "shadow_enabled_http_ms": served_ms,
                             "primary_pipeline_ms": detail["serving_ms"], "shadow_pipeline_ms": detail["shadow_ms"],
                             "shadow_elapsed_ms": detail["elapsed_ms"], "queue_ms": detail["queue_ms"],
@@ -125,12 +133,16 @@ def summary(rows, case_count):
         }
     invocations = [row["shadow_pipeline_ms"] for row in rows if row["reader_invoked"]]
     candidates = [row["shadow_pipeline_ms"] for row in rows if row["candidate_evaluated"]]
+    verifications = [row["verification_ms"] for row in rows if row["verifier_pairs"]]
     return {
         "quality": quality,
         "reader_invocations": len(invocations),
         "reader_invoked_latency": latency(invocations) if invocations else None,
         "candidate_evaluations": len(candidates),
         "candidate_latency": latency(candidates) if candidates else None,
+        "verifier_requests": len(verifications),
+        "verifier_pairs": sum(row["verifier_pairs"] for row in rows),
+        "verification_latency": latency(verifications) if verifications else None,
         "latency": {name: latency([row[name] for row in rows]) for name in (
             "control_http_ms", "shadow_enabled_http_ms", "primary_pipeline_ms",
             "shadow_pipeline_ms", "shadow_elapsed_ms", "queue_ms",
@@ -142,17 +154,27 @@ def summary(rows, case_count):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reader", type=Path)
+    parser.add_argument("--verifier", type=Path)
+    parser.add_argument("--verifier-model", choices=VERIFIERS, default="qnli-electra")
+    parser.add_argument("--min-score", type=float, default=QnliVerifier.default_min_score)
     parser.add_argument("--passes", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dataset", type=Path, default=DATASET)
-    parser.add_argument("--policy", choices=("reader", "verified_fallback", "verified_rules"), default="reader")
+    parser.add_argument("--policy", choices=SHADOW_POLICIES, default="reader")
     args = parser.parse_args()
     if args.passes < 1:
         parser.error("--passes must be positive.")
-    if args.policy != "verified_rules" and args.reader is None:
+    use_reader = args.policy in ("reader", "verified_fallback")
+    use_verifier = args.policy == "verified_semantic"
+    if use_reader and args.reader is None:
         parser.error("--reader is required for reader and verified_fallback policies.")
-    reader = args.reader.resolve() if args.reader and args.policy != "verified_rules" else None
-    weights = verify_weights("tinyroberta", reader) if reader else None
+    if use_verifier and (args.verifier is None or not 0 < args.min_score < 1):
+        parser.error("verified_semantic requires --verifier and a --min-score between 0 and 1.")
+    reader = args.reader.resolve() if use_reader else None
+    verifier = args.verifier.resolve() if use_verifier else None
+    weights = verify_weights(args.verifier_model, verifier) if verifier else (
+        verify_weights("tinyroberta", reader) if reader else None
+    )
     labels = args.dataset / "heldout.json"
     cases = json.loads(labels.read_text(encoding="utf-8"))
     domains = {case["domain"] for case in cases}
@@ -167,11 +189,13 @@ def main():
         seed(store, root)
         token = store.issue(READER, 1)
         corpus = {(item.document, item.version, item.position): item.text for item in store.corpus(READER)}
-        rows = replay(cases, database, token, corpus, reader, args.passes, args.policy)
+        rows = replay(cases, database, token, corpus, reader, args.passes, args.policy,
+                      verifier=verifier, min_score=args.min_score)
     report = {
         "cases": len(cases), "answerable": sum(case["status"] == "answered" for case in cases),
         "passes": args.passes, "domains": sorted(domains), "data_sha256": bundle_hash([labels, *paths]),
         "weights": weights, "policy": args.policy,
+        "verifier_min_score": args.min_score if verifier else None,
         "environment": {"os": platform.platform(), "python": platform.python_version(),
                                            "cpu": platform.processor(), "parallel_queries": 1},
         **summary(rows, len(cases)), "measurements": rows,

@@ -23,8 +23,9 @@ from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extra
 from app.knowledge.models import CrossEncoder, MiniLM
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
-from app.knowledge.shadow import ShadowEvaluator, ShadowJob, citation_keys
+from app.knowledge.shadow import SHADOW_POLICIES, ShadowEvaluator, ShadowJob, citation_keys
 from app.knowledge.store import Conflict, Principal, Store
+from app.knowledge.verification import QnliVerifier
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -144,27 +145,35 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         if app.state.mode == "rerank" and not app.state.reranker:
             raise RuntimeError("Set AVYENTRA_RERANK_DIR for cross-encoder retrieval.")
         shadow_policy = os.getenv("AVYENTRA_SHADOW_POLICY", "reader")
-        if shadow_policy not in ("reader", "verified_fallback", "verified_rules"):
-            raise RuntimeError("AVYENTRA_SHADOW_POLICY must be reader, verified_fallback, or verified_rules.")
-        if (shadow_path or shadow_policy == "verified_rules") and (app.state.reader or app.state.selector):
+        if shadow_policy not in SHADOW_POLICIES:
+            raise RuntimeError(f"AVYENTRA_SHADOW_POLICY must be one of {', '.join(SHADOW_POLICIES)}.")
+        verifier_path = os.getenv("AVYENTRA_SHADOW_VERIFIER_DIR")
+        if shadow_policy == "verified_semantic" and not verifier_path:
+            raise RuntimeError("Set AVYENTRA_SHADOW_VERIFIER_DIR for semantic shadow verification.")
+        shadow_enabled = shadow_path or shadow_policy in ("verified_rules", "verified_semantic")
+        if shadow_enabled and (app.state.reader or app.state.selector):
             raise RuntimeError("Shadow evaluation requires the default rules answer path.")
         app.state.shadow = None
-        if shadow_path or shadow_policy == "verified_rules":
+        if shadow_enabled:
             sample_rate = float(os.getenv("AVYENTRA_SHADOW_SAMPLE_RATE", "0.1"))
             capacity = int(os.getenv("AVYENTRA_SHADOW_CAPACITY", "4"))
             shadow_reader = None
+            verifier = None
             try:
                 if shadow_policy == "verified_fallback":
                     shadow_reader = ExtractiveReader(shadow_path, verify_facts=True)
                 elif shadow_policy == "reader":
                     shadow_reader = ExtractiveReader(shadow_path)
+                elif shadow_policy == "verified_semantic":
+                    min_score = float(os.getenv("AVYENTRA_SHADOW_VERIFIER_MIN_SCORE", str(QnliVerifier.default_min_score)))
+                    verifier = QnliVerifier(verifier_path, min_score)
             except Exception as error:
                 LOGGER.warning("answer.shadow_disabled type=%s", type(error).__name__)
             else:
                 app.state.shadow = ShadowEvaluator(
                     app.state.store, shadow_reader, sample_rate=sample_rate, capacity=capacity,
                     embedder=app.state.embedder, reranker=app.state.reranker, policy=shadow_policy,
-                    evidence_reranker=app.state.evidence_reranker,
+                    evidence_reranker=app.state.evidence_reranker, verifier=verifier,
                 )
         try:
             yield

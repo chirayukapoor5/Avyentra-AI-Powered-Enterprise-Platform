@@ -3,6 +3,7 @@ import logging
 from threading import Event
 
 from fastapi.testclient import TestClient
+import numpy as np
 
 from app.knowledge.api import create_app
 from app.knowledge.ingest import chunk, extract
@@ -250,3 +251,38 @@ def test_verified_rules_shadow_checks_a_serving_answer_without_loading_reader(tm
     assert event["shadow_status"] == "insufficient_evidence"
     assert event["candidate_evaluated"] and not event["reader_invoked"]
     assert len(store.history(principal)) == 1
+
+
+def test_semantic_shadow_uses_only_authorized_quotes_and_does_not_change_served_answer(tmp_path, monkeypatch):
+    seen = []
+
+    def initialize(self, _):
+        self.np = np
+
+    def predict(_, pairs):
+        seen.extend(pairs)
+        return np.full((len(pairs), 1), -5.0), None
+
+    monkeypatch.setattr("app.knowledge.models.OnnxEncoder.__init__", initialize)
+    monkeypatch.setattr("app.knowledge.verification.QnliVerifier.predict", predict)
+    monkeypatch.setenv("AVYENTRA_SHADOW_POLICY", "verified_semantic")
+    monkeypatch.setenv("AVYENTRA_SHADOW_VERIFIER_DIR", "fixture")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    app = create_app(tmp_path / "semantic.db")
+    reader = Principal("plant", "worker", "reader")
+    admin = Principal("plant", "lead", "admin")
+    question = "Who inspects the Onyx pump?"
+    public = "The Onyx pump's inspection sticker is orange."
+    with TestClient(app) as client:
+        store = app.state.store
+        for scope, quote in (("all", public), ("admin", "A supervisor inspects the Onyx pump.")):
+            name, raw = f"{scope}.md", quote.encode()
+            store.save_document(admin, name, raw, "general", scope, chunk(extract(name, raw)), 105, 18)
+        token = store.issue(reader, 1)
+        response = client.post("/api/ask", headers={"Authorization": f"Bearer {token}"}, json={"question": question})
+        assert response.is_success and response.json()["answer"] == public
+    assert seen == [(question, public)]
+    detail = next(row["detail"] for row in store.events(admin) if row["action"] == "answer.shadow_completed")
+    assert detail["decision"] == "semantic_verified" and detail["shadow_status"] == "insufficient_evidence"
+    assert detail["verifier_pairs"] == 1 and not detail["reader_invoked"]
+    assert store.history(reader)[0]["answer"] == public

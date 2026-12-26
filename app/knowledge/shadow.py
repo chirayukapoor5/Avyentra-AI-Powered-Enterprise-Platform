@@ -9,9 +9,11 @@ from app.knowledge.answer import answer_question
 from app.knowledge.ranking import EmbeddingModel, Ranker, Reranker
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence, Principal, Store
+from app.knowledge.verification import QnliVerifier
 
 
 LOGGER = logging.getLogger("avyentra.knowledge.shadow")
+SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic")
 
 
 def citation_keys(answer: dict) -> frozenset[tuple[str, int, int]]:
@@ -40,6 +42,7 @@ class ShadowEvaluator:
         self, store: Store, reader: ExtractiveReader | None, *, sample_rate: float,
         capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
         policy: str = "reader", evidence_reranker: Reranker | None = None,
+        verifier: QnliVerifier | None = None,
     ):
         if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
             raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
@@ -50,6 +53,7 @@ class ShadowEvaluator:
         self.reranker = reranker
         self.policy = policy
         self.evidence_reranker = evidence_reranker
+        self.verifier = verifier
         self.slots = BoundedSemaphore(capacity)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="knowledge-shadow")
 
@@ -72,8 +76,9 @@ class ShadowEvaluator:
 
     def evaluate(self, job: ShadowJob, queued_at: float):
         started = perf_counter()
+        model = self.verifier or self.reader
         metrics = {
-            "answer_id": job.answer_id, "model": self.reader.model if self.reader else "extractive", "mode": job.mode,
+            "answer_id": job.answer_id, "model": model.model if model else "extractive", "mode": job.mode,
             "policy": self.policy,
             "serving_status": job.serving_status, "serving_ms": job.serving_ms,
             "queue_ms": round((started - queued_at) * 1000, 3),
@@ -95,10 +100,10 @@ class ShadowEvaluator:
                 self.store.audit(job.principal, "answer.shadow_skipped", {**metrics, "reason": "snapshot_changed"})
                 return
             candidate_started = perf_counter()
-            result, _ = answer_question(
+            result, telemetry = answer_question(
                 job.question, Ranker(job.corpus, self.embedder, self.reranker), job.mode,
                 reader=self.reader, verify_rules=self.policy == "verified_rules",
-                evidence_reranker=self.evidence_reranker,
+                evidence_reranker=self.evidence_reranker, verifier=self.verifier,
             )
             candidate_finished = perf_counter()
             keys = citation_keys(result)
@@ -106,9 +111,12 @@ class ShadowEvaluator:
                 decision=(
                     ("fallback_verified" if result["status"] == "answered" else "fallback_withheld")
                     if self.policy == "verified_fallback"
-                    else "rules_verified" if self.policy == "verified_rules" else "reader_compared"
+                    else {"verified_rules": "rules_verified", "verified_semantic": "semantic_verified"}.get(
+                        self.policy, "reader_compared"
+                    )
                 ),
                 candidate_evaluated=True, reader_invoked=self.reader is not None,
+                verifier_pairs=telemetry.get("verifier_pairs", 0), verification_ms=telemetry.get("verification_ms", 0.0),
                 shadow_status=result["status"],
                 shadow_ms=round((candidate_finished - candidate_started) * 1000, 3),
                 elapsed_ms=round((candidate_finished - queued_at) * 1000, 3),

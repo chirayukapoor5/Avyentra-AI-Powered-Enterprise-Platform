@@ -29,6 +29,20 @@ MODELS = {
             ("onnx/model_quint8_avx2.onnx", "model.onnx", "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9"),
         ],
     ),
+    "qnli-roberta": (
+        "cross-encoder/qnli-distilroberta-base", "7dd04ee0a6040c06fb381ad7edcb8585f4d937fd",
+        [
+            ("tokenizer.json", "tokenizer.json", "727009a8214ddfa5af1deedf1006d4d06e8e51e54aa5f03566263d4e19bfcdce"),
+            ("onnx/model_quint8_avx2.onnx", "model.onnx", "7037afc2d93bfabb15637a98f0a183eab8c3064dfd2b62d286d6f38a149cefe1"),
+        ],
+    ),
+    "qnli-electra": (
+        "cross-encoder/qnli-electra-base", "c7dea87c98b2269a935686c31336e97e837cbbeb",
+        [
+            ("tokenizer.json", "tokenizer.json", "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"),
+            ("onnx/model_quint8_avx2.onnx", "model.onnx", "06b08fd2c1eaca66567ce68a9086f40e8784f5bc77de113ac90aa89e24f0ea16"),
+        ],
+    ),
     "smollm2": (
         "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF", "593b5a2e04c8f3e4ee880263f93e0bd2901ad47f",
         [
@@ -52,6 +66,7 @@ MODELS = {
     ),
 }
 LOCAL_COMPARE = ("smollm2", "granite350m", "qwen35")
+VERIFIERS = ("qnli-roberta", "qnli-electra")
 
 
 def get_file(url: str, target: Path, expected: str):
@@ -82,9 +97,12 @@ def main():
     parser.add_argument("--with-llm", action="store_true", help="Also download the 386 MB local model.")
     parser.add_argument("--compare-llms", action="store_true", help="Download all three selectors (about 1.16 GB).")
     parser.add_argument("--with-reader", action="store_true", help="Also download the local extractive reader.")
+    parser.add_argument("--with-verifiers", action="store_true", help="Also download the two QNLI verifiers.")
     args = parser.parse_args()
     for model, (repository, revision, files) in MODELS.items():
         if model == "tinyroberta" and not args.with_reader:
+            continue
+        if model in VERIFIERS and not args.with_verifiers:
             continue
         if model in LOCAL_COMPARE and not (args.compare_llms or model == "smollm2" and args.with_llm):
             continue
