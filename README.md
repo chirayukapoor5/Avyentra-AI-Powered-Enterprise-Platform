@@ -6,7 +6,19 @@ Avyentra lets employees ask questions about company procedures and check the sou
 
 This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
-## Multi-document improvement and free local models
+## Evidence checks and sentence reranking
+
+The pipeline now checks each requested asset or identifier against the evidence and excludes superseded policy text from current-policy answers. It correctly abstained on the earlier Nimbus and Saturn case. On **46 fresh held-out questions**, complete answers improved from **23/30 to 28/30** and appropriate abstention from **8/16 to 15/16**.
+
+| Pipeline | Complete answers | Appropriate abstentions | P95 answer pipeline |
+| --- | ---: | ---: | ---: |
+| Previous multi-document pipeline | 23/30 | 8/16 | 0.706 ms |
+| **Required evidence** | **28/30** | **15/16** | **0.807 ms** |
+| Required evidence + MiniLM sentence reranking | 25/30 | 15/16 | 23.423 ms |
+
+The evidence checks gained **16.67 percentage points** in complete answers for **0.101 ms** additional P95 latency. MiniLM delivered fewer complete answers and remains optional. One question about an undocumented birthdate still received an unrelated quote. [Evidence benchmark and open-source components](EVIDENCE_BENCHMARK.md) · [Raw results](evaluation/evidence_guard/results.json)
+
+## Earlier multi-document improvement and free local models
 
 On **41 fresh held-out questions** from a separate 14-document corpus, complete answers improved from **12/32 (37.50%)** to **23/32 (71.88%)**, a **34.38 percentage-point gain**. Appropriate abstention improved from **2/9 to 8/9**. Citation relevance rose from **71.21% to 91.94%**. P95 answer-pipeline latency increased from **0.286 ms to 0.667 ms** on the same laptop, an increase of **0.381 ms** or **133.43%**.
 
@@ -18,7 +30,7 @@ On **41 fresh held-out questions** from a separate 14-document corpus, complete 
 | IBM Granite 4.0 350M Q4_K_M | 5/32 | 8/9 | 981 ms |
 | SmolLM2-360M Q8_0 | 5/32 | 8/9 | 2,540 ms |
 
-Qwen was the highest-scoring local model and Granite had the lowest model latency. Each ran through llama.cpp on CPU with **$0 in inference API fees**. The extractive path stays the default. One case with a missing second subject still received an answer. The report includes token totals, exact timings, earlier SmolLM2 results and commands to reproduce the comparison. [Multi-document report](MULTIDOC_BENCHMARK.md) · [Raw results](evaluation/multidoc/results.json)
+Qwen was the highest-scoring local model and Granite had the lowest model latency. Each ran through llama.cpp on CPU with **$0 in inference API fees**. That revision still answered a question about a missing second subject. The report includes token totals, exact timings, earlier SmolLM2 results and commands to reproduce the comparison. [Multi-document report](MULTIDOC_BENCHMARK.md) · [Raw results](evaluation/multidoc/results.json)
 
 ## Original retrieval and answer benchmark
 
@@ -54,7 +66,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 
 For Docker Compose, optional local models and the separate inherited prototype, see the [deployment guide](DEPLOYMENT_GUIDE.md). Developers can use [local OpenAPI](http://127.0.0.1:8000/docs) and run `python -m pytest tests -q`.
 
-The current branch passes 12 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. A Qwen server also returned a two-source answer through FastAPI in the follow-up. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
+The current branch passes 13 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. The Qwen selector and the MiniLM sentence reranker each returned a two-source answer through FastAPI during separate checks. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
 
 ## Engineering and review
 
