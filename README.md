@@ -6,6 +6,10 @@ Avyentra lets employees ask questions about company procedures and check the sou
 
 This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
+## DeBERTa entailment in shadow
+
+The location shortlist now recognizes phrases such as “above the stage,” recovering the Juniper captions answer under DistilRoBERTa QNLI. On the same 48 questions, the repaired QNLI path completed **18/24** and produced **2/24** unsupported answers. FP32 DeBERTa NLI completed **23/24** and produced **4/24** unsupported answers at **74.400 ms** shadow P95. The threshold was set on 90 prior questions. DeBERTa remains in shadow because of the additional unsupported answers. [NLI benchmark and per-part diagnostics](NLI_VERIFIER_BENCHMARK.md)
+
 ## Verified fallback for DistilRoBERTa
 
 When DistilRoBERTa abstains, the fallback tries additional authorized quotes and requires agreement from ELECTRA and a TinyRoBERTa span check. On a separate **48-question set spanning six domains**, complete-answer coverage rose from **17/24 (70.83%) to 19/24 (79.17%)**, with **1/24 unsupported answers** in both runs. The fallback recovered a film negative retention period and a compound workshop question.
@@ -128,7 +132,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 
 For Docker Compose, optional local models and the separate inherited prototype, see the [deployment guide](DEPLOYMENT_GUIDE.md). Developers can use [local OpenAPI](http://127.0.0.1:8000/docs) and run `python -m pytest tests -q`.
 
-The current branch passes 38 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. Separate FastAPI checks returned two cited sources with the local Qwen selector, MiniLM reranker and TinyRoBERTa reader. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
+The current branch passes 40 automated tests. The original workspace verification includes Docker startup and a Chromium workflow covering document upload, citation download and permission changes. Separate FastAPI checks returned two cited sources with the local Qwen selector, MiniLM reranker and TinyRoBERTa reader. [Original verification](EVALUATION_REPORT.md#workspace-verification) · [Multi-document evaluation](MULTIDOC_BENCHMARK.md)
 
 ## Engineering and review
 

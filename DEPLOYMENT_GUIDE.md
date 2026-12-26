@@ -60,6 +60,8 @@ For the three-model comparison, run `python -m evaluation.fetch_models --compare
 
 Download the models for the semantic cascade with `python -m evaluation.fetch_models --with-reader --with-verifiers`. [Cascade setup and benchmark](SEMANTIC_FALLBACK_BENCHMARK.md)
 
+Use `AVYENTRA_SHADOW_POLICY=verified_nli` with `AVYENTRA_SHADOW_VERIFIER_DIR` pointing to a pinned DeBERTa directory to run the NLI comparison in shadow. `AVYENTRA_SHADOW_NLI_INPUT` defaults to `question`. Set it to `declarative` with a TinyRoBERTa directory in `AVYENTRA_SHADOW_READER_DIR` to use span-filled claims. `AVYENTRA_SHADOW_NLI_SCORE` defaults to `margin` and also accepts `entailment`. The FP32 replay used `AVYENTRA_SHADOW_VERIFIER_MIN_SCORE=0.11920292202211755`. [Model downloads and benchmark](NLI_VERIFIER_BENCHMARK.md)
+
 The inherited prototype still starts with `python -m uvicorn legacy_main:app --host 127.0.0.1 --port 8000` using its original OpenAI configuration. Serve its frontend separately on port 5500 and use synthetic data. Avoid running it alongside the workspace on the same port.
 
 ## Azure preparation
