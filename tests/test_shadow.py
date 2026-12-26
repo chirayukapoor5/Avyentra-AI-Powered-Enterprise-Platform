@@ -7,6 +7,8 @@ import numpy as np
 
 from app.knowledge.api import create_app
 from app.knowledge.ingest import chunk, extract
+from app.knowledge.multidoc import Candidate
+from app.knowledge.reader import Span
 from app.knowledge.store import Principal
 
 
@@ -286,3 +288,61 @@ def test_semantic_shadow_uses_only_authorized_quotes_and_does_not_change_served_
     assert detail["decision"] == "semantic_verified" and detail["shadow_status"] == "insufficient_evidence"
     assert detail["verifier_pairs"] == 1 and not detail["reader_invoked"]
     assert store.history(reader)[0]["answer"] == public
+
+
+def test_semantic_fallback_recovers_only_after_abstention_and_preserves_live_history(tmp_path, monkeypatch):
+    reader_queries = []
+    question = "Which cycle is used for the Ash tablecloth?"
+    quote = "Use the delicate cycle for the Ash tablecloth."
+
+    class Reader:
+        def __init__(self, _):
+            pass
+
+        def read_candidates(self, query, evidence):
+            reader_queries.append(query)
+            assert all(item.source == "wash.md" for item in evidence)
+            return [Candidate(evidence[0], quote)]
+
+        def spans(self, _, quotes):
+            assert quotes == [quote]
+            return [Span(8, 22, 6.0)]
+
+    class Verifier:
+        model = "onnx-qnli"
+
+        def __init__(self, path, min_score):
+            self.path = path
+
+        def verify(self, queries, groups, *, min_score=None):
+            assert len(queries) == 1
+            if self.path == "primary" and queries[0] == question and min_score is None:
+                return [[]], len(groups[0])
+            return groups, len(groups[0])
+
+    monkeypatch.setattr("app.knowledge.api.ExtractiveReader", Reader)
+    monkeypatch.setattr("app.knowledge.api.QnliVerifier", Verifier)
+    monkeypatch.setenv("AVYENTRA_SHADOW_POLICY", "verified_semantic_fallback")
+    monkeypatch.setenv("AVYENTRA_SHADOW_VERIFIER_DIR", "primary")
+    monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "reader")
+    monkeypatch.setenv("AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR", "confirmer")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    app = create_app(tmp_path / "semantic-fallback.db")
+    principal = Principal("plant", "worker", "reader")
+    admin = Principal("plant", "lead", "admin")
+    with TestClient(app) as client:
+        store = app.state.store
+        for name, scope, text in (("wash.md", "all", quote), ("hidden.md", "admin", "The Ash tablecloth uses a secret cycle.")):
+            raw = text.encode()
+            store.save_document(admin, name, raw, "general", scope, chunk(extract(name, raw)), 105, 18)
+        headers = {"Authorization": f"Bearer {store.issue(principal, 1)}"}
+        for query in (question, "How do I wash an Ash tablecloth?"):
+            response = client.post("/api/ask", headers=headers, json={"question": query})
+            assert response.is_success and response.json()["answer"] == quote
+        assert [row["answer"] for row in store.history(principal)] == [quote, quote]
+    details = [row["detail"] for row in store.events(admin) if row["action"] == "answer.shadow_completed"]
+    assert reader_queries == [question]
+    recovered = next(detail for detail in details if detail["fallback_attempted"])
+    assert recovered["decision"] == "semantic_fallback_accepted" and recovered["shadow_status"] == "answered"
+    assert len(details) == 2
+    assert sum(detail["reader_invoked"] for detail in details) == 1

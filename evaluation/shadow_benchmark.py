@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.knowledge.answer import answer_question
 from app.knowledge.api import create_app
+from app.knowledge.fallback import FALLBACK_MIN_SCORE, FALLBACK_SPAN_MARGIN, PRIMARY_MIN_SCORE
 from app.knowledge.shadow import SHADOW_POLICIES
 from app.knowledge.store import Store
 from app.knowledge.verification import QnliVerifier
@@ -44,7 +45,7 @@ def call(client, headers, question):
 
 
 def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
-           verifier=None, min_score=QnliVerifier.default_min_score):
+           verifier=None, confirmer=None, min_score=QnliVerifier.default_min_score):
     settings = {
         "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "", "AVYENTRA_RETRIEVAL": "sparse",
         "AVYENTRA_ANSWER_RERANK_DIR": "", "AVYENTRA_DENSE_DIR": "", "AVYENTRA_RERANK_DIR": "",
@@ -68,6 +69,7 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
             "AVYENTRA_SHADOW_POLICY": policy,
             "AVYENTRA_SHADOW_VERIFIER_DIR": str(verifier) if verifier else "",
             "AVYENTRA_SHADOW_VERIFIER_MIN_SCORE": str(min_score),
+            "AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR": str(confirmer) if confirmer else "",
         }
         with patch.dict("os.environ", shadow_settings), TestClient(shadow_app) as shadow:
             audit = shadow_app.state.store.audit
@@ -110,6 +112,9 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
                             "reader_invoked": detail["reader_invoked"], "decision": detail["decision"],
                             "verifier_pairs": detail.get("verifier_pairs", 0),
                             "verification_ms": detail.get("verification_ms", 0.0),
+                            "fallback_attempted": detail.get("fallback_attempted", False),
+                            "fallback_pairs": detail.get("fallback_pairs", 0),
+                            "fallback_ms": detail.get("fallback_ms", 0.0),
                             "control_http_ms": primary_ms, "shadow_enabled_http_ms": served_ms,
                             "primary_pipeline_ms": detail["serving_ms"], "shadow_pipeline_ms": detail["shadow_ms"],
                             "shadow_elapsed_ms": detail["elapsed_ms"], "queue_ms": detail["queue_ms"],
@@ -134,6 +139,7 @@ def summary(rows, case_count):
     invocations = [row["shadow_pipeline_ms"] for row in rows if row["reader_invoked"]]
     candidates = [row["shadow_pipeline_ms"] for row in rows if row["candidate_evaluated"]]
     verifications = [row["verification_ms"] for row in rows if row["verifier_pairs"]]
+    fallbacks = [row["fallback_ms"] for row in rows if row["fallback_attempted"]]
     return {
         "quality": quality,
         "reader_invocations": len(invocations),
@@ -143,6 +149,10 @@ def summary(rows, case_count):
         "verifier_requests": len(verifications),
         "verifier_pairs": sum(row["verifier_pairs"] for row in rows),
         "verification_latency": latency(verifications) if verifications else None,
+        "fallback_attempts": len(fallbacks),
+        "fallback_accepts": sum(row["decision"] == "semantic_fallback_accepted" for row in rows),
+        "fallback_pairs": sum(row["fallback_pairs"] for row in rows),
+        "fallback_latency": latency(fallbacks) if fallbacks else None,
         "latency": {name: latency([row[name] for row in rows]) for name in (
             "control_http_ms", "shadow_enabled_http_ms", "primary_pipeline_ms",
             "shadow_pipeline_ms", "shadow_elapsed_ms", "queue_ms",
@@ -155,8 +165,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reader", type=Path)
     parser.add_argument("--verifier", type=Path)
+    parser.add_argument("--fallback-verifier", type=Path, help="Pinned ELECTRA model used by the semantic fallback.")
     parser.add_argument("--verifier-model", choices=VERIFIERS, default="qnli-electra")
-    parser.add_argument("--min-score", type=float, default=QnliVerifier.default_min_score)
+    parser.add_argument("--min-score", type=float)
     parser.add_argument("--passes", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dataset", type=Path, default=DATASET)
@@ -164,17 +175,27 @@ def main():
     args = parser.parse_args()
     if args.passes < 1:
         parser.error("--passes must be positive.")
-    use_reader = args.policy in ("reader", "verified_fallback")
-    use_verifier = args.policy == "verified_semantic"
+    use_fallback = args.policy == "verified_semantic_fallback"
+    use_reader = use_fallback or args.policy in ("reader", "verified_fallback")
+    use_verifier = use_fallback or args.policy == "verified_semantic"
+    min_score = args.min_score
+    if min_score is None:
+        min_score = PRIMARY_MIN_SCORE if use_fallback else QnliVerifier.default_min_score
     if use_reader and args.reader is None:
-        parser.error("--reader is required for reader and verified_fallback policies.")
-    if use_verifier and (args.verifier is None or not 0 < args.min_score < 1):
-        parser.error("verified_semantic requires --verifier and a --min-score between 0 and 1.")
+        parser.error(f"{args.policy} requires --reader.")
+    if use_verifier and (args.verifier is None or not 0 < min_score < 1):
+        parser.error(f"{args.policy} requires --verifier and a score threshold between 0 and 1.")
+    if use_fallback and args.fallback_verifier is None:
+        parser.error("verified_semantic_fallback requires --fallback-verifier.")
     reader = args.reader.resolve() if use_reader else None
     verifier = args.verifier.resolve() if use_verifier else None
+    confirmer = args.fallback_verifier.resolve() if use_fallback else None
     weights = verify_weights(args.verifier_model, verifier) if verifier else (
         verify_weights("tinyroberta", reader) if reader else None
     )
+    if use_fallback:
+        weights = {"verifier": weights, "fallback_reader": verify_weights("tinyroberta", reader),
+                   "fallback_verifier": verify_weights("qnli-electra", confirmer)}
     labels = args.dataset / "heldout.json"
     cases = json.loads(labels.read_text(encoding="utf-8"))
     domains = {case["domain"] for case in cases}
@@ -190,12 +211,13 @@ def main():
         token = store.issue(READER, 1)
         corpus = {(item.document, item.version, item.position): item.text for item in store.corpus(READER)}
         rows = replay(cases, database, token, corpus, reader, args.passes, args.policy,
-                      verifier=verifier, min_score=args.min_score)
+                      verifier=verifier, confirmer=confirmer, min_score=min_score)
     report = {
         "cases": len(cases), "answerable": sum(case["status"] == "answered" for case in cases),
         "passes": args.passes, "domains": sorted(domains), "data_sha256": bundle_hash([labels, *paths]),
         "weights": weights, "policy": args.policy,
-        "verifier_min_score": args.min_score if verifier else None,
+        "verifier_min_score": min_score if verifier else None,
+        "fallback_thresholds": {"min_score": FALLBACK_MIN_SCORE, "span_margin": FALLBACK_SPAN_MARGIN} if use_fallback else None,
         "environment": {"os": platform.platform(), "python": platform.python_version(),
                                            "cpu": platform.processor(), "parallel_queries": 1},
         **summary(rows, len(cases)), "measurements": rows,

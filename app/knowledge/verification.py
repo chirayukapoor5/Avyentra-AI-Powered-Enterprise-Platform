@@ -118,12 +118,19 @@ class QnliVerifier(OnnxEncoder):
     default_min_score = 0.5
 
     def __init__(self, path, min_score: float):
+        self.min_logit = self.logit_threshold(min_score)
+        super().__init__(path)
+
+    @staticmethod
+    def logit_threshold(min_score: float) -> float:
         if not 0 < min_score < 1:
             raise ValueError("The QNLI score threshold must be between 0 and 1.")
-        super().__init__(path)
-        self.min_logit = log(min_score / (1.0 - min_score))
+        return log(min_score / (1.0 - min_score))
 
-    def verify(self, queries: list[str], groups: list[list[Candidate]]) -> tuple[list[list[Candidate]], int]:
+    def verify(
+        self, queries: list[str], groups: list[list[Candidate]], *, min_score: float | None = None,
+    ) -> tuple[list[list[Candidate]], int]:
+        threshold = self.min_logit if min_score is None else self.logit_threshold(min_score)
         pairs = []
         for index, (query, group) in enumerate(zip(queries, groups, strict=True)):
             anchors = named_anchors(query)
@@ -139,7 +146,7 @@ class QnliVerifier(OnnxEncoder):
             raise ValueError("QNLI must return one finite logit per evidence pair.")
         order = self.np.argsort(-logits[:, 0], kind="stable")
         for position in order:
-            if logits[position, 0] >= self.min_logit:
+            if logits[position, 0] >= threshold:
                 index, _, candidate = pairs[position]
                 verified[index].append(candidate)
         return verified, len(pairs)

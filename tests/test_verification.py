@@ -2,8 +2,10 @@ import numpy as np
 import pytest
 
 from app.knowledge.answer import answer_question
+from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.multidoc import Candidate
 from app.knowledge.ranking import Ranker
+from app.knowledge.reader import Span
 from app.knowledge.store import Evidence
 from app.knowledge.verification import QnliVerifier, supports_fact, supports_rule_evidence
 
@@ -75,3 +77,38 @@ def test_semantic_verifier_batches_facets_and_keeps_only_supported_quotes(monkey
     assert scored == [(queries[0], quotes[0]), (queries[0], quotes[1]), (queries[1], quotes[4])]
     assert pairs == 3
     assert groups == [[candidates[1]], []]
+
+
+@pytest.mark.parametrize("agrees,margin,accepted", [(True, 5.0, True), (False, 5.0, False), (True, 0.0, False)])
+def test_fallback_requires_agreement_and_a_span_for_an_unrecognized_fact(agrees, margin, accepted):
+    retained = "The Maple umbrella is collected at reception."
+    proposal = "Use the delicate cycle for the Ash tablecloth."
+    first, second = [Candidate(Evidence(str(i), 1, 1, "guide.md", "general", quote, None, None), quote)
+                     for i, quote in enumerate((retained, proposal))]
+    primary_groups = [[first], []]
+    questions = ["Where can I get the Maple umbrella?", "Which cycle is used for the Ash tablecloth?"]
+
+    class Reader:
+        def read_candidates(self, query, evidence):
+            assert query == questions[1]
+            return [second]
+
+        def spans(self, query, quotes):
+            assert query == questions[1] and quotes == [proposal]
+            return [Span(8, 22, margin)]
+
+    class Primary:
+        def verify(self, queries, candidates, *, min_score):
+            assert queries == questions[1:] and min_score == 0.95
+            return candidates, 1
+
+    class Confirmer:
+        def verify(self, queries, candidates):
+            assert queries == questions[1:]
+            return candidates if agrees else [[]], 1
+
+    fallback = VerifiedSemanticFallback(Reader(), Confirmer())
+    groups, pairs = fallback.recover(questions, primary_groups, Ranker([first.item, second.item]), "sparse", Primary())
+    assert pairs == 2
+    assert groups == ([[first], [second]] if accepted else primary_groups)
+    assert primary_groups == [[first], []]

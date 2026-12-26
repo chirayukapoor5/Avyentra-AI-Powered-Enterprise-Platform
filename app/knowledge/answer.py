@@ -4,6 +4,7 @@ import re
 from time import perf_counter
 from typing import Protocol
 
+from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.multidoc import Candidate, Facet, INSTRUCTION, plan, shortlist
 from app.knowledge.ranking import Ranker, Reranker, terms
 from app.knowledge.reader import ExtractiveReader
@@ -168,6 +169,7 @@ def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
     *, evidence_reranker: Reranker | None = None, reader: ExtractiveReader | None = None,
     verify_rules: bool = False, verifier: QnliVerifier | None = None,
+    fallback: VerifiedSemanticFallback | None = None,
 ) -> tuple[dict, dict]:
     model = reader.model if reader else selector.model if selector else "extractive"
     telemetry = {
@@ -184,6 +186,13 @@ def answer_question(
         verification_started = perf_counter()
         groups, count = verifier.verify(queries, groups)
         telemetry.update(verifier_pairs=count, verification_ms=round((perf_counter() - verification_started) * 1000, 3))
+        if fallback and not all(groups):
+            fallback_started = perf_counter()
+            groups, pairs = fallback.recover(queries, groups, ranker, mode, verifier)
+            telemetry.update(
+                fallback_attempted=True, fallback_pairs=pairs,
+                fallback_ms=round((perf_counter() - fallback_started) * 1000, 3),
+            )
         return groups
 
     if not terms(question) or AMBIGUOUS.fullmatch(question.strip()):

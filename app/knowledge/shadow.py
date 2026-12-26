@@ -6,6 +6,7 @@ from threading import BoundedSemaphore
 from time import perf_counter
 
 from app.knowledge.answer import answer_question
+from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.ranking import EmbeddingModel, Ranker, Reranker
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence, Principal, Store
@@ -13,7 +14,7 @@ from app.knowledge.verification import QnliVerifier
 
 
 LOGGER = logging.getLogger("avyentra.knowledge.shadow")
-SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic")
+SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback")
 
 
 def citation_keys(answer: dict) -> frozenset[tuple[str, int, int]]:
@@ -42,7 +43,7 @@ class ShadowEvaluator:
         self, store: Store, reader: ExtractiveReader | None, *, sample_rate: float,
         capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
         policy: str = "reader", evidence_reranker: Reranker | None = None,
-        verifier: QnliVerifier | None = None,
+        verifier: QnliVerifier | None = None, fallback: VerifiedSemanticFallback | None = None,
     ):
         if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
             raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
@@ -54,6 +55,7 @@ class ShadowEvaluator:
         self.policy = policy
         self.evidence_reranker = evidence_reranker
         self.verifier = verifier
+        self.fallback = fallback
         self.slots = BoundedSemaphore(capacity)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="knowledge-shadow")
 
@@ -103,20 +105,26 @@ class ShadowEvaluator:
             result, telemetry = answer_question(
                 job.question, Ranker(job.corpus, self.embedder, self.reranker), job.mode,
                 reader=self.reader, verify_rules=self.policy == "verified_rules",
-                evidence_reranker=self.evidence_reranker, verifier=self.verifier,
+                evidence_reranker=self.evidence_reranker, verifier=self.verifier, fallback=self.fallback,
             )
             candidate_finished = perf_counter()
             keys = citation_keys(result)
+            attempted = telemetry.get("fallback_attempted", False)
+            answered = result["status"] == "answered"
+            decision = "reader_compared"
+            if self.policy == "verified_fallback":
+                decision = "fallback_verified" if answered else "fallback_withheld"
+            elif attempted:
+                decision = "semantic_fallback_accepted" if answered else "semantic_fallback_withheld"
+            elif self.verifier:
+                decision = "semantic_verified"
+            elif self.policy == "verified_rules":
+                decision = "rules_verified"
             metrics.update(
-                decision=(
-                    ("fallback_verified" if result["status"] == "answered" else "fallback_withheld")
-                    if self.policy == "verified_fallback"
-                    else {"verified_rules": "rules_verified", "verified_semantic": "semantic_verified"}.get(
-                        self.policy, "reader_compared"
-                    )
-                ),
-                candidate_evaluated=True, reader_invoked=self.reader is not None,
+                decision=decision, candidate_evaluated=True, reader_invoked=self.reader is not None or attempted,
                 verifier_pairs=telemetry.get("verifier_pairs", 0), verification_ms=telemetry.get("verification_ms", 0.0),
+                fallback_attempted=attempted, fallback_pairs=telemetry.get("fallback_pairs", 0),
+                fallback_ms=telemetry.get("fallback_ms", 0.0),
                 shadow_status=result["status"],
                 shadow_ms=round((candidate_finished - candidate_started) * 1000, 3),
                 elapsed_ms=round((candidate_finished - queued_at) * 1000, 3),

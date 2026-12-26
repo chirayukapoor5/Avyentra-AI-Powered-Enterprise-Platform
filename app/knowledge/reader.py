@@ -52,6 +52,10 @@ class ExtractiveReader(OnnxEncoder):
         return results
 
     def read(self, question: str, evidence: list[Evidence]) -> Candidate | None:
+        candidates = self.read_candidates(question, evidence)
+        return candidates[0] if candidates else None
+
+    def read_candidates(self, question: str, evidence: list[Evidence]) -> list[Candidate]:
         anchors = named_anchors(question)
         historical = bool(HISTORICAL.search(question) and not CURRENT.search(question))
         passages = []
@@ -69,7 +73,7 @@ class ExtractiveReader(OnnxEncoder):
             if sentences and contains_anchors(anchors, f"{item.section or ''} {body}"):
                 passages.append((item, sentences, body))
         if not passages:
-            return None
+            return []
         spans = self.spans(question, [body for _, _, body in passages])
         ranked = []
         for (item, sentences, _), span in zip(passages, spans, strict=True):
@@ -87,4 +91,4 @@ class ExtractiveReader(OnnxEncoder):
                     break
                 offset = end + 1
         ranked.sort(key=lambda result: result[0], reverse=True)
-        return ranked[0][1] if ranked else None
+        return list(dict.fromkeys(candidate for _, candidate in ranked))
