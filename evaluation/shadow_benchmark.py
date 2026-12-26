@@ -45,7 +45,7 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
         "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "", "AVYENTRA_RETRIEVAL": "sparse",
         "AVYENTRA_ANSWER_RERANK_DIR": "", "AVYENTRA_DENSE_DIR": "", "AVYENTRA_RERANK_DIR": "",
         "AVYENTRA_SHADOW_SAMPLE_RATE": "1", "AVYENTRA_SHADOW_READER_DIR": "",
-        "AVYENTRA_SHADOW_POLICY": policy,
+        "AVYENTRA_SHADOW_POLICY": "reader",
     }
     headers = {"Authorization": f"Bearer {token}"}
     limit = len(cases) * passes + 10
@@ -59,7 +59,11 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
         return result, usage
 
     with patch.dict("os.environ", settings), TestClient(control_app) as control:
-        with patch.dict("os.environ", {"AVYENTRA_SHADOW_READER_DIR": str(reader)}), TestClient(shadow_app) as shadow:
+        shadow_settings = {
+            "AVYENTRA_SHADOW_READER_DIR": str(reader) if reader else "",
+            "AVYENTRA_SHADOW_POLICY": policy,
+        }
+        with patch.dict("os.environ", shadow_settings), TestClient(shadow_app) as shadow:
             audit = shadow_app.state.store.audit
 
             def capture_audit(principal, action, detail):
@@ -80,7 +84,7 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
                         action, detail = events.get(timeout=15)
                         if action != "answer.shadow_completed" or detail["answer_id"] != served["id"]:
                             raise RuntimeError(f"Shadow replay failed for {case['id']}: {action}.")
-                        candidate = candidates.get(timeout=2) if detail["reader_invoked"] else served
+                        candidate = candidates.get(timeout=2) if detail["candidate_evaluated"] else served
                         if detail["decision"] == "fallback_withheld":
                             candidate = served
                         if not (iteration + index) % 2:
@@ -96,6 +100,7 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
                             "answerable": case["status"] == "answered",
                             "primary": score(case, served, corpus),
                             "shadow": score(case, candidate, corpus),
+                            "candidate_evaluated": detail["candidate_evaluated"],
                             "reader_invoked": detail["reader_invoked"], "decision": detail["decision"],
                             "control_http_ms": primary_ms, "shadow_enabled_http_ms": served_ms,
                             "primary_pipeline_ms": detail["serving_ms"], "shadow_pipeline_ms": detail["shadow_ms"],
@@ -119,10 +124,13 @@ def summary(rows, case_count):
             ),
         }
     invocations = [row["shadow_pipeline_ms"] for row in rows if row["reader_invoked"]]
+    candidates = [row["shadow_pipeline_ms"] for row in rows if row["candidate_evaluated"]]
     return {
         "quality": quality,
         "reader_invocations": len(invocations),
         "reader_invoked_latency": latency(invocations) if invocations else None,
+        "candidate_evaluations": len(candidates),
+        "candidate_latency": latency(candidates) if candidates else None,
         "latency": {name: latency([row[name] for row in rows]) for name in (
             "control_http_ms", "shadow_enabled_http_ms", "primary_pipeline_ms",
             "shadow_pipeline_ms", "shadow_elapsed_ms", "queue_ms",
@@ -133,16 +141,18 @@ def summary(rows, case_count):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reader", type=Path, required=True)
+    parser.add_argument("--reader", type=Path)
     parser.add_argument("--passes", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dataset", type=Path, default=DATASET)
-    parser.add_argument("--policy", choices=("reader", "verified_fallback"), default="reader")
+    parser.add_argument("--policy", choices=("reader", "verified_fallback", "verified_rules"), default="reader")
     args = parser.parse_args()
     if args.passes < 1:
         parser.error("--passes must be positive.")
-    reader = args.reader.resolve()
-    weights = verify_weights("tinyroberta", reader)
+    if args.policy != "verified_rules" and args.reader is None:
+        parser.error("--reader is required for reader and verified_fallback policies.")
+    reader = args.reader.resolve() if args.reader and args.policy != "verified_rules" else None
+    weights = verify_weights("tinyroberta", reader) if reader else None
     labels = args.dataset / "heldout.json"
     cases = json.loads(labels.read_text(encoding="utf-8"))
     domains = {case["domain"] for case in cases}

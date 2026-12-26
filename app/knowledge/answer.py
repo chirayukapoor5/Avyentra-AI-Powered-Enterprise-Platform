@@ -8,6 +8,7 @@ from app.knowledge.multidoc import Candidate, Facet, INSTRUCTION, plan, shortlis
 from app.knowledge.ranking import Ranker, Reranker, terms
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence
+from app.knowledge.verification import supports_rule_evidence
 
 
 PROMPT_VERSION = "evidence-ids-v1"
@@ -166,6 +167,7 @@ def choose_facets(
 def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
     *, evidence_reranker: Reranker | None = None, reader: ExtractiveReader | None = None,
+    verify_rules: bool = False,
 ) -> tuple[dict, dict]:
     model = reader.model if reader else selector.model if selector else "extractive"
     telemetry = {
@@ -204,6 +206,11 @@ def answer_question(
         if len(facets) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
         groups = [shortlist(facet, ranker, mode, evidence_reranker) for facet in facets]
+        if verify_rules:
+            groups = [
+                [candidate for candidate in group if supports_rule_evidence(facet.query, candidate)]
+                for facet, group in zip(facets, groups, strict=True)
+            ]
         telemetry.update(
             retrieval_ms=round((perf_counter() - start) * 1000, 3),
             facets_with_candidates=sum(bool(group) for group in groups),
@@ -214,6 +221,8 @@ def answer_question(
     else:
         evidence = ranker.search(question, mode, k=5)
         options = candidate_sentences(question, evidence)
+        if verify_rules:
+            options = [option for option in options if supports_rule_evidence(question, Candidate(*option))]
         telemetry["retrieval_ms"] = round((perf_counter() - start) * 1000, 3)
         if not options:
             return abstain("insufficient_evidence", "I could not find enough evidence in the available documents.")

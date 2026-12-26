@@ -23,7 +23,7 @@ from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extra
 from app.knowledge.models import CrossEncoder, MiniLM
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
-from app.knowledge.shadow import ShadowJob, ShadowReader, citation_keys
+from app.knowledge.shadow import ShadowEvaluator, ShadowJob, citation_keys
 from app.knowledge.store import Conflict, Principal, Store
 
 
@@ -143,26 +143,28 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             raise RuntimeError("Set AVYENTRA_DENSE_DIR for dense or fused retrieval.")
         if app.state.mode == "rerank" and not app.state.reranker:
             raise RuntimeError("Set AVYENTRA_RERANK_DIR for cross-encoder retrieval.")
-        if shadow_path and (app.state.reader or app.state.selector):
-            raise RuntimeError("The TinyRoBERTa shadow comparison requires the default rules answer path.")
+        shadow_policy = os.getenv("AVYENTRA_SHADOW_POLICY", "reader")
+        if shadow_policy not in ("reader", "verified_fallback", "verified_rules"):
+            raise RuntimeError("AVYENTRA_SHADOW_POLICY must be reader, verified_fallback, or verified_rules.")
+        if (shadow_path or shadow_policy == "verified_rules") and (app.state.reader or app.state.selector):
+            raise RuntimeError("Shadow evaluation requires the default rules answer path.")
         app.state.shadow = None
-        if shadow_path:
+        if shadow_path or shadow_policy == "verified_rules":
             sample_rate = float(os.getenv("AVYENTRA_SHADOW_SAMPLE_RATE", "0.1"))
             capacity = int(os.getenv("AVYENTRA_SHADOW_CAPACITY", "4"))
-            policy = os.getenv("AVYENTRA_SHADOW_POLICY", "reader")
-            if policy not in ("reader", "verified_fallback"):
-                raise RuntimeError("AVYENTRA_SHADOW_POLICY must be reader or verified_fallback.")
+            shadow_reader = None
             try:
-                shadow_reader = (
-                    ExtractiveReader(shadow_path, verify_facts=True)
-                    if policy == "verified_fallback" else ExtractiveReader(shadow_path)
-                )
+                if shadow_policy == "verified_fallback":
+                    shadow_reader = ExtractiveReader(shadow_path, verify_facts=True)
+                elif shadow_policy == "reader":
+                    shadow_reader = ExtractiveReader(shadow_path)
             except Exception as error:
                 LOGGER.warning("answer.shadow_disabled type=%s", type(error).__name__)
             else:
-                app.state.shadow = ShadowReader(
+                app.state.shadow = ShadowEvaluator(
                     app.state.store, shadow_reader, sample_rate=sample_rate, capacity=capacity,
-                    embedder=app.state.embedder, reranker=app.state.reranker, policy=policy,
+                    embedder=app.state.embedder, reranker=app.state.reranker, policy=shadow_policy,
+                    evidence_reranker=app.state.evidence_reranker,
                 )
         try:
             yield

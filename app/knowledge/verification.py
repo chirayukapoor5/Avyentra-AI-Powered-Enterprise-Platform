@@ -1,12 +1,13 @@
-"""Conservative relation and value checks for extractive fallback evidence."""
+"""Conservative relation and value checks for extractive answers."""
 
 from dataclasses import dataclass
 import re
 
 from app.knowledge.evidence import (
-    CAPACITY, CLOCK, DURATION, MONEY, PLACE, contains_anchors, named_anchors, stem,
+    CAPACITY, CLOCK, CURRENT, DURATION, HISTORICAL, MONEY, PLACE, SUPERSEDED,
+    contains_anchors, named_anchors, stem,
 )
-from app.knowledge.multidoc import Candidate
+from app.knowledge.multidoc import Candidate, INSTRUCTION, MISSING
 from app.knowledge.ranking import terms
 
 
@@ -60,6 +61,10 @@ GENERIC = frozenset(stem(word) for word in (
     " form ask know need please should can use using longest limit once could fit include sit"
 ).split())
 NEGATED = re.compile(r"\b(?:never|no longer|does not|is not|was not|not yet)\b", re.I)
+CLAUSE_BOUNDARY = re.compile(
+    r";\s*|\b(?:and|but)\s+(?=(?:(?:it|they)\s+)?(?:opens?|closes?|starts?|ends?)\b)",
+    re.I,
+)
 
 
 def supports_fact(question: str, candidate: Candidate, start: int, end: int) -> bool:
@@ -80,4 +85,20 @@ def supports_fact(question: str, candidate: Candidate, start: int, end: int) -> 
         return False
     return selected.value is None or any(
         match.start() < end and start < match.end() for match in selected.value.finditer(candidate.quote)
+    )
+
+
+def supports_rule_evidence(question: str, candidate: Candidate) -> bool:
+    quote = candidate.quote
+    if INSTRUCTION.search(quote) or MISSING.search(quote):
+        return False
+    historical = HISTORICAL.search(question) and not CURRENT.search(question)
+    if not historical and SUPERSEDED.search(f"{candidate.item.section or ''} {quote}"):
+        return False
+    if not supports_fact(question, candidate, 0, len(quote)):
+        return False
+    selected = next(item for item in RELATIONS if item.question.search(question))
+    return selected.value is None or any(
+        selected.predicate.search(clause) and selected.value.search(clause)
+        for clause in CLAUSE_BOUNDARY.split(quote)
     )

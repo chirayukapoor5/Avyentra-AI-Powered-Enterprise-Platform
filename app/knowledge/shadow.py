@@ -35,11 +35,11 @@ class ShadowJob:
     serving_ms: float
 
 
-class ShadowReader:
+class ShadowEvaluator:
     def __init__(
-        self, store: Store, reader: ExtractiveReader, *, sample_rate: float,
+        self, store: Store, reader: ExtractiveReader | None, *, sample_rate: float,
         capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
-        policy: str = "reader",
+        policy: str = "reader", evidence_reranker: Reranker | None = None,
     ):
         if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
             raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
@@ -49,8 +49,9 @@ class ShadowReader:
         self.embedder = embedder
         self.reranker = reranker
         self.policy = policy
+        self.evidence_reranker = evidence_reranker
         self.slots = BoundedSemaphore(capacity)
-        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tinyroberta-shadow")
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="knowledge-shadow")
 
     def submit(self, job: ShadowJob):
         if random() >= self.sample_rate:
@@ -72,7 +73,7 @@ class ShadowReader:
     def evaluate(self, job: ShadowJob, queued_at: float):
         started = perf_counter()
         metrics = {
-            "answer_id": job.answer_id, "model": self.reader.model, "mode": job.mode,
+            "answer_id": job.answer_id, "model": self.reader.model if self.reader else "extractive", "mode": job.mode,
             "policy": self.policy,
             "serving_status": job.serving_status, "serving_ms": job.serving_ms,
             "queue_ms": round((started - queued_at) * 1000, 3),
@@ -80,7 +81,8 @@ class ShadowReader:
         try:
             if self.policy == "verified_fallback" and job.serving_status != "insufficient_evidence":
                 self.store.audit(job.principal, "answer.shadow_completed", {
-                    **metrics, "decision": "serving_response_retained", "reader_invoked": False,
+                    **metrics, "decision": "serving_response_retained",
+                    "candidate_evaluated": False, "reader_invoked": False,
                     "shadow_status": job.serving_status, "shadow_ms": 0.0,
                     "elapsed_ms": round((perf_counter() - queued_at) * 1000, 3),
                     "status_agrees": True, "citations_agree": True,
@@ -92,19 +94,24 @@ class ShadowReader:
             ):
                 self.store.audit(job.principal, "answer.shadow_skipped", {**metrics, "reason": "snapshot_changed"})
                 return
-            model_started = perf_counter()
+            candidate_started = perf_counter()
             result, _ = answer_question(
-                job.question, Ranker(job.corpus, self.embedder, self.reranker), job.mode, reader=self.reader,
+                job.question, Ranker(job.corpus, self.embedder, self.reranker), job.mode,
+                reader=self.reader, verify_rules=self.policy == "verified_rules",
+                evidence_reranker=self.evidence_reranker,
             )
-            model_finished = perf_counter()
+            candidate_finished = perf_counter()
             keys = citation_keys(result)
             metrics.update(
-                decision=("fallback_verified" if result["status"] == "answered" else "fallback_withheld")
-                if self.policy == "verified_fallback" else "reader_compared",
-                reader_invoked=True,
+                decision=(
+                    ("fallback_verified" if result["status"] == "answered" else "fallback_withheld")
+                    if self.policy == "verified_fallback"
+                    else "rules_verified" if self.policy == "verified_rules" else "reader_compared"
+                ),
+                candidate_evaluated=True, reader_invoked=self.reader is not None,
                 shadow_status=result["status"],
-                shadow_ms=round((model_finished - model_started) * 1000, 3),
-                elapsed_ms=round((model_finished - queued_at) * 1000, 3),
+                shadow_ms=round((candidate_finished - candidate_started) * 1000, 3),
+                elapsed_ms=round((candidate_finished - queued_at) * 1000, 3),
                 status_agrees=result["status"] == job.serving_status,
                 citations_agree=keys == job.serving_citations,
             )

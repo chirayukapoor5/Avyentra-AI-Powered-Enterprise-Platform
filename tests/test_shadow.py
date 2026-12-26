@@ -214,3 +214,39 @@ def test_verified_policy_invokes_reader_only_after_insufficient_evidence(tmp_pat
     ]
     assert sum(detail["decision"] == "serving_response_retained" for detail in details) == 2
     assert sum(detail["decision"] == "fallback_withheld" for detail in details) == 1
+
+
+def test_verified_rules_shadow_checks_a_serving_answer_without_loading_reader(tmp_path, monkeypatch):
+    observed = Event()
+    monkeypatch.delenv("AVYENTRA_SHADOW_READER_DIR", raising=False)
+    monkeypatch.setenv("AVYENTRA_SHADOW_POLICY", "verified_rules")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    app = create_app(tmp_path / "verified-rules.db")
+    principal = Principal("plant", "tester", "admin")
+    with TestClient(app) as client:
+        store = app.state.store
+        token = store.issue(principal, 1)
+        document = b"The Onyx pump delivery fee is 19 dollars."
+        store.save_document(
+            principal, "pump.md", document, "general", "all",
+            chunk(extract("pump.md", document)), 105, 18,
+        )
+        audit = store.audit
+
+        def capture(principal, action, detail):
+            audit(principal, action, detail)
+            if action == "answer.shadow_completed":
+                observed.set()
+
+        monkeypatch.setattr(store, "audit", capture)
+        response = client.post(
+            "/api/ask", headers={"Authorization": f"Bearer {token}"},
+            json={"question": "What is the deposit for the Onyx pump?"},
+        )
+        assert response.is_success and response.json()["status"] == "answered"
+        assert observed.wait(2)
+    event = next(row["detail"] for row in store.events(principal) if row["action"] == "answer.shadow_completed")
+    assert event["answer_id"] == response.json()["id"]
+    assert event["shadow_status"] == "insufficient_evidence"
+    assert event["candidate_evaluated"] and not event["reader_invoked"]
+    assert len(store.history(principal)) == 1
