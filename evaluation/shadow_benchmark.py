@@ -81,6 +81,8 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader"):
                         if action != "answer.shadow_completed" or detail["answer_id"] != served["id"]:
                             raise RuntimeError(f"Shadow replay failed for {case['id']}: {action}.")
                         candidate = candidates.get(timeout=2) if detail["reader_invoked"] else served
+                        if detail["decision"] == "fallback_withheld":
+                            candidate = served
                         if not (iteration + index) % 2:
                             primary, primary_ms = call(control, headers, question)
                         if {k: v for k, v in primary.items() if k != "id"} != {
