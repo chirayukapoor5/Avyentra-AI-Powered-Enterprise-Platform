@@ -8,3 +8,13 @@ Use these as descriptions of the AI-assisted work after reviewing the branch and
 - Added local Docker and GitHub Actions verification, permission and update regression tests, an audit trail and a browser workflow for document ingestion, cited answers and feedback.
 
 [Benchmarks](BENCHMARK_RESULTS.md) · [Authorship and provenance](CONTRIBUTIONS.md)
+## V3 evidence-backed resume options
+
+- Built an industrial RAG evaluation with 162 source-grounded cases across public OSHA, DOE and NIST documents. Compared BM25, dense retrieval, hybrid fusion and reranking using a family-held-out split.
+- Implemented user and group document permissions and revalidated citations against current authorized chunks. Verified access revocation in document downloads, saved answer history and feedback paths.
+- Benchmarked pgvector on 1,000 to 30,000 synthetic vectors at up to eight concurrent queries. Measured search recall against exact nearest neighbors and used the observed recall loss to keep the index experimental.
+- Compared existing CPU verifier strategies using frozen quality gates and kept promotion in shadow when stricter verification sacrificed complete answers. Prepared internal Azure staging infrastructure and validated the local Docker workflow.
+
+### Evidence-recovery follow-up
+
+- Designed and evaluated a shadow RAG recovery policy that cut unsupported answers from 54 to 18 and increased complete answers from 19 to 32 on a 108-question public-document holdout. Applied frozen coverage and security criteria to the production release decision.

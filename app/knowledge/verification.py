@@ -114,6 +114,29 @@ def supports_rule_evidence(question: str, candidate: Candidate) -> bool:
     )
 
 
+def relation_values(question, candidates):
+    """Bind comparable values to the recognized relationship in each source."""
+    rule = next((item for item in RELATIONS if item.question.search(question)), None)
+    if not rule or not rule.value:
+        return {}
+    by_source = {}
+    for candidate in candidates:
+        if not supports_rule_evidence(question, candidate):
+            continue
+        values = {
+            re.sub(r"[\s,]+", "", match.group().casefold())
+            for clause in CLAUSE_BOUNDARY.split(candidate.quote) if rule.predicate.search(clause)
+            for match in rule.value.finditer(clause)
+        }
+        by_source.setdefault(candidate.item.document, set()).update(values)
+    return by_source
+
+
+def has_value_conflict(question, candidates):
+    values = relation_values(question, candidates)
+    return len(values) > 1 and not set.intersection(*values.values())
+
+
 @dataclass(frozen=True)
 class EvidencePair:
     part: int
@@ -286,3 +309,40 @@ class NliVerifier(EvidenceVerifier):
 
     def scores(self, pairs):
         return self.score_modes_for_pairs(pairs)[self.score_mode]
+
+
+class AdaptiveVerifier:
+    """Check applicable deterministic relations, then verify unresolved facets separately."""
+
+    model = "rules-then-onnx-nli-xsmall"
+
+    def __init__(self, verifier):
+        self.verifier = verifier
+
+    def verify(self, queries, groups):
+        results = [[] for _ in groups]
+        decisions = [PartScore(0, None, None, False) for _ in groups]
+        pending = []
+        for index, (query, group) in enumerate(zip(queries, groups, strict=True)):
+            eligible = [candidate for candidate in group if eligible_evidence(query, candidate)]
+            matches = [candidate for candidate in eligible if supports_rule_evidence(query, candidate)]
+            rule = next((item for item in RELATIONS if item.question.search(query)), None)
+            if rule and rule.value:
+                by_source = relation_values(query, matches)
+                if len(by_source) > 1 and not set.intersection(*by_source.values()):
+                    continue
+                # A single matching relation/value is eligible for the cheap path.
+                if matches and len(set.union(*by_source.values())) == 1:
+                    results[index] = matches
+                    decisions[index] = PartScore(0, None, None, True)
+                    continue
+                # For a recognized numeric relation, topical resemblance alone is insufficient.
+                eligible = matches
+            if eligible:
+                pending.append((index, query, eligible))
+        if pending:
+            verified = self.verifier.verify([row[1] for row in pending], [row[2] for row in pending])
+            for (index, _, _), group, decision in zip(pending, verified.groups, verified.parts, strict=True):
+                results[index] = group
+                decisions[index] = decision
+        return Verification(results, decisions)

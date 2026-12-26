@@ -1,0 +1,55 @@
+kind|evidence|question|gold
+factual|osha-tools@7~misuse~maintenance|What two broad causes does OSHA identify for hand-tool hazards?|Misuse and improper maintenance.
+procedure|osha-tools@7~chisel~screwdriver~break|What can happen if a chisel substitutes for a screwdriver?|The tip can break and strike someone.
+factual|osha-tools@7~jaws~sprung~slip|Why is a wrench with sprung jaws unsafe?|The wrench can slip.
+factual|osha-tools@7~employer~safe condition|Who is responsible for making sure issued hand tools are safe?|The employer.
+procedure|osha-tools@8~disconnect~servicing|What should happen to a power tool before cleaning or servicing?|Disconnect it from its power source.
+procedure|osha-tools@8~clamps~vise|How does OSHA suggest securing the work so both hands can operate the tool?|Use clamps or a vise.
+factual|osha-tools@9~nip points~sparks|Which hazards should an appropriate power-tool guard shield people from?|Point of operation, nip points, rotating parts and flying chips or sparks.
+numerical|osha-tools@9~2 inches~circular saw|Above what blade diameter must a portable circular saw have blade guards at all times?|Greater than 2 inches.
+procedure|osha-tools@9~lower guard~automatically return|What should a circular saw's lower guard do when withdrawn from the work?|Return automatically to cover the teeth.
+procedure|osha-tools@11~ring.test~damage|What checks does OSHA recommend before mounting a portable abrasive wheel?|Inspect for damage and ring-test for defects.
+numerical|osha-tools@12~12.7~excess flow valve|Above what metric hose diameter is an excess-flow valve required at the pneumatic air supply?|More than 12.7 mm.
+procedure|osha-tools@12~fas[\W]*tened securely~air hose|What air-hose connection should be checked on a pneumatic tool?|Verify the tool is securely fastened to its air hose.
+procedure|osha-tools@13~chip guard~cleaning|What additional safeguard does the booklet identify for cleaning with compressed air?|A chip guard.
+procedure|osha-tools@16~f\s*irm~centered~e\s*venly|What setup conditions should a worker check before lifting with a hydraulic jack?|Firm level base, centered jack, level contact and even lift force.
+numerical|osha-tools@16~6 months~one site|How often are jacks used continuously or intermittently at one site inspected?|At least every six months.
+procedure|osha-tools@16~abnormal loads~immediately thereafter|When is a jack exposed to an abnormal load or shock inspected?|Before use and immediately afterward.
+factual|osha-energy@9~mechanical~thermal|Which categories of energy does the lockout/tagout booklet say can be hazardous during maintenance?|Examples include mechanical, electrical, hydraulic, pneumatic, chemical and thermal energy.
+procedure|osha-energy@11~residual energy~render|What must an authorized employee do about residual energy after isolation?|Render it safe.
+numerical|osha-energy@12~annually~inspect|What minimum inspection frequency does OSHA give for the energy-control procedures?|At least annually.
+factual|osha-energy@13~scope~authorization~techniques|What must a documented energy-control procedure outline besides its purpose?|Scope, authorization, rules, techniques and how compliance is enforced.
+procedure|osha-energy@15~operationally intact~positioned safely|What two checks precede removal of devices when servicing is complete?|Check equipment is intact and nonessential items removed, and people are safely positioned.
+factual|osha-energy@16~hasp~locking mechanism|What design features can make an energy-isolating device lockable?|A lock attachment point, built-in locking mechanism or ability to attach a lock without permanent alteration.
+factual|osha-energy@18~warning devices~physical restraint|Why is a tag alone different from a lock?|A tag warns and provides no physical restraint.
+numerical|osha-energy@19~50 pounds~nylon|What minimum unlocking strength does the booklet specify for a tag attachment device?|50 pounds.
+procedure|osha-energy@20~certification~dates|What information must the employee training certification contain?|Employee names and the training dates.
+procedure|osha-energy@21~clear tools~clear employees|Which area-clearing steps come before temporary reenergization for testing?|Remove tools and materials and clear employees from the area.
+procedure|osha-energy@22~inform each other~respective|What must an outside maintenance contractor and host exchange?|Information about their respective lockout/tagout procedures.
+factual|osha-energy@23~authorized person~not involved|Who qualifies to perform the periodic energy-control review?|An authorized person who does not use the particular procedure being inspected.
+procedure|osha-ppe@7~supervisor~repair or replace|What do employees do if they identify PPE that needs repair?|Inform their supervisor.
+procedure|osha-ppe@8~walkthrough~organize and analyze|What should the employer do with the hazard walkthrough's findings?|Organize and analyze them to select appropriate PPE.
+procedure|osha-ppe@9~written certification~date|How is the hazard assessment documented and what does the certification identify?|Written certification identifying the workplace, evaluator, date and document.
+factual|osha-ppe@10~Z87.1-2010~Z87.1-2003|Which two 21st-century Z87.1 editions does the PPE guide list for eye and face protection?|ANSI Z87.1-2010 and ANSI Z87.1-2003.
+factual|osha-ppe@13~goggles~dust~splashes|Which form of tight-fitting eye protection addresses dust and splashes?|Goggles.
+factual|osha-ppe@14~face shields~impact|What limitation does OSHA identify for a face shield alone?|It does not provide adequate impact protection.
+table|osha-ppe@15~torch brazing~\b3\b|What minimum filter shade does Table 1 list for torch brazing?|Shade 3.
+table|osha-ppe@15~carbon arc welding~\b14\b|What minimum filter shade does Table 1 list for carbon arc welding?|Shade 14.
+table|osha-ppe@16~oxygen cutting~150~\b4\b|For 25 to 150 mm plate in oxygen cutting, what minimum shade does Table 1 list?|Shade 4.
+table|osha-ppe@17~10.2~\b5\b|For a CW power density of 10 to the second watts per square centimeter, what optical-density factor is in Table 3?|Optical density factor 5.
+procedure|osha-ppe@20~daily inspection~shell~suspension|Which helmet components are explicitly covered by the daily inspection?|Shell, suspension and other accessories.
+procedure|osha-ppe@21~replace~sustains an impact|What should happen to a hard hat that sustained an impact without visible damage?|Replace it.
+factual|osha-ppe@22~metatarsal guards~instep|Which footwear accessory protects the instep from impact and compression?|Metatarsal guards.
+table|osha-ppe@28~acetone~vg~\bp\b|In Table 4's acetone row, what are the Butyl and Nitrile ratings?|Butyl very good, nitrile poor.
+table|osha-ppe@28~diesel fuel~vg~\bg\b|In Table 4, how do Neoprene and Nitrile compare for diesel fuel?|Neoprene good, nitrile very good.
+multi|osha-tools@13~screens~flying fragments;osha-ppe@14~face shields~impact|For employees near pneumatic chippers, what protects bystanders and what limitation applies to a face shield alone?|Use screens against flying fragments. A face shield alone provides inadequate impact protection.
+multi|osha-tools@8~disconnect~servicing;osha-energy@11~residual energy~render|What does the hand-tool booklet say to do before servicing a power tool, and what does the energy-control booklet require for residual energy?|Disconnect the tool. Render any stored or residual energy safe.
+multi|osha-energy@20~certification~dates;osha-ppe@9~written certification~date|Which training and hazard-assessment records in these booklets are explicitly dated?|Record employee names and training dates. The written hazard assessment includes its date.
+conflict|osha-ppe@15~carbon arc welding~14;osha-ppe@15~torch soldering~\b2\b|A note swaps the values for carbon arc welding and torch soldering. What values does OSHA Table 1 actually give?|Carbon arc welding shade 14 and torch soldering shade 2.
+unanswerable||Which lockout padlock serial number is assigned to line four at North Annex?|A site-specific assignment is unavailable.
+unanswerable||What is the current purchase price of the 50-pound-minimum tag attachment cited by OSHA?|The source gives a specification and no purchase price.
+unanswerable||Which supplier manufactures the face shields held in our repair crib?|The sources do not identify our supplier.
+unanswerable||What exact date was the last inspection of the jack assigned to the demo plant?|No live maintenance record is present.
+unanswerable||What is the internal document number for our lockout retraining form?|No organization-specific document number is present.
+unanswerable||What password opens the OSHA training portal for an employee at this plant?|No credentials are present.
+ambiguous||What is the procedure?|Ask which asset or procedure the user means.

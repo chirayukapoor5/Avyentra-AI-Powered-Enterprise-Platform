@@ -1,4 +1,4 @@
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -13,7 +13,22 @@ from app.knowledge.ingest import Passage
 
 ROLES = ("reader", "editor", "admin")
 SCOPES = ("all", "editor", "admin")
-VISIBLE = "(d.scope = 'all' OR ? = 'admin' OR (d.scope = 'editor' AND ? = 'editor'))"
+VISIBLE = """(
+    ? = 'admin' OR (
+        (d.scope = 'all' OR (d.scope = 'editor' AND ? = 'editor'))
+        AND (
+            NOT EXISTS (SELECT 1 FROM document_acl a WHERE a.document = d.id)
+            OR EXISTS (
+                SELECT 1 FROM document_grants g WHERE g.document = d.id
+                  AND ((g.kind = 'user' AND g.subject = ?)
+                    OR (g.kind = 'group' AND EXISTS (
+                        SELECT 1 FROM group_members m WHERE m.tenant = d.tenant
+                          AND m.group_name = g.subject AND m.username = ?
+                    )))
+            )
+        )
+    )
+)"""
 
 
 @dataclass(frozen=True)
@@ -24,7 +39,7 @@ class Principal:
 
     @property
     def scope_parameters(self):
-        return self.tenant, self.role, self.role
+        return self.tenant, self.role, self.role, self.user, self.user
 
 
 @dataclass(frozen=True)
@@ -56,7 +71,24 @@ class Store:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version == 0:
                 db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
-            elif version != 1:
+        with self.connect(write=True) as db:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version == 1:
+                for statement in (
+                    "CREATE TABLE document_acl (document TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE)",
+                    """CREATE TABLE document_grants (
+                        document TEXT NOT NULL REFERENCES document_acl(document) ON DELETE CASCADE,
+                        kind TEXT NOT NULL CHECK (kind IN ('user','group')), subject TEXT NOT NULL,
+                        PRIMARY KEY (document, kind, subject)
+                    )""",
+                    """CREATE TABLE group_members (
+                        tenant TEXT NOT NULL, group_name TEXT NOT NULL, username TEXT NOT NULL,
+                        PRIMARY KEY (tenant, group_name, username)
+                    )""",
+                    "PRAGMA user_version = 2",
+                ):
+                    db.execute(statement)
+            elif version != 2:
                 raise RuntimeError(f"Unsupported workspace database schema: {version}")
 
     @contextmanager
@@ -71,6 +103,34 @@ class Store:
                 yield db
         finally:
             db.close()
+
+    def backup(self, destination: str | Path):
+        """Create a consistent SQLite snapshot, including transactions committed in WAL."""
+        path = Path(destination)
+        with path.open("xb"):
+            pass
+        try:
+            with self.connect() as source, closing(sqlite3.connect(path)) as target:
+                source.backup(target)
+                if target.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    raise RuntimeError("The snapshot failed SQLite integrity validation.")
+        except Exception:
+            path.unlink()
+            raise
+
+    def prune(self, tenant: str, days: int) -> dict:
+        if days < 1:
+            raise ValueError("Retention days must be positive.")
+        now = int(time.time())
+        cutoff = now - days * 86_400
+        with self.connect(write=True) as db:
+            removed = {
+                "answers": db.execute("DELETE FROM answers WHERE tenant=? AND created < ?", (tenant, cutoff)).rowcount,
+                "audit": db.execute("DELETE FROM audit WHERE tenant=? AND created < ?", (tenant, cutoff)).rowcount,
+                "tokens": db.execute("DELETE FROM tokens WHERE tenant=? AND expires <= ?", (tenant, now)).rowcount,
+            }
+            self.record(db, Principal(tenant, "maintenance", "admin"), "tenant.records_pruned", removed)
+            return removed
 
     def issue(self, principal: Principal, hours: int) -> str:
         if principal.role not in ROLES or not 1 <= hours <= 720:
@@ -129,6 +189,7 @@ class Store:
         self, principal: Principal, filename: str, raw: bytes, category: str, scope: str,
         passages: list[Passage], size: int, overlap: int, *,
         document: str | None = None, expected: int | None = None, reindex: bool = False,
+        extraction: list[dict] | None = None,
     ) -> dict:
         if principal.role not in ("editor", "admin") or scope not in SCOPES:
             raise PermissionError
@@ -147,12 +208,15 @@ class Store:
                     raise KeyError(document)
                 if expected != current["current"]:
                     raise Conflict("The document changed. Refresh and retry.")
+                if principal.role != "admin" and scope != current["scope"]:
+                    raise PermissionError
                 if not reindex and tuple(current)[1:] == (scope, digest, filename, category, size, overlap):
                     return {"id": document, "version": expected, "duplicate": True}
             duplicate = db.execute(
                 """SELECT d.id, d.current FROM documents d
                    JOIN versions v ON v.document = d.id AND v.number = d.current
-                   WHERE d.tenant = ? AND v.digest = ? AND d.scope = ? AND d.id <> ?""",
+                   WHERE d.tenant = ? AND v.digest = ? AND d.scope = ? AND d.id <> ?
+                     AND NOT EXISTS (SELECT 1 FROM document_acl a WHERE a.document = d.id)""",
                 (principal.tenant, digest, scope, document or ""),
             ).fetchone()
             if duplicate:
@@ -175,7 +239,50 @@ class Store:
                  for position, item in enumerate(passages, 1)],
             )
             self.record(db, principal, "document.indexed", {"document": document, "version": version})
+            if extraction:
+                self.record(db, principal, "document.extraction", {
+                    "document": document, "version": version, "pages": len(extraction),
+                    "table_rows": sum(item["table_rows"] for item in extraction),
+                    "review_pages": [item for item in extraction
+                                     if item["status"] not in {"text", "blank"} or item.get("table_review")],
+                })
             return {"id": document, "version": version, "duplicate": False}
+
+    def document_access(self, principal: Principal, document: str, *, policy=None) -> dict:
+        if principal.role != "admin":
+            raise PermissionError
+        with self.connect(write=policy is not None, snapshot=policy is None) as db:
+            if not db.execute("SELECT 1 FROM documents WHERE id = ? AND tenant = ?", (document, principal.tenant)).fetchone():
+                raise KeyError(document)
+            if policy is not None:
+                db.execute("DELETE FROM document_acl WHERE document = ?", (document,))
+                if policy["restricted"]:
+                    db.execute("INSERT INTO document_acl VALUES (?)", (document,))
+                    db.executemany(
+                        "INSERT INTO document_grants VALUES (?, ?, ?)",
+                        ((document, kind, name) for kind in ("user", "group") for name in set(policy[kind + "s"])),
+                    )
+                self.record(db, principal, "document.access_changed", {
+                    "document": document, "restricted": policy["restricted"],
+                    "users": len(set(policy["users"])), "groups": len(set(policy["groups"])),
+                })
+            restricted = db.execute("SELECT 1 FROM document_acl WHERE document = ?", (document,)).fetchone()
+            rows = db.execute(
+                "SELECT kind, subject FROM document_grants WHERE document = ? ORDER BY subject", (document,),
+            ).fetchall()
+            return {"restricted": bool(restricted), "users": [row[1] for row in rows if row[0] == "user"],
+                    "groups": [row[1] for row in rows if row[0] == "group"]}
+
+    def set_group_members(self, principal: Principal, group: str, users: list[str]):
+        if principal.role != "admin":
+            raise PermissionError
+        with self.connect(write=True) as db:
+            db.execute("DELETE FROM group_members WHERE tenant = ? AND group_name = ?", (principal.tenant, group))
+            db.executemany(
+                "INSERT INTO group_members VALUES (?, ?, ?)",
+                ((principal.tenant, group, user) for user in set(users)),
+            )
+            self.record(db, principal, "group.members_changed", {"group": group, "count": len(set(users))})
 
     def delete(self, principal: Principal, document: str, expected: int) -> bool:
         if principal.role != "admin":
@@ -226,16 +333,29 @@ class Store:
 
     @staticmethod
     def citations_visible(db, principal: Principal, citations: list[dict]) -> bool:
-        return all(
-            db.execute(
-                f"SELECT 1 FROM documents d WHERE id = ? AND current = ? AND tenant = ? AND {VISIBLE}",
-                (citation["document"], citation["version"], *principal.scope_parameters),
-            ).fetchone() for citation in citations
-        )
+        for citation in citations:
+            row = db.execute(
+                f"""SELECT v.filename, c.section, c.page, c.text FROM documents d
+                    JOIN chunks c ON c.document = d.id AND c.version = d.current
+                    JOIN versions v ON v.document = d.id AND v.number = d.current
+                    WHERE d.id = ? AND d.current = ? AND c.position = ? AND d.tenant = ? AND {VISIBLE}""",
+                (citation["document"], citation["version"], citation["position"], *principal.scope_parameters),
+            ).fetchone()
+            if (
+                not row or tuple(row)[:3] != (citation["source"], citation["section"], citation["page"])
+                or not citation["quote"] or citation["quote"] not in row["text"]
+            ):
+                return False
+        return True
 
-    def save_answer(self, principal: Principal, result: dict, telemetry: dict) -> str:
+    def save_answer(self, principal: Principal, result: dict, telemetry: dict, *, token_digest=None) -> str:
         answer_id = uuid4().hex
         with self.connect(write=True) as db:
+            if token_digest is not None and not db.execute(
+                "SELECT 1 FROM tokens WHERE digest = ? AND tenant = ? AND username = ? AND role = ? AND expires > ?",
+                (token_digest, principal.tenant, principal.user, principal.role, int(time.time())),
+            ).fetchone():
+                raise PermissionError("The session is no longer authorized.")
             if not self.citations_visible(db, principal, result["citations"]):
                 raise Conflict("Sources changed during the request. Ask again.")
             db.execute(

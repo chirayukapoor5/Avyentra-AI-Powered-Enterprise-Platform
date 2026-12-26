@@ -1,0 +1,15 @@
+{
+  "security_suite": "49 passed",
+  "docker_health_and_readiness": "passed",
+  "browser_smoke": "passed",
+  "docker_real_model_shadow": {
+    "Serving": "answered",
+    "Shadow": "answered",
+    "WindowPairs": 0,
+    "WorkerMs": 20.01,
+    "AuthorizedSource": "public.txt"
+  },
+  "synthetic_postgresql_security_probe": "passed, zero unauthorized hits in probes and retrieval workloads",
+  "bicep_compile": "passed locally",
+  "azure_account": "No signed-in subscription"
+}

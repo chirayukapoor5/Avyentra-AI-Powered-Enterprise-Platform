@@ -8,13 +8,14 @@ from time import perf_counter
 from app.knowledge.answer import answer_question
 from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.ranking import EmbeddingModel, Ranker, Reranker
+from app.knowledge.recovery import EvidenceRecovery
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence, Principal, Store
 from app.knowledge.verification import EvidenceVerifier
 
 
 LOGGER = logging.getLogger("avyentra.knowledge.shadow")
-SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback", "verified_nli")
+SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback", "verified_nli", "adaptive_nli", "evidence_recovery")
 
 
 def citation_keys(answer: dict) -> frozenset[tuple[str, int, int]]:
@@ -44,6 +45,7 @@ class ShadowEvaluator:
         capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
         policy: str = "reader", evidence_reranker: Reranker | None = None,
         verifier: EvidenceVerifier | None = None, fallback: VerifiedSemanticFallback | None = None,
+        recovery: EvidenceRecovery | None = None,
     ):
         if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
             raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
@@ -56,6 +58,7 @@ class ShadowEvaluator:
         self.evidence_reranker = evidence_reranker
         self.verifier = verifier
         self.fallback = fallback
+        self.recovery = recovery
         self.slots = BoundedSemaphore(capacity)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="knowledge-shadow")
 
@@ -78,7 +81,7 @@ class ShadowEvaluator:
 
     def evaluate(self, job: ShadowJob, queued_at: float):
         started = perf_counter()
-        model = self.verifier or self.reader
+        model = self.recovery or self.verifier or self.reader
         metrics = {
             "answer_id": job.answer_id, "model": model.model if model else "extractive", "mode": job.mode,
             "policy": self.policy,
@@ -106,18 +109,29 @@ class ShadowEvaluator:
                 job.question, Ranker(job.corpus, self.embedder, self.reranker), job.mode,
                 reader=self.reader, verify_rules=self.policy == "verified_rules",
                 evidence_reranker=self.evidence_reranker, verifier=self.verifier, fallback=self.fallback,
+                recovery=self.recovery,
             )
             candidate_finished = perf_counter()
+            if self.recovery:
+                with self.store.connect(snapshot=True) as db:
+                    visible = self.store.citations_visible(db, job.principal, result["citations"])
+                if not visible or self.store.authenticate_digest(job.token_digest) != job.principal:
+                    self.store.audit(job.principal, "answer.shadow_skipped", {**metrics, "reason": "citation_access_changed"})
+                    return
             keys = citation_keys(result)
             attempted = telemetry.get("fallback_attempted", False)
             answered = result["status"] == "answered"
             decision = "reader_compared"
-            if self.policy == "verified_fallback":
+            if self.recovery:
+                decision = "evidence_recovery_accepted" if answered else "evidence_recovery_withheld"
+            elif self.policy == "verified_fallback":
                 decision = "fallback_verified" if answered else "fallback_withheld"
             elif attempted:
                 decision = "semantic_fallback_accepted" if answered else "semantic_fallback_withheld"
             elif self.verifier:
-                decision = "nli_verified" if self.policy == "verified_nli" else "semantic_verified"
+                decision = {"verified_nli": "nli_verified", "adaptive_nli": "adaptive_verified"}.get(
+                    self.policy, "semantic_verified",
+                )
             elif self.policy == "verified_rules":
                 decision = "rules_verified"
             metrics.update(
@@ -134,6 +148,11 @@ class ShadowEvaluator:
                 status_agrees=result["status"] == job.serving_status,
                 citations_agree=keys == job.serving_citations,
             )
+            if self.recovery:
+                recovery_fields = ("recovery_primary_pairs", "recovery_window_pairs", "recovery_facets",
+                                   "recovery_conflicts", "recovery_ms")
+                metrics.update({key: telemetry.get(key, 0) for key in recovery_fields})
+                metrics["reader_invoked"] = bool(metrics["recovery_window_pairs"])
             self.store.audit(job.principal, "answer.shadow_completed", metrics)
         except Exception as error:
             LOGGER.warning("answer.shadow_failed type=%s", type(error).__name__)

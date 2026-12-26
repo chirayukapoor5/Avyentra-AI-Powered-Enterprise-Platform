@@ -7,6 +7,7 @@ from typing import Protocol
 from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.multidoc import Candidate, Facet, make_facet, plan, shortlist
 from app.knowledge.ranking import Ranker, Reranker, terms
+from app.knowledge.recovery import EvidenceRecovery
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.verification import EvidenceVerifier, supports_rule_evidence
 
@@ -143,9 +144,9 @@ def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
     *, evidence_reranker: Reranker | None = None, reader: ExtractiveReader | None = None,
     verify_rules: bool = False, verifier: EvidenceVerifier | None = None,
-    fallback: VerifiedSemanticFallback | None = None,
+    fallback: VerifiedSemanticFallback | None = None, recovery: EvidenceRecovery | None = None,
 ) -> tuple[dict, dict]:
-    model = reader.model if reader else selector.model if selector else "extractive"
+    model = recovery.model if recovery else reader.model if reader else selector.model if selector else "extractive"
     telemetry = {
         "mode": mode, "model": model, "prompt_version": PROMPT_VERSION,
         "retrieval_ms": 0.0, "generation_ms": 0.0, "prompt_tokens": None,
@@ -177,9 +178,14 @@ def answer_question(
 
     if not terms(question) or AMBIGUOUS.fullmatch(question.strip()):
         return abstain("clarify", "Which policy, asset or process do you mean?")
-    facets = plan(question)
+    facets = [] if recovery else plan(question)
     start = perf_counter()
-    if reader:
+    if recovery:
+        selected, details = recovery.choose(question, ranker, mode)
+        telemetry.update(details, answer_strategy="evidence_recovery", prompt_version=None)
+        if details["facet_count"] > 3:
+            return abstain("clarify", "Ask about up to three related items at a time.")
+    elif reader:
         queries = [facet.query for facet in facets] or [question]
         if len(queries) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
@@ -205,6 +211,7 @@ def answer_question(
         if len(facets) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
         groups = [shortlist(facet, ranker, mode, evidence_reranker) for facet in facets]
+        retrieval_ms = (perf_counter() - start) * 1000
         if verifier:
             groups = verified_groups([facet.query for facet in facets], groups)
         if verify_rules:
@@ -213,7 +220,7 @@ def answer_question(
                 for facet, group in zip(facets, groups, strict=True)
             ]
         telemetry.update(
-            retrieval_ms=round((perf_counter() - start) * 1000, 3),
+            retrieval_ms=round(retrieval_ms, 3),
             facets_with_candidates=sum(bool(group) for group in groups),
         )
         if not all(groups):

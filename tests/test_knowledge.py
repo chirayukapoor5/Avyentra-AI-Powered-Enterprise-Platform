@@ -287,3 +287,95 @@ def test_reader_abstains_when_one_requested_fact_has_no_span():
     )
     assert unanswered["status"] == "insufficient_evidence"
     assert unanswered["citations"] == []
+
+
+def test_user_and_group_access_revocation(workspace):
+    client, store, accounts = workspace
+    admin, reader, peer, outsider = (accounts[name] for name in ("admin", "reader", "peer", "outsider"))
+    raw = b"# Badges\n\nThe temporary visitor badge is available at the North desk."
+    created = upload(client, admin, raw).json()
+    base = f"/api/documents/{created['id']}"
+    policy = f"/api/admin/documents/{created['id']}/access"
+    question = "Where is the temporary visitor badge available?"
+    result = ask(client, reader, question)
+    assert result.json()["status"] == "answered"
+    assert result.headers["x-request-id"]
+    answer = result.json()["id"]
+    assert client.put(policy, headers=reader, json={"restricted": False}).status_code == 403
+    assert client.put(policy, headers=outsider, json={"restricted": False}).status_code == 404
+    assert client.put(policy, headers=admin, json={"restricted": True, "groups": ["maintenance"]}).status_code == 200
+    assert client.get(base + "/source", headers=reader).status_code == 404
+    assert client.get("/api/documents", headers=reader).json() == []
+    assert client.get("/api/history", headers=reader).json() == []
+    assert client.put(f"/api/history/{answer}/feedback", headers=reader, json={"helpful": True}).status_code == 404
+    assert not ask(client, reader, question).json()["citations"]
+    assert not store.corpus(Principal("plant", "alice", "reader"))
+
+    group = "/api/admin/groups/maintenance/members"
+    assert client.put(group, headers=outsider, json={"users": ["alice"]}).status_code == 204
+    assert client.get(base + "/source", headers=reader).status_code == 404
+    assert client.put(group, headers=admin, json={"users": ["alice"]}).status_code == 204
+    assert client.get(base + "/source", headers=reader).content == raw
+    assert client.get(base + "/source", headers=peer).status_code == 404
+    assert client.put(group, headers=admin, json={"users": []}).status_code == 204
+    assert client.get(base + "/source", headers=reader).status_code == 404
+    assert client.put(policy, headers=admin, json={"restricted": True, "users": ["bob"]}).status_code == 200
+    assert client.get(base + "/source", headers=peer).content == raw
+    assert client.get(base + "/source", headers=reader).status_code == 404
+
+    copied = upload(client, accounts["editor"], raw, filename="second.md").json()
+    assert copied["id"] != created["id"]
+    assert not copied["duplicate"]
+
+
+def test_backup_restores_acl_and_retention(workspace, tmp_path):
+    from app.knowledge.store import Store
+
+    client, store, accounts = workspace
+    raw = b"# Badges\n\nThe temporary visitor badge is available at the North desk."
+    item = upload(client, accounts["admin"], raw).json()
+    access = f"/api/admin/documents/{item['id']}/access"
+    assert client.put(access, headers=accounts["admin"], json={"restricted": True}).status_code == 200
+    snapshot = tmp_path / "restored.db"
+    store.backup(snapshot)
+    with pytest.raises(FileExistsError):
+        store.backup(snapshot)
+    restored = Store(snapshot)
+    assert restored.source(Principal("plant", "admin", "admin"), item["id"])["raw"] == raw
+    assert restored.source(Principal("plant", "alice", "reader"), item["id"]) is None
+    with restored.connect(write=True) as db:
+        db.execute("UPDATE audit SET created=0 WHERE tenant='plant'")
+    assert restored.prune("plant", 1)["audit"] == 2
+    assert restored.events(Principal("plant", "admin", "admin"))[0]["action"] == "tenant.records_pruned"
+
+
+def test_invalid_citation_is_rejected(workspace):
+    from app.knowledge.store import Conflict
+
+    client, store, accounts = workspace
+    raw = b"# Badges\n\nThe temporary visitor badge is available at the North desk."
+    upload(client, accounts["admin"], raw)
+    answer = ask(client, accounts["reader"], "Where is the temporary visitor badge available?").json()
+    assert answer["citations"]
+    answer["citations"][0]["position"] += 500
+    with pytest.raises(Conflict):
+        store.save_answer(Principal("plant", "alice", "reader"), answer, {})
+
+
+def test_existing_workspace_migrates_without_changing_document_visibility(tmp_path):
+    from pathlib import Path
+    import sqlite3
+
+    from app.knowledge.store import Store
+
+    path = tmp_path / "v1.db"
+    with sqlite3.connect(path) as old:
+        schema = Path(__file__).resolve().parents[1] / "app/knowledge/schema.sql"
+        old.executescript(schema.read_text(encoding="utf-8"))
+        old.execute("INSERT INTO documents VALUES ('a', 'plant', 'all', 1)")
+        old.execute("INSERT INTO versions VALUES ('a', 1, 'source.txt', 'hash', X'4142', 'general', 105, 18, 0)")
+    store = Store(path)
+    assert store.source(Principal("plant", "reader", "reader"), "a")["raw"] == b"AB"
+    assert store.source(Principal("other", "reader", "admin"), "a") is None
+    with store.connect() as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2

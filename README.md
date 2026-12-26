@@ -6,6 +6,17 @@ Avyentra lets employees ask questions about company procedures and check the sou
 
 This AI-assisted portfolio extension adds versioned PDF, DOCX, Markdown and text ingestion, role-based document access, cited answers, employee and admin views, and repeatable evaluation. The workspace runs locally with Python 3.12 and needs no API key in its default configuration.
 
+
+## V3 industrial validation review
+
+V3 adds page-level evaluation over eight pinned public OSHA, DOE and NIST PDFs, including a superseded NIST revision. The benchmark contains 54 development and 108 held-out questions and separates source families by split. The PDF pipeline extracts sections and supported tables, reports uncertain layouts, and can use local OCR for a bounded set of scanned pages.
+
+The default serving answer path still uses the original extractive rules. The draft carries a shadow-only adaptive verifier, user and group document grants, citation integrity checks and tested SQLite backup. The PostgreSQL vector experiment and Azure staging configuration are available for engineering review.
+
+The follow-up evidence-recovery candidate cut unsupported holdout answers from 54 to 18 and increased complete answers from 19 to 32. Coverage remained below the release floor, so the candidate stays in shadow. [Evidence-recovery review](docs/V3_EVIDENCE_RECOVERY_REPORT.md)
+
+See the [V3 assessment](docs/V3_RELEASE_ASSESSMENT.md), [baseline and plan](docs/V3_BASELINE.md), and [reproduction commands](EVALUATION_REPORT.md#v3-public-document-replay).
+
 ## DeBERTa entailment in shadow
 
 The location shortlist now recognizes phrases such as “above the stage,” recovering the Juniper captions answer under DistilRoBERTa QNLI. On the same 48 questions, the repaired QNLI path completed **18/24** and produced **2/24** unsupported answers. FP32 DeBERTa NLI completed **23/24** and produced **4/24** unsupported answers at **74.400 ms** shadow P95. The threshold was set on 90 prior questions. DeBERTa remains in shadow because of the additional unsupported answers. [NLI benchmark and per-part diagnostics](NLI_VERIFIER_BENCHMARK.md)

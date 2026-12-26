@@ -41,3 +41,19 @@ Develop against the OpenAPI contract at `/docs`. The workspace API uses `Authori
 ## AgentShield integration design
 
 A future adapter can consume the answer ID and immutable citation references as read-only context. Any proposed side effect should be a separate signed or trusted service request carrying tenant, performing principal, action arguments, an idempotency key and reason. A governance service would review it, enforce policy and record an approval decision before a separate executor acts. Avyentra should verify request identity and authorization independently and surface decision status without exposing privileged context. The current workspace has no action executor or AgentShield dependency.
+## V3 component boundaries
+
+| Area | V2 | V3 review branch |
+| --- | --- | --- |
+| PDF | Flat text on physical pages | Section detection, conservative column separation, table rows with headers, extraction diagnostics and bounded optional OCR |
+| Document access | Tenant and role filters | Optional user and group grants combined with the same role policy and checked across the SQLite access paths |
+| Answer validity | Extractive evidence and V2 shadow variants | Exact current chunk, page, section and quotation checked on commit. Adaptive verifier competes in shadow |
+| Retrieval storage | SQLite and in-process ranking | Same serving path, with an experimental pooled pgvector index and guarded revision replacement benchmarked separately |
+| Operations | Existing audit events and health | Request correlation, per-stage telemetry, readiness, SQLite snapshot and tenant retention commands |
+| Deployment | Loopback Docker | Same local profile plus an internal, transient ACA staging template |
+
+Document writes commit version, chunk and audit together. Readers only retrieve current versions. Restricting a document preserves access policy across the next revision, and history is filtered again on read. The query vector cache contains only model inputs and vectors inside the process. It is not a cache of authorization decisions or user-visible results. Additional notes and measured outcomes are in the [assessment](docs/V3_RELEASE_ASSESSMENT.md).
+
+### Evidence recovery in shadow
+
+An optional shadow candidate uses the existing sparse shortlist and QNLI. When its initial quote is weak, it inspects bounded windows from seven already authorized passages and calls the existing extractive reader. It checks each explicit question facet and refuses a combined answer if any facet cannot be supported. The worker rechecks exact citation and token visibility before recording the candidate result. Only outcome, timing and inference counts are recorded. The displayed answer and its history still come from the normal serving path.

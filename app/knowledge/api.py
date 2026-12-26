@@ -5,28 +5,31 @@ import json
 import logging
 import os
 from pathlib import Path
+import sqlite3
 import re
 from threading import Lock
 from time import monotonic, perf_counter
 from typing import Annotated, Literal
 from urllib.parse import quote
+from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from app.knowledge.answer import OpenAISelector, answer_question
 from app.knowledge.fallback import FALLBACK_CONFIRM_MIN_SCORE, PRIMARY_MIN_SCORE, VerifiedSemanticFallback
 from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extract
 from app.knowledge.models import CrossEncoder, MiniLM
+from app.knowledge.recovery import EvidenceRecovery, SHADOW_THRESHOLDS
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
 from app.knowledge.shadow import SHADOW_POLICIES, ShadowEvaluator, ShadowJob, citation_keys
 from app.knowledge.store import Conflict, Principal, Store
-from app.knowledge.verification import NliVerifier, QnliVerifier
+from app.knowledge.verification import AdaptiveVerifier, NliVerifier, QnliVerifier
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +38,7 @@ Category = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1,
 DocumentId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 Mode = Literal["exact", "sparse", "dense", "hybrid", "rerank"]
 Scope = Literal["all", "editor", "admin"]
+AccountName = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,62}$")]
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{43}")
 
 
@@ -50,6 +54,22 @@ class Question(RequestModel):
 
 class Feedback(RequestModel):
     helpful: bool
+
+
+class AccessPolicy(RequestModel):
+    restricted: bool
+    users: list[AccountName] = Field(default_factory=list, max_length=100)
+    groups: list[AccountName] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def check_restriction(self):
+        if not self.restricted and (self.users or self.groups):
+            raise ValueError("Grants require restricted access.")
+        return self
+
+
+class GroupMembers(RequestModel):
+    users: list[AccountName] = Field(max_length=100)
 
 
 class Citation(BaseModel):
@@ -150,13 +170,18 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             raise RuntimeError(f"AVYENTRA_SHADOW_POLICY must be one of {', '.join(SHADOW_POLICIES)}.")
         verifier_path = os.getenv("AVYENTRA_SHADOW_VERIFIER_DIR")
         use_fallback = shadow_policy == "verified_semantic_fallback"
-        use_nli = shadow_policy == "verified_nli"
-        use_verifier = use_fallback or use_nli or shadow_policy == "verified_semantic"
+        use_recovery = shadow_policy == "evidence_recovery"
+        use_nli = shadow_policy in ("verified_nli", "adaptive_nli")
+        use_verifier = use_fallback or use_recovery or use_nli or shadow_policy == "verified_semantic"
         nli_input = os.getenv("AVYENTRA_SHADOW_NLI_INPUT", "question")
+        if shadow_policy == "adaptive_nli" and nli_input != "question":
+            raise RuntimeError("The adaptive NLI candidate uses the question input profile.")
         if use_nli and nli_input == "declarative" and not shadow_path:
             raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR for declarative NLI shadow verification.")
         if use_verifier and not verifier_path:
             raise RuntimeError("Set AVYENTRA_SHADOW_VERIFIER_DIR for semantic shadow verification.")
+        if use_recovery and not shadow_path:
+            raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR for shadow evidence recovery.")
         confirmer_path = os.getenv("AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR")
         if use_fallback and not (shadow_path and confirmer_path):
             raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR and AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR for semantic fallback.")
@@ -170,11 +195,16 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             shadow_reader = None
             verifier = None
             fallback = None
+            recovery = None
             try:
                 if shadow_policy == "verified_fallback":
                     shadow_reader = ExtractiveReader(shadow_path, verify_facts=True)
                 elif shadow_policy == "reader":
                     shadow_reader = ExtractiveReader(shadow_path)
+                elif use_recovery:
+                    recovery = EvidenceRecovery(
+                        QnliVerifier(verifier_path, 0.97), ExtractiveReader(shadow_path), SHADOW_THRESHOLDS,
+                    )
                 elif use_nli:
                     min_score = float(os.getenv("AVYENTRA_SHADOW_VERIFIER_MIN_SCORE", str(NliVerifier.default_min_score)))
                     verifier = NliVerifier(
@@ -182,6 +212,8 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
                         score_mode=os.getenv("AVYENTRA_SHADOW_NLI_SCORE", "margin"),
                         span_reader=ExtractiveReader(shadow_path) if nli_input == "declarative" else None,
                     )
+                    if shadow_policy == "adaptive_nli":
+                        verifier = AdaptiveVerifier(verifier)
                 elif use_verifier:
                     default_score = PRIMARY_MIN_SCORE if use_fallback else QnliVerifier.default_min_score
                     min_score = float(os.getenv("AVYENTRA_SHADOW_VERIFIER_MIN_SCORE", str(default_score)))
@@ -197,6 +229,7 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
                     app.state.store, shadow_reader, sample_rate=sample_rate, capacity=capacity,
                     embedder=app.state.embedder, reranker=app.state.reranker, policy=shadow_policy,
                     evidence_reranker=app.state.evidence_reranker, verifier=verifier, fallback=fallback,
+                    recovery=recovery,
                 )
         try:
             yield
@@ -210,11 +243,20 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
 
     @app.middleware("http")
     async def protected_response(request: Request, call_next):
+        request.state.request_id = uuid4().hex
+        started = perf_counter()
         response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            LOGGER.info(
+                "api.request id=%s method=%s route=%s status=%s elapsed_ms=%.3f",
+                request.state.request_id, request.method, route, response.status_code,
+                (perf_counter() - started) * 1000,
+            )
         if request.url.path.startswith("/workspace/"):
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
@@ -247,6 +289,15 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
     def health():
         return {"status": "ok"}
 
+    @app.get("/ready")
+    def ready(request: Request):
+        try:
+            with request.app.state.store.connect() as db:
+                db.execute("SELECT id FROM documents LIMIT 1").fetchone()
+        except sqlite3.Error:
+            raise HTTPException(503, "Workspace storage is unavailable.") from None
+        return {"status": "ready"}
+
     @app.get("/api/me")
     def me(principal: Principal = Depends(identity)):
         return principal
@@ -274,15 +325,22 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         store: Store, principal: Principal, filename: str, raw: bytes, category: str, scope: str,
         size: int, overlap: int, **revision,
     ):
+        diagnostics = []
         try:
             if filename in {".", ".."} or any(char in '/\\:' or ord(char) < 32 for char in filename):
                 raise InvalidDocument("Use a filename without path components.")
-            passages = chunk(extract(filename, raw), size, overlap)
-            return store.save_document(principal, filename, raw, category, scope, passages, size, overlap, **revision)
+            passages = chunk(extract(filename, raw, diagnostics=diagnostics), size, overlap)
+            return store.save_document(
+                principal, filename, raw, category, scope, passages, size, overlap,
+                extraction=diagnostics or None, **revision,
+            )
         except (InvalidDocument, ValueError) as error:
             if isinstance(error, Conflict):
                 raise
-            store.audit(principal, "document.ingest_failed", {"type": type(error).__name__})
+            store.audit(principal, "document.ingest_failed", {
+                "type": type(error).__name__,
+                "review_pages": [item for item in diagnostics if item["status"] != "text"],
+            })
             raise HTTPException(422, str(error)) from error
         except KeyError as error:
             raise HTTPException(404, "Document not found.") from error
@@ -365,6 +423,28 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             current["size"], current["overlap"], document=document, expected=expected, reindex=True,
         )
 
+    def access(store, principal, document, policy=None):
+        require_role(principal, "admin")
+        try:
+            return store.document_access(principal, document, policy=policy)
+        except KeyError as error:
+            raise HTTPException(404, "Document not found.") from error
+
+    @app.get("/api/admin/documents/{document}/access", response_model=AccessPolicy)
+    def read_access(document: DocumentId, request: Request, principal: Principal = Depends(identity)):
+        return access(request.app.state.store, principal, document)
+
+    @app.put("/api/admin/documents/{document}/access", response_model=AccessPolicy)
+    def update_access(
+        document: DocumentId, policy: AccessPolicy, request: Request, principal: Principal = Depends(identity),
+    ):
+        return access(request.app.state.store, principal, document, policy.model_dump())
+
+    @app.put("/api/admin/groups/{group}/members", status_code=204)
+    def group_members(group: AccountName, members: GroupMembers, request: Request, principal: Principal = Depends(identity)):
+        require_role(principal, "admin")
+        request.app.state.store.set_group_members(principal, group, members.users)
+
     @app.delete("/api/documents/{document}", status_code=204)
     def delete(
         document: DocumentId, request: Request, expected: Annotated[int, Query(ge=1)],
@@ -391,11 +471,17 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
                 evidence_reranker=state.evidence_reranker, reader=state.reader,
             )
         except Exception as error:
-            state.store.audit(principal, "answer.failed", {"type": type(error).__name__, "mode": mode})
+            state.store.audit(principal, "answer.failed", {"type": type(error).__name__, "mode": mode, "request_id": request.state.request_id})
             LOGGER.warning("answer.failed type=%s mode=%s", type(error).__name__, mode)
             raise HTTPException(503, "The answer service is temporarily unavailable.") from None
-        telemetry.update(status=result["status"], total_ms=round((perf_counter() - started) * 1000, 3))
-        answer_id = state.store.save_answer(principal, result, telemetry)
+        telemetry.update(
+            status=result["status"], request_id=request.state.request_id,
+            total_ms=round((perf_counter() - started) * 1000, 3),
+        )
+        try:
+            answer_id = state.store.save_answer(principal, result, telemetry, token_digest=request.state.token_digest)
+        except PermissionError as error:
+            raise HTTPException(401, str(error), headers={"WWW-Authenticate": "Bearer"}) from error
         if state.shadow:
             state.shadow.submit(ShadowJob(
                 answer_id, principal, request.state.token_digest, payload.question, payload.category,
