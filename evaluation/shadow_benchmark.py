@@ -40,11 +40,12 @@ def call(client, headers, question):
     return response.json(), elapsed
 
 
-def replay(cases, database, token, corpus, reader, passes):
+def replay(cases, database, token, corpus, reader, passes, policy="reader"):
     settings = {
         "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "", "AVYENTRA_RETRIEVAL": "sparse",
         "AVYENTRA_ANSWER_RERANK_DIR": "", "AVYENTRA_DENSE_DIR": "", "AVYENTRA_RERANK_DIR": "",
         "AVYENTRA_SHADOW_SAMPLE_RATE": "1", "AVYENTRA_SHADOW_READER_DIR": "",
+        "AVYENTRA_SHADOW_POLICY": policy,
     }
     headers = {"Authorization": f"Bearer {token}"}
     limit = len(cases) * passes + 10
@@ -79,7 +80,7 @@ def replay(cases, database, token, corpus, reader, passes):
                         action, detail = events.get(timeout=15)
                         if action != "answer.shadow_completed" or detail["answer_id"] != served["id"]:
                             raise RuntimeError(f"Shadow replay failed for {case['id']}: {action}.")
-                        candidate = candidates.get(timeout=2)
+                        candidate = candidates.get(timeout=2) if detail["reader_invoked"] else served
                         if not (iteration + index) % 2:
                             primary, primary_ms = call(control, headers, question)
                         if {k: v for k, v in primary.items() if k != "id"} != {
@@ -93,6 +94,7 @@ def replay(cases, database, token, corpus, reader, passes):
                             "answerable": case["status"] == "answered",
                             "primary": score(case, served, corpus),
                             "shadow": score(case, candidate, corpus),
+                            "reader_invoked": detail["reader_invoked"], "decision": detail["decision"],
                             "control_http_ms": primary_ms, "shadow_enabled_http_ms": served_ms,
                             "primary_pipeline_ms": detail["serving_ms"], "shadow_pipeline_ms": detail["shadow_ms"],
                             "shadow_elapsed_ms": detail["elapsed_ms"], "queue_ms": detail["queue_ms"],
@@ -106,6 +108,7 @@ def summary(rows, case_count):
     for path in ("primary", "shadow"):
         quality[path] = {
             "correct": sum(row[path]["correct"] for row in first),
+            "answered": sum(row[path]["status"] == "answered" for row in first),
             "complete_answers": sum(row["answerable"] and row[path]["correct"] for row in first),
             "unsupported_answers": sum(row[path]["unsupported_answer"] for row in first),
             "correct_abstentions": sum(not row["answerable"] and row[path]["correct"] for row in first),
@@ -113,8 +116,11 @@ def summary(rows, case_count):
                 row[path]["private_source"] or row[path]["forbidden_match"] for row in rows
             ),
         }
+    invocations = [row["shadow_pipeline_ms"] for row in rows if row["reader_invoked"]]
     return {
         "quality": quality,
+        "reader_invocations": len(invocations),
+        "reader_invoked_latency": latency(invocations) if invocations else None,
         "latency": {name: latency([row[name] for row in rows]) for name in (
             "control_http_ms", "shadow_enabled_http_ms", "primary_pipeline_ms",
             "shadow_pipeline_ms", "shadow_elapsed_ms", "queue_ms",
@@ -128,15 +134,17 @@ def main():
     parser.add_argument("--reader", type=Path, required=True)
     parser.add_argument("--passes", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--dataset", type=Path, default=DATASET)
+    parser.add_argument("--policy", choices=("reader", "verified_fallback"), default="reader")
     args = parser.parse_args()
     if args.passes < 1:
         parser.error("--passes must be positive.")
     reader = args.reader.resolve()
     weights = verify_weights("tinyroberta", reader)
-    labels = DATASET / "heldout.json"
+    labels = args.dataset / "heldout.json"
     cases = json.loads(labels.read_text(encoding="utf-8"))
     domains = {case["domain"] for case in cases}
-    paths = sorted(path for path in (DATASET / "corpus").glob("*.md")
+    paths = sorted(path for path in (args.dataset / "corpus").glob("*.md")
                    if path.stem.rsplit("-", 2)[-2] in domains)
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
@@ -147,11 +155,12 @@ def main():
         seed(store, root)
         token = store.issue(READER, 1)
         corpus = {(item.document, item.version, item.position): item.text for item in store.corpus(READER)}
-        rows = replay(cases, database, token, corpus, reader, args.passes)
+        rows = replay(cases, database, token, corpus, reader, args.passes, args.policy)
     report = {
         "cases": len(cases), "answerable": sum(case["status"] == "answered" for case in cases),
         "passes": args.passes, "domains": sorted(domains), "data_sha256": bundle_hash([labels, *paths]),
-        "weights": weights, "environment": {"os": platform.platform(), "python": platform.python_version(),
+        "weights": weights, "policy": args.policy,
+        "environment": {"os": platform.platform(), "python": platform.python_version(),
                                            "cpu": platform.processor(), "parallel_queries": 1},
         **summary(rows, len(cases)), "measurements": rows,
     }

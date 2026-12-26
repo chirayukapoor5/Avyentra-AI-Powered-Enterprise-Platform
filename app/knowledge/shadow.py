@@ -39,6 +39,7 @@ class ShadowReader:
     def __init__(
         self, store: Store, reader: ExtractiveReader, *, sample_rate: float,
         capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
+        policy: str = "reader",
     ):
         if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
             raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
@@ -47,6 +48,7 @@ class ShadowReader:
         self.sample_rate = sample_rate
         self.embedder = embedder
         self.reranker = reranker
+        self.policy = policy
         self.slots = BoundedSemaphore(capacity)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tinyroberta-shadow")
 
@@ -71,10 +73,19 @@ class ShadowReader:
         started = perf_counter()
         metrics = {
             "answer_id": job.answer_id, "model": self.reader.model, "mode": job.mode,
+            "policy": self.policy,
             "serving_status": job.serving_status, "serving_ms": job.serving_ms,
             "queue_ms": round((started - queued_at) * 1000, 3),
         }
         try:
+            if self.policy == "verified_fallback" and job.serving_status != "insufficient_evidence":
+                self.store.audit(job.principal, "answer.shadow_completed", {
+                    **metrics, "decision": "serving_response_retained", "reader_invoked": False,
+                    "shadow_status": job.serving_status, "shadow_ms": 0.0,
+                    "elapsed_ms": round((perf_counter() - queued_at) * 1000, 3),
+                    "status_agrees": True, "citations_agree": True,
+                })
+                return
             if (
                 self.store.authenticate_digest(job.token_digest) != job.principal
                 or self.store.corpus(job.principal, job.category) != job.corpus
@@ -88,6 +99,9 @@ class ShadowReader:
             model_finished = perf_counter()
             keys = citation_keys(result)
             metrics.update(
+                decision=("fallback_verified" if result["status"] == "answered" else "fallback_withheld")
+                if self.policy == "verified_fallback" else "reader_compared",
+                reader_invoked=True,
                 shadow_status=result["status"],
                 shadow_ms=round((model_finished - model_started) * 1000, 3),
                 elapsed_ms=round((model_finished - queued_at) * 1000, 3),

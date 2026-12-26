@@ -268,6 +268,7 @@ def test_reader_abstains_when_one_requested_fact_has_no_span():
     class FixtureReader(ExtractiveReader):
         def __init__(self):
             self.min_margin = 0.0
+            self.verify_facts = False
 
         def spans(self, question, passages):
             return [

@@ -149,14 +149,20 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         if shadow_path:
             sample_rate = float(os.getenv("AVYENTRA_SHADOW_SAMPLE_RATE", "0.1"))
             capacity = int(os.getenv("AVYENTRA_SHADOW_CAPACITY", "4"))
+            policy = os.getenv("AVYENTRA_SHADOW_POLICY", "reader")
+            if policy not in ("reader", "verified_fallback"):
+                raise RuntimeError("AVYENTRA_SHADOW_POLICY must be reader or verified_fallback.")
             try:
-                shadow_reader = ExtractiveReader(shadow_path)
+                shadow_reader = (
+                    ExtractiveReader(shadow_path, verify_facts=True)
+                    if policy == "verified_fallback" else ExtractiveReader(shadow_path)
+                )
             except Exception as error:
                 LOGGER.warning("answer.shadow_disabled type=%s", type(error).__name__)
             else:
                 app.state.shadow = ShadowReader(
                     app.state.store, shadow_reader, sample_rate=sample_rate, capacity=capacity,
-                    embedder=app.state.embedder, reranker=app.state.reranker,
+                    embedder=app.state.embedder, reranker=app.state.reranker, policy=policy,
                 )
         try:
             yield

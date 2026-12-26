@@ -160,3 +160,57 @@ def test_unavailable_shadow_weights_leave_the_serving_api_up(tmp_path, monkeypat
     with TestClient(app) as client:
         assert client.get("/health").is_success
         assert app.state.shadow is None
+
+
+def test_verified_policy_invokes_reader_only_after_insufficient_evidence(tmp_path, monkeypatch):
+    seen = []
+    ready = Event()
+
+    class FixtureReader:
+        model = "tinyroberta-fixture"
+
+        def __init__(self, _, *, verify_facts):
+            assert verify_facts
+
+        def read(self, question, evidence):
+            seen.append(question)
+            return None
+
+    monkeypatch.setattr("app.knowledge.api.ExtractiveReader", FixtureReader)
+    monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "fixture")
+    monkeypatch.setenv("AVYENTRA_SHADOW_POLICY", "verified_fallback")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    app = create_app(tmp_path / "verified.db")
+    principal = Principal("plant", "tester", "admin")
+    missing = "What is the diameter of the accumulator?"
+    with TestClient(app) as client:
+        store = app.state.store
+        token = store.issue(principal, 1)
+        document = b"The blue badge is collected at west reception."
+        store.save_document(
+            principal, "badge.md", document, "general", "all",
+            chunk(extract("badge.md", document)), 105, 18,
+        )
+        audit = store.audit
+
+        def observe(principal, action, detail):
+            audit(principal, action, detail)
+            if detail.get("reader_invoked"):
+                ready.set()
+
+        monkeypatch.setattr(store, "audit", observe)
+        headers = {"Authorization": f"Bearer {token}"}
+        for question, status in (
+            ("Where is the blue badge collected?", "answered"),
+            ("What is the policy?", "clarify"),
+            (missing, "insufficient_evidence"),
+        ):
+            response = client.post("/api/ask", headers=headers, json={"question": question})
+            assert response.json()["status"] == status
+        assert ready.wait(2)
+    assert seen == [missing]
+    details = [
+        row["detail"] for row in store.events(principal) if row["action"] == "answer.shadow_completed"
+    ]
+    assert sum(detail["decision"] == "serving_response_retained" for detail in details) == 2
+    assert sum(detail["decision"] == "fallback_withheld" for detail in details) == 1

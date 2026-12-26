@@ -5,6 +5,7 @@ from app.knowledge.evidence import CURRENT, HISTORICAL, SUPERSEDED, contains_anc
 from app.knowledge.models import OnnxEncoder
 from app.knowledge.multidoc import Candidate, INSTRUCTION, MISSING
 from app.knowledge.store import Evidence
+from app.knowledge.verification import supports_fact
 
 
 @dataclass(frozen=True)
@@ -19,9 +20,10 @@ class ExtractiveReader(OnnxEncoder):
 
     model = "tinyroberta-squad2"
 
-    def __init__(self, path, min_margin=0.0):
+    def __init__(self, path, min_margin=0.0, *, verify_facts=False):
         super().__init__(path)
         self.min_margin = min_margin
+        self.verify_facts = verify_facts
 
     def spans(self, question: str, passages: list[str]) -> list[Span | None]:
         pairs = self.tokenizer.encode_batch([(question, text) for text in passages])
@@ -77,7 +79,11 @@ class ExtractiveReader(OnnxEncoder):
             for sentence in sentences:
                 end = offset + len(sentence)
                 if offset <= span.start < span.end <= end:
-                    ranked.append((span.margin, Candidate(item, sentence)))
+                    candidate = Candidate(item, sentence)
+                    if not self.verify_facts or supports_fact(
+                        question, candidate, span.start - offset, span.end - offset,
+                    ):
+                        ranked.append((span.margin, candidate))
                     break
                 offset = end + 1
         ranked.sort(key=lambda result: result[0], reverse=True)
