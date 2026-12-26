@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from app.knowledge.answer import answer_question
+from app.knowledge.evidence import named_anchors
 from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.multidoc import Candidate
 from app.knowledge.ranking import Ranker
@@ -73,10 +74,54 @@ def test_semantic_verifier_batches_facets_and_keeps_only_supported_quotes(monkey
     candidates = [Candidate(Evidence(str(i), 1, 1, "pump.md", "general", quote, None, None), quote)
                   for i, quote in enumerate(quotes)]
     queries = ["May new operators use the Onyx pump?", "Who inspects the Onyx pump?"]
-    groups, pairs = verifier.verify(queries, [candidates[:4], candidates[4:]])
+    groups, pairs, top_logit = verifier.verify(queries, [candidates[:4], candidates[4:]])
     assert scored == [(queries[0], quotes[0]), (queries[0], quotes[1]), (queries[1], quotes[4])]
-    assert pairs == 3
+    assert pairs == 3 and top_logit == 3.0
     assert groups == [[candidates[1]], []]
+
+
+def test_sentence_initial_capital_is_not_an_entity_anchor():
+    assert named_anchors("Up to what time can holders exchange Juniper performance tickets for another date?") == ("juniper",)
+    assert named_anchors("Juniper Hall opens when?") == ("juniper hall",)
+    assert named_anchors("AB-12 opens when?") == ("ab 12",)
+
+
+def test_section_context_verifies_a_quote_without_changing_citation_text(monkeypatch):
+    inputs = []
+
+    def initialize(self, _):
+        self.np = np
+
+    def predict(_, pairs):
+        inputs.extend(pairs)
+        return np.full((len(pairs), 1), 4.25), None
+
+    monkeypatch.setattr("app.knowledge.models.OnnxEncoder.__init__", initialize)
+    monkeypatch.setattr(QnliVerifier, "predict", predict)
+    verifier = QnliVerifier("fixture", 0.97)
+    question = "Where can I collect my Juniper tickets?"
+    quote = "Collect exchange tickets at the west counter."
+    section = "Juniper tickets"
+    item = Evidence("tickets", 1, 1, "tickets.md", "general", quote, section, None)
+    result, usage = answer_question(question, Ranker([item]), "sparse", verifier=verifier)
+    assert inputs == [(question, f"{section}: {quote}")]
+    assert result["answer"] == quote and result["citations"][0]["quote"] == quote
+    assert usage["verifier_pairs"] == 1 and usage["verifier_top_logit"] == 4.25
+    assert verifier.verify([question], [[]]) == ([[]], 0, None)
+
+
+def test_single_part_shortlist_keeps_only_current_documented_evidence():
+    quote = "Exchange Juniper performance tickets at the box office."
+    item = Evidence("current", 1, 1, "tickets.md", "general", quote, "Tickets", None)
+    missing = Evidence("missing", 1, 1, "missing.md", "general",
+                       "The Juniper performance ticket exchange counter is not yet announced.", "Tickets", None)
+    old = Evidence("old", 1, 1, "old.md", "general",
+                   "Exchange Juniper performance tickets at the cloakroom counter.", "Retired tickets policy", None)
+    result, usage = answer_question(
+        "Where can I exchange Juniper performance tickets now?", Ranker([old, missing, item]), "sparse",
+    )
+    assert result["answer"] == quote
+    assert usage["answer_strategy"] == "single" and usage["facet_count"] == 1
 
 
 @pytest.mark.parametrize("agrees,margin,accepted", [(True, 5.0, True), (False, 5.0, False), (True, 0.0, False)])
@@ -100,12 +145,12 @@ def test_fallback_requires_agreement_and_a_span_for_an_unrecognized_fact(agrees,
     class Primary:
         def verify(self, queries, candidates, *, min_score):
             assert queries == questions[1:] and min_score == 0.95
-            return candidates, 1
+            return candidates, 1, 3.0
 
     class Confirmer:
         def verify(self, queries, candidates):
             assert queries == questions[1:]
-            return candidates if agrees else [[]], 1
+            return (candidates if agrees else [[]]), 1, 4.0 if agrees else -3.0
 
     fallback = VerifiedSemanticFallback(Reader(), Confirmer())
     groups, pairs = fallback.recover(questions, primary_groups, Ranker([first.item, second.item]), "sparse", Primary())

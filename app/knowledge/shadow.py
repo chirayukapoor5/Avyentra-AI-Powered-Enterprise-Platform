@@ -123,6 +123,7 @@ class ShadowEvaluator:
             metrics.update(
                 decision=decision, candidate_evaluated=True, reader_invoked=self.reader is not None or attempted,
                 verifier_pairs=telemetry.get("verifier_pairs", 0), verification_ms=telemetry.get("verification_ms", 0.0),
+                verifier_top_logit=telemetry.get("verifier_top_logit"),
                 fallback_attempted=attempted, fallback_pairs=telemetry.get("fallback_pairs", 0),
                 fallback_ms=telemetry.get("fallback_ms", 0.0),
                 shadow_status=result["status"],

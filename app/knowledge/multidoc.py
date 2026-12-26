@@ -33,7 +33,7 @@ MISSING = re.compile(
 )
 GENERIC = frozenset(stem(word) for word in (
     "after before both compare during give identify include need name state tell versus like"
-    " handle manages manage mean used today current please help explain contrast differ part"
+    " handle manages manage mean used today now current please help explain contrast differ part"
     " able receive makes make put keep approach process act number details resolve resolves"
     " find get long much many provide apply request show open"
 ).split()
@@ -84,6 +84,10 @@ def vocabulary(text: str) -> frozenset[str]:
     return frozenset(stem(word) for word in terms(text))
 
 
+def make_facet(question: str, query: str | None = None) -> Facet:
+    return Facet(query or question, question, vocabulary(question) - GENERIC, named_anchors(question))
+
+
 def plan(question: str) -> list[Facet]:
     parts = []
     clean_question = question.strip().rstrip("?!.")
@@ -97,26 +101,27 @@ def plan(question: str) -> list[Facet]:
     if len(parts) < 2:
         return []
     parts = [part.strip(" ,.") for part in parts]
-    focuses = [vocabulary(part) - GENERIC for part in parts]
-    if not all(focuses) or sum(len(words) for words in focuses) < 4:
-        return []
     frame = " ".join(dict.fromkeys(FRAME_WORDS.findall(parts[0])))
     facets = []
-    for index, (part, focus) in enumerate(zip(parts, focuses, strict=True)):
+    for index, part in enumerate(parts):
         query = part
         # A coordinated noun phrase inherits the type of information requested in the first part.
         if index and frame and (not INTERROGATIVE.match(part) or ELLIPTICAL.match(part)):
             query = f"{part} {frame}"
-        facets.append(Facet(query, part, focus, named_anchors(part)))
+        facets.append(make_facet(part, query))
+    if not all(facet.focus for facet in facets) or sum(len(facet.focus) for facet in facets) < 4:
+        return []
     return facets
 
 
 def shortlist(facet: Facet, ranker: Ranker, mode: str, reranker: Reranker | None = None) -> list[Candidate]:
-    ranking = ranker.search(facet.query, mode, k=7)
     weights = {
         stem(word): min(4.0, ranker.idf.get(word, 2.4)) for word in terms(facet.question)
         if stem(word) in facet.focus
     }
+    if not weights:
+        return []
+    ranking = ranker.search(facet.query, mode, k=7)
     total = sum(weights.values())
     specific = facet.focus - ATTRIBUTE
     hint = next((signal for pattern, signal in ANSWER_HINTS if pattern.search(facet.query)), None)

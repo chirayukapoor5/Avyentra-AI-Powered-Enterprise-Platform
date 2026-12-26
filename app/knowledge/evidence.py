@@ -82,7 +82,8 @@ def named_anchors(question: str) -> tuple[str, ...]:
                 len(words[end]) > 1 and words[end][0].isupper() and words[end].casefold() not in NON_NAMES
             ):
                 end += 1
-            anchors.append(literal(" ".join(words[position:end])))
+            if position > 0 or end > position + 1:
+                anchors.append(literal(" ".join(words[position:end])))
             position = end - 1
         position += 1
     anchors.extend(

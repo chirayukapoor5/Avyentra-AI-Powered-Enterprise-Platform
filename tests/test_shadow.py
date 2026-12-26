@@ -229,7 +229,7 @@ def test_verified_rules_shadow_checks_a_serving_answer_without_loading_reader(tm
     with TestClient(app) as client:
         store = app.state.store
         token = store.issue(principal, 1)
-        document = b"The Onyx pump delivery fee is 19 dollars."
+        document = b"The Onyx pump's inspection sticker is orange."
         store.save_document(
             principal, "pump.md", document, "general", "all",
             chunk(extract("pump.md", document)), 105, 18,
@@ -244,7 +244,7 @@ def test_verified_rules_shadow_checks_a_serving_answer_without_loading_reader(tm
         monkeypatch.setattr(store, "audit", capture)
         response = client.post(
             "/api/ask", headers={"Authorization": f"Bearer {token}"},
-            json={"question": "What is the deposit for the Onyx pump?"},
+            json={"question": "Who inspects the Onyx pump?"},
         )
         assert response.is_success and response.json()["status"] == "answered"
         assert observed.wait(2)
@@ -317,8 +317,8 @@ def test_semantic_fallback_recovers_only_after_abstention_and_preserves_live_his
         def verify(self, queries, groups, *, min_score=None):
             assert len(queries) == 1
             if self.path == "primary" and queries[0] == question and min_score is None:
-                return [[]], len(groups[0])
-            return groups, len(groups[0])
+                return [[]], len(groups[0]), 3.0
+            return groups, len(groups[0]), 4.0
 
     monkeypatch.setattr("app.knowledge.api.ExtractiveReader", Reader)
     monkeypatch.setattr("app.knowledge.api.QnliVerifier", Verifier)

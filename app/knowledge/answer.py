@@ -5,10 +5,9 @@ from time import perf_counter
 from typing import Protocol
 
 from app.knowledge.fallback import VerifiedSemanticFallback
-from app.knowledge.multidoc import Candidate, Facet, INSTRUCTION, plan, shortlist
+from app.knowledge.multidoc import Candidate, Facet, make_facet, plan, shortlist
 from app.knowledge.ranking import Ranker, Reranker, terms
 from app.knowledge.reader import ExtractiveReader
-from app.knowledge.store import Evidence
 from app.knowledge.verification import QnliVerifier, supports_rule_evidence
 
 
@@ -102,31 +101,6 @@ class OpenAISelector:
         return Selection(list(dict.fromkeys(ids)) if valid else [], prompt_tokens, completion_tokens, cost)
 
 
-def candidate_sentences(question: str, evidence: list[Evidence]) -> list[tuple[Evidence, str]]:
-    words = set(terms(question))
-    candidates = []
-    for position, item in enumerate(evidence):
-        for sentence in re.split(r"(?<=[.!?])\s+", item.text):
-            if INSTRUCTION.search(sentence) or not 12 <= len(sentence) <= 420:
-                continue
-            overlap = len(words.intersection(terms(sentence)))
-            if overlap < min(2, len(words)):
-                continue
-            candidates.append((-overlap, position, item, sentence))
-    candidates.sort(key=lambda candidate: candidate[:2])
-    seen = set()
-    selected = []
-    budget = 1_800
-    for _, _, item, sentence in candidates:
-        if sentence not in seen and len(sentence) <= budget:
-            selected.append((item, sentence))
-            seen.add(sentence)
-            budget -= len(sentence)
-        if len(selected) == 6:
-            break
-    return selected
-
-
 def model_selection(telemetry: dict, select, *args) -> list[int]:
     start = perf_counter()
     selection = select(*args)
@@ -184,8 +158,11 @@ def answer_question(
 
     def verified_groups(queries, groups):
         verification_started = perf_counter()
-        groups, count = verifier.verify(queries, groups)
-        telemetry.update(verifier_pairs=count, verification_ms=round((perf_counter() - verification_started) * 1000, 3))
+        groups, count, top_logit = verifier.verify(queries, groups)
+        telemetry.update(
+            verifier_pairs=count, verifier_top_logit=top_logit,
+            verification_ms=round((perf_counter() - verification_started) * 1000, 3),
+        )
         if fallback and not all(groups):
             fallback_started = perf_counter()
             groups, pairs = fallback.recover(queries, groups, ranker, mode, verifier)
@@ -213,11 +190,15 @@ def answer_question(
             generation_ms=round((perf_counter() - read_start) * 1000, 3),
         )
         selected = [candidate for candidate in candidates if candidate is not None] if all(candidates) else []
-    elif facets:
-        telemetry.update(
-            prompt_version=FACET_PROMPT_VERSION, answer_strategy="faceted", facet_count=len(facets),
-            evidence_ranking="cross_encoder" if evidence_reranker else "lexical",
-        )
+    else:
+        compound = bool(facets)
+        if compound:
+            telemetry.update(
+                prompt_version=FACET_PROMPT_VERSION, answer_strategy="faceted", facet_count=len(facets),
+                evidence_ranking="cross_encoder" if evidence_reranker else "lexical",
+            )
+        else:
+            facets = [make_facet(question)]
         if len(facets) > 3:
             return abstain("clarify", "Ask about up to three related items at a time.")
         groups = [shortlist(facet, ranker, mode, evidence_reranker) for facet in facets]
@@ -233,24 +214,16 @@ def answer_question(
             facets_with_candidates=sum(bool(group) for group in groups),
         )
         if not all(groups):
-            return abstain("insufficient_evidence", "I could not verify every part using the available documents.")
-        selected = choose_facets(question, facets, groups, selector, telemetry)
-    else:
-        evidence = ranker.search(question, mode, k=5)
-        options = candidate_sentences(question, evidence)
-        if verifier:
-            groups = verified_groups([question], [[Candidate(*option) for option in options]])
-            options = [(candidate.item, candidate.quote) for candidate in groups[0]]
-        if verify_rules:
-            options = [option for option in options if supports_rule_evidence(question, Candidate(*option))]
-        telemetry["retrieval_ms"] = round((perf_counter() - start) * 1000, 3)
-        if not options:
-            return abstain("insufficient_evidence", "I could not find enough evidence in the available documents.")
-        telemetry["facets_with_candidates"] = 1
-        ids = model_selection(telemetry, selector.select, question, [quote for _, quote in options]) if selector else [1]
-        selected = []
-        if 0 < len(ids) <= 3 and all(type(index) is int and 1 <= index <= len(options) for index in ids):
-            selected = [Candidate(*options[index - 1]) for index in ids]
+            message = "I could not verify every part" if compound else "I could not find enough evidence"
+            return abstain("insufficient_evidence", f"{message} using the available documents.")
+        if compound:
+            selected = choose_facets(question, facets, groups, selector, telemetry)
+        else:
+            options = groups[0]
+            ids = model_selection(telemetry, selector.select, question, [item.quote for item in options]) if selector else [1]
+            selected = []
+            if 0 < len(ids) <= 3 and all(type(index) is int and 1 <= index <= len(options) for index in ids):
+                selected = [options[index - 1] for index in ids]
     if not selected:
         return abstain("insufficient_evidence", "I could not verify an answer from the available documents.")
 

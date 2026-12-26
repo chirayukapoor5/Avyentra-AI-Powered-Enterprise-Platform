@@ -129,24 +129,26 @@ class QnliVerifier(OnnxEncoder):
 
     def verify(
         self, queries: list[str], groups: list[list[Candidate]], *, min_score: float | None = None,
-    ) -> tuple[list[list[Candidate]], int]:
+    ) -> tuple[list[list[Candidate]], int, float | None]:
         threshold = self.min_logit if min_score is None else self.logit_threshold(min_score)
         pairs = []
         for index, (query, group) in enumerate(zip(queries, groups, strict=True)):
             anchors = named_anchors(query)
             for candidate in group:
-                if eligible_evidence(query, candidate) and contains_anchors(anchors, candidate.quote):
-                    pairs.append((index, query, candidate))
+                heading = candidate.item.section
+                if eligible_evidence(query, candidate) and contains_anchors(anchors, f"{heading or ''} {candidate.quote}"):
+                    passage = f"{heading}: {candidate.quote}" if heading else candidate.quote
+                    pairs.append((index, query, candidate, passage))
 
         verified = [[] for _ in groups]
         if not pairs:
-            return verified, 0
-        logits, _ = self.predict([(query, candidate.quote) for _, query, candidate in pairs])
+            return verified, 0, None
+        logits, _ = self.predict([(query, passage) for _, query, _, passage in pairs])
         if logits.shape != (len(pairs), 1) or not self.np.isfinite(logits).all():
             raise ValueError("QNLI must return one finite logit per evidence pair.")
         order = self.np.argsort(-logits[:, 0], kind="stable")
         for position in order:
             if logits[position, 0] >= threshold:
-                index, _, candidate = pairs[position]
+                index, _, candidate, _ = pairs[position]
                 verified[index].append(candidate)
-        return verified, len(pairs)
+        return verified, len(pairs), float(logits[order[0], 0])

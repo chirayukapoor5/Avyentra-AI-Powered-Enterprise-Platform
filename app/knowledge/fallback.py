@@ -25,11 +25,11 @@ class VerifiedSemanticFallback:
         missing = [index for index, group in enumerate(groups) if not group]
         questions = [queries[index] for index in missing]
         proposals = [self.reader.read_candidates(query, ranker.search(query, mode, k=5))[:3] for query in questions]
-        checked, pairs = primary.verify(questions, proposals, min_score=FALLBACK_MIN_SCORE)
+        checked, pairs, _ = primary.verify(questions, proposals, min_score=FALLBACK_MIN_SCORE)
         if not all(checked):
             return groups, pairs
 
-        confirmed, confirmation_pairs = self.confirmer.verify(questions, checked)
+        confirmed, confirmation_pairs, _ = self.confirmer.verify(questions, checked)
         recovered = list(groups)
         for index, query, candidates, agreement in zip(missing, questions, checked, confirmed, strict=True):
             spans = self.reader.spans(query, [candidate.quote for candidate in candidates])
