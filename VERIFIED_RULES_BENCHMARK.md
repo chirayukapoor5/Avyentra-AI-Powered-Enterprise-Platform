@@ -26,10 +26,15 @@ A complete answer includes the required facts and labeled citations. Strict accu
 
 Five serial FastAPI TestClient passes produced 210 pairs, 210 candidate evaluations, zero reader invocations and zero differences in the served results. The API P95 changed by −0.009 ms (about −0.04%). Worker pipeline time includes ranker creation, retrieval and answer verification. This local replay measures the shadow policy under serial load. The results describe a synthetic challenge set and leave production traffic, concurrent contention and latency under inline verification unmeasured. Keep the candidate in shadow for evaluation on representative traffic.
 
+## Cross-domain regression check
+
+A separate one-pass replay used the 32 questions from the [earlier generalization cohort](evaluation/generalization/heldout.json). Verification reduced unsupported answers from **1/16 to 0/16**, but complete-answer coverage dropped from **10/16 (62.5%) to 2/16 (12.5%)**, and strict accuracy fell from **25/32 to 18/32**. It lost correct answers about bike permissions, planting temperature, watering days and required paperwork, along with three compound answers. The coverage regression rules out enabling this verifier across all serving questions. [Cross-domain replay data](evaluation/verified_rules/generalization_replay.json)
+
 ## Reproduce
 
 ```bash
 python -m evaluation.shadow_benchmark --dataset evaluation/verified_rules --policy verified_rules --passes 5 --out reports/verified-rules.json
+python -m evaluation.shadow_benchmark --dataset evaluation/generalization --policy verified_rules --passes 1 --out reports/verified-rules-generalization.json
 ```
 
 For application shadowing, use the default extractive serving path. `AVYENTRA_SHADOW_SAMPLE_RATE` defaults to 0.10 and `AVYENTRA_SHADOW_CAPACITY` defaults to four active and queued requests per process. The `verified_rules` policy requires no model weights or API key. [Recorded replay](evaluation/verified_rules/shadow_results.json)

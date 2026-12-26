@@ -12,6 +12,8 @@ Avyentra can replay the serving rules with a check that each selected quote supp
 
 Across **210 paired requests** in a serial local replay, API P95 was **23.442 ms** with shadow off and **23.432 ms** with it on at 100% sampling. The background candidate pipeline took **0.773 ms** at P95 and made zero model calls. All serving answers and citations matched their controls. Enable the shadow policy with `AVYENTRA_SHADOW_POLICY=verified_rules`. [Methodology and limitations](VERIFIED_RULES_BENCHMARK.md) · [Raw results](evaluation/verified_rules/shadow_results.json)
 
+A separate replay on the earlier **32-question cross-domain set** lowered complete-answer coverage from **10/16 to 2/16**, with unsupported answers down from **1/16 to 0/16**. Keep the verifier in shadow while evaluating evidence checks that cover a wider range of question types. [Cross-domain replay](evaluation/verified_rules/generalization_replay.json)
+
 ## Verified fallback in shadow
 
 The verified fallback calls TinyRoBERTa after the rules abstain and checks the requested subject, fact and value in each cited sentence. On **34 fresh labeled questions**, it moved complete answers from **13/16 to 14/16** and added **zero** unsupported answers. It inherited the rules' **15/18** unsupported answers, while the full reader shadow returned **4/18**. The fallback stays in shadow.
