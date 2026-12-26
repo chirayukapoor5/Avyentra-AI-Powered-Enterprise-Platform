@@ -97,7 +97,7 @@
   {
     "id": "supplies-2",
     "domain": "supplies",
-    "question": "What is the refundable deposit for a Sandstone tote and where are the Hemlock filters kept?",
+    "question": "What is the deposit for a Sandstone tote and where are the Hemlock filters kept?",
     "kind": "multi",
     "status": "answered",
     "evidence": [
