@@ -1,0 +1,35 @@
+{
+  "repository": "MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
+  "revision": "c67a6672ff0fd8ffd5417ccf84a8f1c951dee93f",
+  "source_sha256": {
+    "config.json": "5f3f6b6da52b80671f6ee1cfbb8d4d73ba070d63e879dfbbbf5cb7824308dec9",
+    "tokenizer_config.json": "632fc0959cd706f7b013dcd8488c34f9fee998ac464f0104c2356bab5746f7f3",
+    "added_tokens.json": "cd0141b19e809eb963a8f8244fad72530233f729e1f6960d281e1fbb3537b2fb",
+    "special_tokens_map.json": "fcfbeb4e25cd37fb5b8030406394253b245230fd3b552750092bab7d24d827da",
+    "spm.model": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+    "model.safetensors": "05a534709abd197a72cc3fa4bf83a026d295c319c88b819d109cb7202c865c02"
+  },
+  "artifacts": {
+    "model.onnx": {
+      "sha256": "fbc3618760adb143d5b97c665bfb211aab0e25cd3645c001a70311561a528440",
+      "bytes": 568094888
+    },
+    "config.json": {
+      "sha256": "5f3f6b6da52b80671f6ee1cfbb8d4d73ba070d63e879dfbbbf5cb7824308dec9",
+      "bytes": 1098
+    },
+    "tokenizer.json": {
+      "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+      "bytes": 8656624
+    }
+  },
+  "export": {
+    "precision": "FP32",
+    "opset": 17,
+    "torch": "2.6.0+cpu",
+    "onnx": "1.17.0",
+    "transformers": "4.51.3",
+    "onnxruntime": "1.27.0",
+    "parity_max_abs_logit_difference": 2.1457672119140625e-06
+  }
+}
