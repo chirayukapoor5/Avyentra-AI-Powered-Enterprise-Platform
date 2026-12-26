@@ -7,6 +7,12 @@ from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 
 
+NLI_REPOSITORY = "MoritzLaurer/DeBERTa-v3-xsmall-mnli-fever-anli-ling-binary"
+NLI_REVISION = "b80e2b3219194b8685948dedfb73d594ed088732"
+NLI_TOKENIZER = ("tokenizer.json", "tokenizer.json", "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202")
+NLI_CONFIG = ("config.json", "config.json", "568aff30490850aebc333551cd40ca9255d2ad755616dbe69f37031a5a4ddfd8")
+
+
 MODELS = {
     "tinyroberta": (
         "onnx-community/tinyroberta-squad2-ONNX", "7c9f69b7e6228375169a4553bcfa6639152e3a69",
@@ -43,6 +49,16 @@ MODELS = {
             ("onnx/model_quint8_avx2.onnx", "model.onnx", "06b08fd2c1eaca66567ce68a9086f40e8784f5bc77de113ac90aa89e24f0ea16"),
         ],
     ),
+    "nli-deberta-xsmall": (
+        NLI_REPOSITORY, NLI_REVISION,
+        [NLI_TOKENIZER, NLI_CONFIG,
+         ("onnx/model_quantized.onnx", "model.onnx", "7a2d2f5608a8ee0a8a098d6efe4f9f14a14e210c4994cf7ec45110b423287ef9")],
+    ),
+    "nli-deberta-xsmall-fp32": (
+        NLI_REPOSITORY, NLI_REVISION,
+        [NLI_TOKENIZER, NLI_CONFIG,
+         ("onnx/model.onnx", "model.onnx", "7a0a3d4e02a3775a182177b42380b61da65bc632c76fb5795b25ba28c22e7066")],
+    ),
     "smollm2": (
         "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF", "593b5a2e04c8f3e4ee880263f93e0bd2901ad47f",
         [
@@ -67,6 +83,7 @@ MODELS = {
 }
 LOCAL_COMPARE = ("smollm2", "granite350m", "qwen35")
 VERIFIERS = ("qnli-roberta", "qnli-electra")
+NLI_MODELS = ("nli-deberta-xsmall", "nli-deberta-xsmall-fp32")
 
 
 def get_file(url: str, target: Path, expected: str):
@@ -98,11 +115,15 @@ def main():
     parser.add_argument("--compare-llms", action="store_true", help="Download all three selectors (about 1.16 GB).")
     parser.add_argument("--with-reader", action="store_true", help="Also download the local extractive reader.")
     parser.add_argument("--with-verifiers", action="store_true", help="Also download the two QNLI verifiers.")
+    parser.add_argument("--with-nli", action="store_true", help="Also download the 87 MB quantized NLI model.")
+    parser.add_argument("--with-nli-fp32", action="store_true", help="Also download the 284 MB FP32 NLI model.")
     args = parser.parse_args()
     for model, (repository, revision, files) in MODELS.items():
         if model == "tinyroberta" and not args.with_reader:
             continue
         if model in VERIFIERS and not args.with_verifiers:
+            continue
+        if model == NLI_MODELS[0] and not args.with_nli or model == NLI_MODELS[1] and not args.with_nli_fp32:
             continue
         if model in LOCAL_COMPARE and not (args.compare_llms or model == "smollm2" and args.with_llm):
             continue

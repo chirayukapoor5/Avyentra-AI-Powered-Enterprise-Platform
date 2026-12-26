@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import json
 import re
 from time import perf_counter
@@ -8,7 +8,7 @@ from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.multidoc import Candidate, Facet, make_facet, plan, shortlist
 from app.knowledge.ranking import Ranker, Reranker, terms
 from app.knowledge.reader import ExtractiveReader
-from app.knowledge.verification import QnliVerifier, supports_rule_evidence
+from app.knowledge.verification import EvidenceVerifier, supports_rule_evidence
 
 
 PROMPT_VERSION = "evidence-ids-v1"
@@ -142,7 +142,7 @@ def choose_facets(
 def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
     *, evidence_reranker: Reranker | None = None, reader: ExtractiveReader | None = None,
-    verify_rules: bool = False, verifier: QnliVerifier | None = None,
+    verify_rules: bool = False, verifier: EvidenceVerifier | None = None,
     fallback: VerifiedSemanticFallback | None = None,
 ) -> tuple[dict, dict]:
     model = reader.model if reader else selector.model if selector else "extractive"
@@ -158,9 +158,12 @@ def answer_question(
 
     def verified_groups(queries, groups):
         verification_started = perf_counter()
-        groups, count, top_logit = verifier.verify(queries, groups)
+        verified = verifier.verify(queries, groups)
+        groups = verified.groups
         telemetry.update(
-            verifier_pairs=count, verifier_top_logit=top_logit,
+            verifier_pairs=verified.pairs, verifier_top_logit=verified.top_logit,
+            verifier_min_part_logit=verified.min_part_logit,
+            verifier_part_scores=[asdict(part) for part in verified.parts],
             verification_ms=round((perf_counter() - verification_started) * 1000, 3),
         )
         if fallback and not all(groups):

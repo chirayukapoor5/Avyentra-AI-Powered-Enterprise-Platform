@@ -26,7 +26,7 @@ from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
 from app.knowledge.shadow import SHADOW_POLICIES, ShadowEvaluator, ShadowJob, citation_keys
 from app.knowledge.store import Conflict, Principal, Store
-from app.knowledge.verification import QnliVerifier
+from app.knowledge.verification import NliVerifier, QnliVerifier
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -150,7 +150,11 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             raise RuntimeError(f"AVYENTRA_SHADOW_POLICY must be one of {', '.join(SHADOW_POLICIES)}.")
         verifier_path = os.getenv("AVYENTRA_SHADOW_VERIFIER_DIR")
         use_fallback = shadow_policy == "verified_semantic_fallback"
-        use_verifier = use_fallback or shadow_policy == "verified_semantic"
+        use_nli = shadow_policy == "verified_nli"
+        use_verifier = use_fallback or use_nli or shadow_policy == "verified_semantic"
+        nli_input = os.getenv("AVYENTRA_SHADOW_NLI_INPUT", "question")
+        if use_nli and nli_input == "declarative" and not shadow_path:
+            raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR for declarative NLI shadow verification.")
         if use_verifier and not verifier_path:
             raise RuntimeError("Set AVYENTRA_SHADOW_VERIFIER_DIR for semantic shadow verification.")
         confirmer_path = os.getenv("AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR")
@@ -171,6 +175,13 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
                     shadow_reader = ExtractiveReader(shadow_path, verify_facts=True)
                 elif shadow_policy == "reader":
                     shadow_reader = ExtractiveReader(shadow_path)
+                elif use_nli:
+                    min_score = float(os.getenv("AVYENTRA_SHADOW_VERIFIER_MIN_SCORE", str(NliVerifier.default_min_score)))
+                    verifier = NliVerifier(
+                        verifier_path, min_score, input_mode=nli_input,
+                        score_mode=os.getenv("AVYENTRA_SHADOW_NLI_SCORE", "margin"),
+                        span_reader=ExtractiveReader(shadow_path) if nli_input == "declarative" else None,
+                    )
                 elif use_verifier:
                     default_score = PRIMARY_MIN_SCORE if use_fallback else QnliVerifier.default_min_score
                     min_score = float(os.getenv("AVYENTRA_SHADOW_VERIFIER_MIN_SCORE", str(default_score)))

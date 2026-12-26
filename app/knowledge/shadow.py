@@ -10,11 +10,11 @@ from app.knowledge.fallback import VerifiedSemanticFallback
 from app.knowledge.ranking import EmbeddingModel, Ranker, Reranker
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence, Principal, Store
-from app.knowledge.verification import QnliVerifier
+from app.knowledge.verification import EvidenceVerifier
 
 
 LOGGER = logging.getLogger("avyentra.knowledge.shadow")
-SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback")
+SHADOW_POLICIES = ("reader", "verified_fallback", "verified_rules", "verified_semantic", "verified_semantic_fallback", "verified_nli")
 
 
 def citation_keys(answer: dict) -> frozenset[tuple[str, int, int]]:
@@ -43,7 +43,7 @@ class ShadowEvaluator:
         self, store: Store, reader: ExtractiveReader | None, *, sample_rate: float,
         capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
         policy: str = "reader", evidence_reranker: Reranker | None = None,
-        verifier: QnliVerifier | None = None, fallback: VerifiedSemanticFallback | None = None,
+        verifier: EvidenceVerifier | None = None, fallback: VerifiedSemanticFallback | None = None,
     ):
         if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
             raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
@@ -117,13 +117,15 @@ class ShadowEvaluator:
             elif attempted:
                 decision = "semantic_fallback_accepted" if answered else "semantic_fallback_withheld"
             elif self.verifier:
-                decision = "semantic_verified"
+                decision = "nli_verified" if self.policy == "verified_nli" else "semantic_verified"
             elif self.policy == "verified_rules":
                 decision = "rules_verified"
             metrics.update(
                 decision=decision, candidate_evaluated=True, reader_invoked=self.reader is not None or attempted,
                 verifier_pairs=telemetry.get("verifier_pairs", 0), verification_ms=telemetry.get("verification_ms", 0.0),
                 verifier_top_logit=telemetry.get("verifier_top_logit"),
+                verifier_min_part_logit=telemetry.get("verifier_min_part_logit"),
+                verifier_part_scores=telemetry.get("verifier_part_scores", []),
                 fallback_attempted=attempted, fallback_pairs=telemetry.get("fallback_pairs", 0),
                 fallback_ms=telemetry.get("fallback_ms", 0.0),
                 shadow_status=result["status"],

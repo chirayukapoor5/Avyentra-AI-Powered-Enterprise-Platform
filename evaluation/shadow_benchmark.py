@@ -15,11 +15,12 @@ from fastapi.testclient import TestClient
 from app.knowledge.answer import answer_question
 from app.knowledge.api import create_app
 from app.knowledge.fallback import FALLBACK_CONFIRM_MIN_SCORE, FALLBACK_MIN_SCORE, FALLBACK_SPAN_MARGIN, PRIMARY_MIN_SCORE
+from app.knowledge.multidoc import plan
 from app.knowledge.shadow import SHADOW_POLICIES
 from app.knowledge.store import Store
-from app.knowledge.verification import QnliVerifier
+from app.knowledge.verification import NliVerifier, QnliVerifier
 from evaluation.benchmark import READER, bundle_hash, generation_scores, latency, seed, source_label
-from evaluation.fetch_models import VERIFIERS
+from evaluation.fetch_models import NLI_MODELS, VERIFIERS
 from evaluation.generalization_benchmark import DATASET, verify_weights
 
 
@@ -45,7 +46,8 @@ def call(client, headers, question):
 
 
 def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
-           verifier=None, confirmer=None, min_score=QnliVerifier.default_min_score):
+           verifier=None, confirmer=None, min_score=QnliVerifier.default_min_score,
+           nli_input="question", nli_score="margin"):
     settings = {
         "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "", "AVYENTRA_RETRIEVAL": "sparse",
         "AVYENTRA_ANSWER_RERANK_DIR": "", "AVYENTRA_DENSE_DIR": "", "AVYENTRA_RERANK_DIR": "",
@@ -70,6 +72,8 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
             "AVYENTRA_SHADOW_VERIFIER_DIR": str(verifier) if verifier else "",
             "AVYENTRA_SHADOW_VERIFIER_MIN_SCORE": str(min_score),
             "AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR": str(confirmer) if confirmer else "",
+            "AVYENTRA_SHADOW_NLI_INPUT": nli_input,
+            "AVYENTRA_SHADOW_NLI_SCORE": nli_score,
         }
         with patch.dict("os.environ", shadow_settings), TestClient(shadow_app) as shadow:
             audit = shadow_app.state.store.audit
@@ -103,6 +107,8 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
                             raise RuntimeError(f"Shadow mode changed the serving answer for {case['id']}.")
                         if iteration < 0:
                             continue
+                        part_scores = detail.get("verifier_part_scores", [])
+                        part_queries = [facet.query for facet in plan(question)] or [question]
                         rows.append({
                             "case": case["id"], "repeat": iteration,
                             "answerable": case["status"] == "answered",
@@ -112,6 +118,10 @@ def replay(cases, database, token, corpus, reader, passes, policy="reader", *,
                             "reader_invoked": detail["reader_invoked"], "decision": detail["decision"],
                             "verifier_pairs": detail.get("verifier_pairs", 0),
                             "verifier_top_logit": detail.get("verifier_top_logit"),
+                            "verifier_min_part_logit": detail.get("verifier_min_part_logit"),
+                            "verifier_parts": [{"query": query, **part}
+                                               for query, part in zip(part_queries, part_scores, strict=True)]
+                            if part_scores else [],
                             "verification_ms": detail.get("verification_ms", 0.0),
                             "fallback_attempted": detail.get("fallback_attempted", False),
                             "fallback_pairs": detail.get("fallback_pairs", 0),
@@ -167,7 +177,9 @@ def main():
     parser.add_argument("--reader", type=Path)
     parser.add_argument("--verifier", type=Path)
     parser.add_argument("--fallback-verifier", type=Path, help="Pinned ELECTRA model used by the semantic fallback.")
-    parser.add_argument("--verifier-model", choices=VERIFIERS, default="qnli-electra")
+    parser.add_argument("--verifier-model", choices=(*VERIFIERS, *NLI_MODELS))
+    parser.add_argument("--nli-input", choices=NliVerifier.input_modes, default="question")
+    parser.add_argument("--nli-score", choices=NliVerifier.score_modes, default="margin")
     parser.add_argument("--min-score", type=float)
     parser.add_argument("--passes", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
@@ -177,11 +189,18 @@ def main():
     if args.passes < 1:
         parser.error("--passes must be positive.")
     use_fallback = args.policy == "verified_semantic_fallback"
-    use_reader = use_fallback or args.policy in ("reader", "verified_fallback")
-    use_verifier = use_fallback or args.policy == "verified_semantic"
+    use_nli = args.policy == "verified_nli"
+    use_reader = use_fallback or args.policy in ("reader", "verified_fallback") or (use_nli and args.nli_input == "declarative")
+    use_verifier = use_fallback or use_nli or args.policy == "verified_semantic"
+    model_names = NLI_MODELS if use_nli else VERIFIERS
+    verifier_model = args.verifier_model or (NLI_MODELS[0] if use_nli else "qnli-electra")
+    if use_verifier and verifier_model not in model_names:
+        parser.error(f"{args.policy} requires a verifier model from: {', '.join(model_names)}.")
     min_score = args.min_score
     if min_score is None:
-        min_score = PRIMARY_MIN_SCORE if use_fallback else QnliVerifier.default_min_score
+        min_score = PRIMARY_MIN_SCORE if use_fallback else (
+            NliVerifier.default_min_score if use_nli else QnliVerifier.default_min_score
+        )
     if use_reader and args.reader is None:
         parser.error(f"{args.policy} requires --reader.")
     if use_verifier and (args.verifier is None or not 0 < min_score < 1):
@@ -191,12 +210,14 @@ def main():
     reader = args.reader.resolve() if use_reader else None
     verifier = args.verifier.resolve() if use_verifier else None
     confirmer = args.fallback_verifier.resolve() if use_fallback else None
-    weights = verify_weights(args.verifier_model, verifier) if verifier else (
+    weights = verify_weights(verifier_model, verifier) if verifier else (
         verify_weights("tinyroberta", reader) if reader else None
     )
     if use_fallback:
         weights = {"verifier": weights, "fallback_reader": verify_weights("tinyroberta", reader),
                    "fallback_verifier": verify_weights("qnli-electra", confirmer)}
+    elif use_nli and reader:
+        weights = {"verifier": weights, "hypothesis_reader": verify_weights("tinyroberta", reader)}
     labels = args.dataset / "heldout.json"
     cases = json.loads(labels.read_text(encoding="utf-8"))
     domains = {case["domain"] for case in cases}
@@ -212,12 +233,14 @@ def main():
         token = store.issue(READER, 1)
         corpus = {(item.document, item.version, item.position): item.text for item in store.corpus(READER)}
         rows = replay(cases, database, token, corpus, reader, args.passes, args.policy,
-                      verifier=verifier, confirmer=confirmer, min_score=min_score)
+                      verifier=verifier, confirmer=confirmer, min_score=min_score,
+                      nli_input=args.nli_input, nli_score=args.nli_score)
     report = {
         "cases": len(cases), "answerable": sum(case["status"] == "answered" for case in cases),
         "passes": args.passes, "domains": sorted(domains), "data_sha256": bundle_hash([labels, *paths]),
         "weights": weights, "policy": args.policy,
         "verifier_min_score": min_score if verifier else None,
+        "nli": {"input_mode": args.nli_input, "score_mode": args.nli_score} if use_nli else None,
         "fallback_thresholds": {
             "min_score": FALLBACK_MIN_SCORE, "confirmation_min_score": FALLBACK_CONFIRM_MIN_SCORE,
             "span_margin": FALLBACK_SPAN_MARGIN,

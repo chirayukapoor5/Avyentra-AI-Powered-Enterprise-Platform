@@ -39,7 +39,7 @@ DURATION = rf"\b{AMOUNT}\s+(?:(?:business|calendar|working)\s+)?(?:minutes?|hour
 CLOCK = r"\b(?:\d{1,2}:\d{2}(?:\s*(?:am|pm))?|\d{1,2}\s*(?:am|pm)|noon|midnight|sunset)\b"
 MONEY = rf"(?:[$€£]\s*\d+(?:[,.]\d+)*|\b{AMOUNT}\s+(?:credits?|dollars?|euros?|pounds?|USD|EUR|GBP)\b)"
 CAPACITY = rf"\b(?:{AMOUNT}\s+(?:people|persons?|seats?|visitors?)|seats?\s+{AMOUNT})\b"
-PLACE = r"\b(?:at|by|from|in|inside|into|through|via|under|using|on|to|near)\s+(?!\d)(?:the\s+)?[A-Za-z]"
+PLACE = r"\b(?:at|by|from|in|inside|into|through|via|above|below|under|using|on|to|near)\s+(?!\d)(?:the\s+)?[A-Za-z]"
 ADDRESS = r"\b\d+\s+(?:[A-Za-z]+\s+){1,5}(?:street|road|avenue|lane|drive|boulevard|court|way)\b"
 REQUIRED_SHAPES = tuple(
     (re.compile(question, re.IGNORECASE), re.compile(evidence, re.IGNORECASE))

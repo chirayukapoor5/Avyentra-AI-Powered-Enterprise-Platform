@@ -8,7 +8,7 @@ from app.knowledge.multidoc import Candidate
 from app.knowledge.ranking import Ranker
 from app.knowledge.reader import Span
 from app.knowledge.store import Evidence
-from app.knowledge.verification import QnliVerifier, supports_fact, supports_rule_evidence
+from app.knowledge.verification import NliVerifier, PartScore, QnliVerifier, Verification, supports_fact, supports_rule_evidence
 
 
 @pytest.mark.parametrize(("question", "quote", "span", "expected"), [
@@ -74,10 +74,11 @@ def test_semantic_verifier_batches_facets_and_keeps_only_supported_quotes(monkey
     candidates = [Candidate(Evidence(str(i), 1, 1, "pump.md", "general", quote, None, None), quote)
                   for i, quote in enumerate(quotes)]
     queries = ["May new operators use the Onyx pump?", "Who inspects the Onyx pump?"]
-    groups, pairs, top_logit = verifier.verify(queries, [candidates[:4], candidates[4:]])
+    result = verifier.verify(queries, [candidates[:4], candidates[4:]])
     assert scored == [(queries[0], quotes[0]), (queries[0], quotes[1]), (queries[1], quotes[4])]
-    assert pairs == 3 and top_logit == 3.0
-    assert groups == [[candidates[1]], []]
+    assert result.pairs == 3 and result.top_logit == 3.0 and result.min_part_logit == -2.0
+    assert result.parts == [PartScore(2, -4.0, 3.0, True), PartScore(1, -2.0, -2.0, False)]
+    assert result.groups == [[candidates[1]], []]
 
 
 def test_sentence_initial_capital_is_not_an_entity_anchor():
@@ -107,7 +108,45 @@ def test_section_context_verifies_a_quote_without_changing_citation_text(monkeyp
     assert inputs == [(question, f"{section}: {quote}")]
     assert result["answer"] == quote and result["citations"][0]["quote"] == quote
     assert usage["verifier_pairs"] == 1 and usage["verifier_top_logit"] == 4.25
-    assert verifier.verify([question], [[]]) == ([[]], 0, None)
+    assert verifier.verify([question], [[]]) == Verification([[]], [PartScore(0, None, None, False)])
+
+
+def test_spatial_location_reaches_the_shortlist_and_retains_the_exact_quote():
+    question = "Where are captions visible during the Juniper performance?"
+    quote = "Juniper performance captions are displayed above the stage."
+    text = "Visitors bringing a guide dog to the Juniper performance can book an aisle space. " + quote
+    item = Evidence("stage", 1, 1, "theater.md", "general", text, "Access", None)
+    answer, _ = answer_question(question, Ranker([item]), "sparse")
+    assert answer["answer"] == quote
+    missing, _ = answer_question(question, Ranker([Evidence(
+        "pending", 1, 1, "pending.md", "general",
+        "Juniper performance captions above the stage have not been announced.", "Retired access", None,
+    )]), "sparse")
+    assert missing["status"] == "insufficient_evidence"
+
+
+def test_nli_reads_premise_first_and_scores_non_entailment(tmp_path, monkeypatch):
+    (tmp_path / "config.json").write_text('{"label2id":{"entailment":0,"not_entailment":1}}', encoding="utf-8")
+    seen = []
+
+    def initialize(self, _):
+        self.np = np
+
+    def predict(_, pairs):
+        seen.extend(pairs)
+        return np.asarray([[4.0, 1.0], [4.5, 6.0]]), None
+
+    monkeypatch.setattr("app.knowledge.models.OnnxEncoder.__init__", initialize)
+    monkeypatch.setattr(NliVerifier, "predict", predict)
+    verifier = NliVerifier(tmp_path, 0.5)
+    question = "Where does the Juniper show display captions?"
+    quotes = ["Captions are displayed above the stage.", "Seats are numbered for quick boarding."]
+    candidates = [Candidate(Evidence(str(i), 1, 1, "show.md", "general", quote, "Juniper", None), quote)
+                  for i, quote in enumerate(quotes)]
+    result = verifier.verify([question], [candidates])
+    assert seen == [(f"Juniper: {quote}", question) for quote in quotes]
+    assert result.groups == [[candidates[0]]]
+    assert result.parts == [PartScore(2, -1.5, 3.0, True)]
 
 
 def test_single_part_shortlist_keeps_only_current_documented_evidence():
@@ -145,12 +184,13 @@ def test_fallback_requires_agreement_and_a_span_for_an_unrecognized_fact(agrees,
     class Primary:
         def verify(self, queries, candidates, *, min_score):
             assert queries == questions[1:] and min_score == 0.27
-            return candidates, 1, 3.0
+            return Verification(candidates, [PartScore(1, 3.0, 3.0, True)])
 
     class Confirmer:
         def verify(self, queries, candidates):
             assert queries == questions[1:]
-            return (candidates if agrees else [[]]), 1, 4.0 if agrees else -3.0
+            score = 4.0 if agrees else -3.0
+            return Verification(candidates if agrees else [[]], [PartScore(1, score, score, agrees)])
 
     fallback = VerifiedSemanticFallback(Reader(), Confirmer())
     groups, pairs = fallback.recover(questions, primary_groups, Ranker([first.item, second.item]), "sparse", Primary())

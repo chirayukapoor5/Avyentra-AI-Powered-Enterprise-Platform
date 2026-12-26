@@ -9,6 +9,7 @@ from app.knowledge.api import create_app
 from app.knowledge.ingest import chunk, extract
 from app.knowledge.multidoc import Candidate
 from app.knowledge.reader import Span
+from app.knowledge.verification import PartScore, Verification
 from app.knowledge.store import Principal
 
 
@@ -317,8 +318,8 @@ def test_semantic_fallback_recovers_only_after_abstention_and_preserves_live_his
         def verify(self, queries, groups, *, min_score=None):
             assert len(queries) == 1
             if self.path == "primary" and queries[0] == question and min_score is None:
-                return [[]], len(groups[0]), 3.0
-            return groups, len(groups[0]), 4.0
+                return Verification([[]], [PartScore(len(groups[0]), 3.0, 3.0, False)])
+            return Verification(groups, [PartScore(len(groups[0]), 4.0, 4.0, bool(groups[0]))])
 
     monkeypatch.setattr("app.knowledge.api.ExtractiveReader", Reader)
     monkeypatch.setattr("app.knowledge.api.QnliVerifier", Verifier)
