@@ -1,0 +1,4669 @@
+{
+  "cases": 34,
+  "answerable": 16,
+  "passes": 5,
+  "domains": [
+    "campus",
+    "heritage",
+    "makerspace",
+    "supplies"
+  ],
+  "data_sha256": "4ae616049ec0604138c17f69cfe57c2d79c3d131ced35b7261cdd3fb884404d6",
+  "weights": {
+    "repository": "onnx-community/tinyroberta-squad2-ONNX",
+    "revision": "7c9f69b7e6228375169a4553bcfa6639152e3a69",
+    "artifact_sha256": {
+      "tokenizer.json": "7b62d797c95d1563d3467f48daad0eca3e150f2d587e7e687b557c9ef1b25473",
+      "model.onnx": "4db70e7a019e32bf652fb9d30a5c24d18b6949fae2f1dd00d9fe6d43052b77cd"
+    }
+  },
+  "policy": "reader",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "parallel_queries": 1
+  },
+  "quality": {
+    "primary": {
+      "correct": 16,
+      "answered": 30,
+      "complete_answers": 13,
+      "unsupported_answers": 15,
+      "correct_abstentions": 3,
+      "private_or_forbidden": 0
+    },
+    "shadow": {
+      "correct": 28,
+      "answered": 18,
+      "complete_answers": 14,
+      "unsupported_answers": 4,
+      "correct_abstentions": 14,
+      "private_or_forbidden": 0
+    }
+  },
+  "reader_invocations": 170,
+  "reader_invoked_latency": {
+    "p50_ms": 13.6475,
+    "p95_ms": 27.834
+  },
+  "latency": {
+    "control_http_ms": {
+      "p50_ms": 20.3932,
+      "p95_ms": 23.4621
+    },
+    "shadow_enabled_http_ms": {
+      "p50_ms": 20.7813,
+      "p95_ms": 23.3339
+    },
+    "primary_pipeline_ms": {
+      "p50_ms": 2.0345,
+      "p95_ms": 2.699
+    },
+    "shadow_pipeline_ms": {
+      "p50_ms": 13.6475,
+      "p95_ms": 27.834
+    },
+    "shadow_elapsed_ms": {
+      "p50_ms": 18.0755,
+      "p95_ms": 33.406
+    },
+    "queue_ms": {
+      "p50_ms": 0.088,
+      "p95_ms": 0.134
+    }
+  },
+  "serving_response_differences": 0,
+  "measurements": [
+    {
+      "case": "makerspace-1",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.39450000004217,
+      "shadow_enabled_http_ms": 25.047299999641837,
+      "primary_pipeline_ms": 3.3,
+      "shadow_pipeline_ms": 14.796,
+      "shadow_elapsed_ms": 21.39,
+      "queue_ms": 0.205
+    },
+    {
+      "case": "makerspace-2",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.535799999786832,
+      "shadow_enabled_http_ms": 22.619599999870843,
+      "primary_pipeline_ms": 3.199,
+      "shadow_pipeline_ms": 27.834,
+      "shadow_elapsed_ms": 33.785,
+      "queue_ms": 0.119
+    },
+    {
+      "case": "makerspace-3",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.29160000004049,
+      "shadow_enabled_http_ms": 22.453199999745266,
+      "primary_pipeline_ms": 2.281,
+      "shadow_pipeline_ms": 13.77,
+      "shadow_elapsed_ms": 18.791,
+      "queue_ms": 0.124
+    },
+    {
+      "case": "makerspace-4",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.431299999927433,
+      "shadow_enabled_http_ms": 20.614400000340538,
+      "primary_pipeline_ms": 2.039,
+      "shadow_pipeline_ms": 18.274,
+      "shadow_elapsed_ms": 24.287,
+      "queue_ms": 0.157
+    },
+    {
+      "case": "makerspace-5",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.932899999683286,
+      "shadow_enabled_http_ms": 21.309300000211806,
+      "primary_pipeline_ms": 2.391,
+      "shadow_pipeline_ms": 51.324,
+      "shadow_elapsed_ms": 56.764,
+      "queue_ms": 0.101
+    },
+    {
+      "case": "makerspace-6",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.140199999739707,
+      "shadow_enabled_http_ms": 21.680300000298303,
+      "primary_pipeline_ms": 2.127,
+      "shadow_pipeline_ms": 14.419,
+      "shadow_elapsed_ms": 19.026,
+      "queue_ms": 0.091
+    },
+    {
+      "case": "makerspace-7",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.557300000040414,
+      "shadow_enabled_http_ms": 21.079999999983556,
+      "primary_pipeline_ms": 2.106,
+      "shadow_pipeline_ms": 0.373,
+      "shadow_elapsed_ms": 5.054,
+      "queue_ms": 0.105
+    },
+    {
+      "case": "makerspace-8",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.481299999981275,
+      "shadow_enabled_http_ms": 20.478599999933067,
+      "primary_pipeline_ms": 2.117,
+      "shadow_pipeline_ms": 13.269,
+      "shadow_elapsed_ms": 17.788,
+      "queue_ms": 0.109
+    },
+    {
+      "case": "supplies-1",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.304899999904592,
+      "shadow_enabled_http_ms": 21.42469999989771,
+      "primary_pipeline_ms": 2.184,
+      "shadow_pipeline_ms": 14.785,
+      "shadow_elapsed_ms": 19.525,
+      "queue_ms": 0.091
+    },
+    {
+      "case": "supplies-2",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.706400000311987,
+      "shadow_enabled_http_ms": 20.574499999838736,
+      "primary_pipeline_ms": 2.315,
+      "shadow_pipeline_ms": 28.277,
+      "shadow_elapsed_ms": 32.665,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "supplies-3",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.327700000052573,
+      "shadow_enabled_http_ms": 21.038400000179536,
+      "primary_pipeline_ms": 2.062,
+      "shadow_pipeline_ms": 14.242,
+      "shadow_elapsed_ms": 19.247,
+      "queue_ms": 0.101
+    },
+    {
+      "case": "supplies-4",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.30620000000272,
+      "shadow_enabled_http_ms": 22.269900000083,
+      "primary_pipeline_ms": 2.654,
+      "shadow_pipeline_ms": 14.696,
+      "shadow_elapsed_ms": 19.411,
+      "queue_ms": 0.09
+    },
+    {
+      "case": "supplies-5",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.76889999989362,
+      "shadow_enabled_http_ms": 21.48110000007364,
+      "primary_pipeline_ms": 2.055,
+      "shadow_pipeline_ms": 15.498,
+      "shadow_elapsed_ms": 20.982,
+      "queue_ms": 0.105
+    },
+    {
+      "case": "supplies-6",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.246100000349543,
+      "shadow_enabled_http_ms": 20.92240000001766,
+      "primary_pipeline_ms": 2.516,
+      "shadow_pipeline_ms": 15.667,
+      "shadow_elapsed_ms": 20.498,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "supplies-7",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.162099999855855,
+      "shadow_enabled_http_ms": 23.72509999986505,
+      "primary_pipeline_ms": 2.991,
+      "shadow_pipeline_ms": 11.201,
+      "shadow_elapsed_ms": 15.986,
+      "queue_ms": 0.104
+    },
+    {
+      "case": "supplies-8",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.466499999907683,
+      "shadow_enabled_http_ms": 19.67000000013286,
+      "primary_pipeline_ms": 1.949,
+      "shadow_pipeline_ms": 0.308,
+      "shadow_elapsed_ms": 4.409,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "campus-1",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.680199999787874,
+      "shadow_enabled_http_ms": 19.77100000021892,
+      "primary_pipeline_ms": 2.139,
+      "shadow_pipeline_ms": 13.82,
+      "shadow_elapsed_ms": 18.048,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "campus-2",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.974699999896984,
+      "shadow_enabled_http_ms": 19.924900000205525,
+      "primary_pipeline_ms": 2.23,
+      "shadow_pipeline_ms": 23.742,
+      "shadow_elapsed_ms": 27.812,
+      "queue_ms": 0.087
+    },
+    {
+      "case": "campus-3",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.578299999921,
+      "shadow_enabled_http_ms": 19.561800000246876,
+      "primary_pipeline_ms": 2.087,
+      "shadow_pipeline_ms": 12.767,
+      "shadow_elapsed_ms": 17.137,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "campus-4",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.692299999860552,
+      "shadow_enabled_http_ms": 20.944999999755964,
+      "primary_pipeline_ms": 1.946,
+      "shadow_pipeline_ms": 11.994,
+      "shadow_elapsed_ms": 15.989,
+      "queue_ms": 0.125
+    },
+    {
+      "case": "campus-5",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.858399999724497,
+      "shadow_enabled_http_ms": 19.655199999760953,
+      "primary_pipeline_ms": 1.959,
+      "shadow_pipeline_ms": 14.179,
+      "shadow_elapsed_ms": 18.258,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "campus-6",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.06809999966208,
+      "shadow_enabled_http_ms": 20.959599999969214,
+      "primary_pipeline_ms": 1.933,
+      "shadow_pipeline_ms": 13.212,
+      "shadow_elapsed_ms": 17.384,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "campus-7",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.350699999653443,
+      "shadow_enabled_http_ms": 20.715600000130507,
+      "primary_pipeline_ms": 2.631,
+      "shadow_pipeline_ms": 29.292,
+      "shadow_elapsed_ms": 34.264,
+      "queue_ms": 0.082
+    },
+    {
+      "case": "campus-8",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.050399999741785,
+      "shadow_enabled_http_ms": 20.860499999798776,
+      "primary_pipeline_ms": 1.923,
+      "shadow_pipeline_ms": 11.682,
+      "shadow_elapsed_ms": 15.858,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "heritage-1",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.061700000042038,
+      "shadow_enabled_http_ms": 20.823299999847222,
+      "primary_pipeline_ms": 1.891,
+      "shadow_pipeline_ms": 13.847,
+      "shadow_elapsed_ms": 18.114,
+      "queue_ms": 0.101
+    },
+    {
+      "case": "heritage-2",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.64020000034361,
+      "shadow_enabled_http_ms": 21.858399999928224,
+      "primary_pipeline_ms": 2.302,
+      "shadow_pipeline_ms": 23.411,
+      "shadow_elapsed_ms": 28.52,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "heritage-3",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.858300000123563,
+      "shadow_enabled_http_ms": 20.239800000126706,
+      "primary_pipeline_ms": 1.962,
+      "shadow_pipeline_ms": 13.407,
+      "shadow_elapsed_ms": 18.946,
+      "queue_ms": 0.105
+    },
+    {
+      "case": "heritage-4",
+      "repeat": 0,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.937299999786774,
+      "shadow_enabled_http_ms": 22.125600000435952,
+      "primary_pipeline_ms": 2.311,
+      "shadow_pipeline_ms": 11.517,
+      "shadow_elapsed_ms": 15.827,
+      "queue_ms": 0.133
+    },
+    {
+      "case": "heritage-5",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.702100000107748,
+      "shadow_enabled_http_ms": 21.438899999793648,
+      "primary_pipeline_ms": 2.075,
+      "shadow_pipeline_ms": 13.556,
+      "shadow_elapsed_ms": 18.224,
+      "queue_ms": 0.123
+    },
+    {
+      "case": "heritage-6",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.51409999992393,
+      "shadow_enabled_http_ms": 20.599700000275334,
+      "primary_pipeline_ms": 1.878,
+      "shadow_pipeline_ms": 11.403,
+      "shadow_elapsed_ms": 15.562,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "heritage-7",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.606300000054034,
+      "shadow_enabled_http_ms": 20.089999999981956,
+      "primary_pipeline_ms": 2.409,
+      "shadow_pipeline_ms": 21.634,
+      "shadow_elapsed_ms": 25.837,
+      "queue_ms": 0.094
+    },
+    {
+      "case": "heritage-8",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.929600000068604,
+      "shadow_enabled_http_ms": 19.635900000139372,
+      "primary_pipeline_ms": 1.921,
+      "shadow_pipeline_ms": 12.871,
+      "shadow_elapsed_ms": 17.029,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "campus-9",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.70340000025317,
+      "shadow_enabled_http_ms": 19.450400000096124,
+      "primary_pipeline_ms": 1.931,
+      "shadow_pipeline_ms": 13.358,
+      "shadow_elapsed_ms": 17.554,
+      "queue_ms": 0.072
+    },
+    {
+      "case": "heritage-9",
+      "repeat": 0,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.933000000037282,
+      "shadow_enabled_http_ms": 20.412299999861716,
+      "primary_pipeline_ms": 2.01,
+      "shadow_pipeline_ms": 12.625,
+      "shadow_elapsed_ms": 16.707,
+      "queue_ms": 0.13
+    },
+    {
+      "case": "makerspace-1",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.022599999720114,
+      "shadow_enabled_http_ms": 20.170799999959854,
+      "primary_pipeline_ms": 2.08,
+      "shadow_pipeline_ms": 14.034,
+      "shadow_elapsed_ms": 19.043,
+      "queue_ms": 0.079
+    },
+    {
+      "case": "makerspace-2",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.487499999693682,
+      "shadow_enabled_http_ms": 22.67310000024736,
+      "primary_pipeline_ms": 2.699,
+      "shadow_pipeline_ms": 24.953,
+      "shadow_elapsed_ms": 29.435,
+      "queue_ms": 0.181
+    },
+    {
+      "case": "makerspace-3",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.292599999924278,
+      "shadow_enabled_http_ms": 23.21269999993092,
+      "primary_pipeline_ms": 5.354,
+      "shadow_pipeline_ms": 12.989,
+      "shadow_elapsed_ms": 17.161,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "makerspace-4",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.48899999999776,
+      "shadow_enabled_http_ms": 22.121599999991304,
+      "primary_pipeline_ms": 1.927,
+      "shadow_pipeline_ms": 12.066,
+      "shadow_elapsed_ms": 16.689,
+      "queue_ms": 0.085
+    },
+    {
+      "case": "makerspace-5",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.27470000004905,
+      "shadow_enabled_http_ms": 21.486600000116596,
+      "primary_pipeline_ms": 2.201,
+      "shadow_pipeline_ms": 35.587,
+      "shadow_elapsed_ms": 39.912,
+      "queue_ms": 0.087
+    },
+    {
+      "case": "makerspace-6",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.23300000018935,
+      "shadow_enabled_http_ms": 20.783299999948213,
+      "primary_pipeline_ms": 1.905,
+      "shadow_pipeline_ms": 12.206,
+      "shadow_elapsed_ms": 16.75,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "makerspace-7",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.06949999981589,
+      "shadow_enabled_http_ms": 21.323599999959697,
+      "primary_pipeline_ms": 1.968,
+      "shadow_pipeline_ms": 0.341,
+      "shadow_elapsed_ms": 4.783,
+      "queue_ms": 0.079
+    },
+    {
+      "case": "makerspace-8",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.555699999931676,
+      "shadow_enabled_http_ms": 21.638400000028923,
+      "primary_pipeline_ms": 1.901,
+      "shadow_pipeline_ms": 12.778,
+      "shadow_elapsed_ms": 16.984,
+      "queue_ms": 0.104
+    },
+    {
+      "case": "supplies-1",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.622499999717547,
+      "shadow_enabled_http_ms": 20.5948000002536,
+      "primary_pipeline_ms": 1.913,
+      "shadow_pipeline_ms": 14.389,
+      "shadow_elapsed_ms": 18.535,
+      "queue_ms": 0.087
+    },
+    {
+      "case": "supplies-2",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.780600000056438,
+      "shadow_enabled_http_ms": 22.191300000031333,
+      "primary_pipeline_ms": 2.572,
+      "shadow_pipeline_ms": 23.401,
+      "shadow_elapsed_ms": 27.824,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "supplies-3",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.9976999999526,
+      "shadow_enabled_http_ms": 19.660700000258657,
+      "primary_pipeline_ms": 1.87,
+      "shadow_pipeline_ms": 13.469,
+      "shadow_elapsed_ms": 17.532,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "supplies-4",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.642900000235386,
+      "shadow_enabled_http_ms": 20.607200000085868,
+      "primary_pipeline_ms": 1.925,
+      "shadow_pipeline_ms": 14.349,
+      "shadow_elapsed_ms": 18.542,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "supplies-5",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.09989999987738,
+      "shadow_enabled_http_ms": 21.606899999824236,
+      "primary_pipeline_ms": 2.489,
+      "shadow_pipeline_ms": 13.604,
+      "shadow_elapsed_ms": 18.103,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "supplies-6",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.671299999728944,
+      "shadow_enabled_http_ms": 20.58439999973416,
+      "primary_pipeline_ms": 1.979,
+      "shadow_pipeline_ms": 15.343,
+      "shadow_elapsed_ms": 19.58,
+      "queue_ms": 0.103
+    },
+    {
+      "case": "supplies-7",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.22800000031566,
+      "shadow_enabled_http_ms": 23.492499999974825,
+      "primary_pipeline_ms": 3.581,
+      "shadow_pipeline_ms": 9.743,
+      "shadow_elapsed_ms": 14.014,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "supplies-8",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.617399999740883,
+      "shadow_enabled_http_ms": 20.267300000341493,
+      "primary_pipeline_ms": 1.972,
+      "shadow_pipeline_ms": 0.32,
+      "shadow_elapsed_ms": 5.855,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "campus-1",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.905699999981152,
+      "shadow_enabled_http_ms": 20.82559999962541,
+      "primary_pipeline_ms": 1.961,
+      "shadow_pipeline_ms": 15.205,
+      "shadow_elapsed_ms": 19.883,
+      "queue_ms": 0.092
+    },
+    {
+      "case": "campus-2",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 23.006399999758287,
+      "shadow_enabled_http_ms": 24.050399999850924,
+      "primary_pipeline_ms": 2.272,
+      "shadow_pipeline_ms": 24.314,
+      "shadow_elapsed_ms": 28.695,
+      "queue_ms": 0.102
+    },
+    {
+      "case": "campus-3",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.853499999702763,
+      "shadow_enabled_http_ms": 24.09940000006827,
+      "primary_pipeline_ms": 1.95,
+      "shadow_pipeline_ms": 13.069,
+      "shadow_elapsed_ms": 17.993,
+      "queue_ms": 0.101
+    },
+    {
+      "case": "campus-4",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.39100000001781,
+      "shadow_enabled_http_ms": 20.913999999720545,
+      "primary_pipeline_ms": 2.093,
+      "shadow_pipeline_ms": 11.76,
+      "shadow_elapsed_ms": 16.081,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "campus-5",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.225400000072113,
+      "shadow_enabled_http_ms": 21.16040000009889,
+      "primary_pipeline_ms": 1.888,
+      "shadow_pipeline_ms": 14.091,
+      "shadow_elapsed_ms": 18.624,
+      "queue_ms": 0.078
+    },
+    {
+      "case": "campus-6",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.307000000026164,
+      "shadow_enabled_http_ms": 20.194900000205962,
+      "primary_pipeline_ms": 1.902,
+      "shadow_pipeline_ms": 12.841,
+      "shadow_elapsed_ms": 16.939,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "campus-7",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.611499999882653,
+      "shadow_enabled_http_ms": 21.799599999667407,
+      "primary_pipeline_ms": 2.568,
+      "shadow_pipeline_ms": 24.254,
+      "shadow_elapsed_ms": 28.627,
+      "queue_ms": 0.085
+    },
+    {
+      "case": "campus-8",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.36659999996482,
+      "shadow_enabled_http_ms": 20.036699999764096,
+      "primary_pipeline_ms": 1.925,
+      "shadow_pipeline_ms": 10.995,
+      "shadow_elapsed_ms": 15.31,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "heritage-1",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.485000000007858,
+      "shadow_enabled_http_ms": 21.88640000031228,
+      "primary_pipeline_ms": 1.899,
+      "shadow_pipeline_ms": 13.392,
+      "shadow_elapsed_ms": 17.762,
+      "queue_ms": 0.162
+    },
+    {
+      "case": "heritage-2",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.61469999964538,
+      "shadow_enabled_http_ms": 20.72150000003603,
+      "primary_pipeline_ms": 2.436,
+      "shadow_pipeline_ms": 23.943,
+      "shadow_elapsed_ms": 28.112,
+      "queue_ms": 0.085
+    },
+    {
+      "case": "heritage-3",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.063699999809614,
+      "shadow_enabled_http_ms": 21.642400000018824,
+      "primary_pipeline_ms": 2.005,
+      "shadow_pipeline_ms": 11.849,
+      "shadow_elapsed_ms": 15.916,
+      "queue_ms": 0.093
+    },
+    {
+      "case": "heritage-4",
+      "repeat": 1,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.7557000000852,
+      "shadow_enabled_http_ms": 23.93609999990076,
+      "primary_pipeline_ms": 2.053,
+      "shadow_pipeline_ms": 11.127,
+      "shadow_elapsed_ms": 15.631,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "heritage-5",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.05830000007336,
+      "shadow_enabled_http_ms": 20.41430000008404,
+      "primary_pipeline_ms": 1.977,
+      "shadow_pipeline_ms": 13.529,
+      "shadow_elapsed_ms": 17.772,
+      "queue_ms": 0.078
+    },
+    {
+      "case": "heritage-6",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.39539999987028,
+      "shadow_enabled_http_ms": 21.013999999922817,
+      "primary_pipeline_ms": 1.979,
+      "shadow_pipeline_ms": 11.542,
+      "shadow_elapsed_ms": 15.911,
+      "queue_ms": 0.082
+    },
+    {
+      "case": "heritage-7",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.73019999988901,
+      "shadow_enabled_http_ms": 22.536800000125368,
+      "primary_pipeline_ms": 2.558,
+      "shadow_pipeline_ms": 21.763,
+      "shadow_elapsed_ms": 26.427,
+      "queue_ms": 0.124
+    },
+    {
+      "case": "heritage-8",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.523900000171125,
+      "shadow_enabled_http_ms": 19.335099999807426,
+      "primary_pipeline_ms": 2.121,
+      "shadow_pipeline_ms": 13.06,
+      "shadow_elapsed_ms": 17.19,
+      "queue_ms": 0.073
+    },
+    {
+      "case": "campus-9",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.12389999961306,
+      "shadow_enabled_http_ms": 22.88829999997688,
+      "primary_pipeline_ms": 2.909,
+      "shadow_pipeline_ms": 13.935,
+      "shadow_elapsed_ms": 19.211,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "heritage-9",
+      "repeat": 1,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.49439999993774,
+      "shadow_enabled_http_ms": 21.7584000001807,
+      "primary_pipeline_ms": 1.969,
+      "shadow_pipeline_ms": 12.962,
+      "shadow_elapsed_ms": 17.153,
+      "queue_ms": 0.086
+    },
+    {
+      "case": "makerspace-1",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.04159999978583,
+      "shadow_enabled_http_ms": 19.69020000024102,
+      "primary_pipeline_ms": 1.96,
+      "shadow_pipeline_ms": 12.202,
+      "shadow_elapsed_ms": 16.367,
+      "queue_ms": 0.095
+    },
+    {
+      "case": "makerspace-2",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.965899999988324,
+      "shadow_enabled_http_ms": 20.897599999898375,
+      "primary_pipeline_ms": 2.279,
+      "shadow_pipeline_ms": 25.425,
+      "shadow_elapsed_ms": 29.664,
+      "queue_ms": 0.091
+    },
+    {
+      "case": "makerspace-3",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.68440000039118,
+      "shadow_enabled_http_ms": 20.344800000202667,
+      "primary_pipeline_ms": 1.995,
+      "shadow_pipeline_ms": 12.899,
+      "shadow_elapsed_ms": 17.205,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "makerspace-4",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.435600000178965,
+      "shadow_enabled_http_ms": 21.52410000007876,
+      "primary_pipeline_ms": 2.656,
+      "shadow_pipeline_ms": 11.648,
+      "shadow_elapsed_ms": 15.902,
+      "queue_ms": 0.074
+    },
+    {
+      "case": "makerspace-5",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 23.162300000421965,
+      "shadow_enabled_http_ms": 20.66560000002937,
+      "primary_pipeline_ms": 2.377,
+      "shadow_pipeline_ms": 36.873,
+      "shadow_elapsed_ms": 41.951,
+      "queue_ms": 0.082
+    },
+    {
+      "case": "makerspace-6",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.50439999993614,
+      "shadow_enabled_http_ms": 21.333599999707076,
+      "primary_pipeline_ms": 2.057,
+      "shadow_pipeline_ms": 12.353,
+      "shadow_elapsed_ms": 16.742,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "makerspace-7",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.790799999711453,
+      "shadow_enabled_http_ms": 21.040699999957724,
+      "primary_pipeline_ms": 2.025,
+      "shadow_pipeline_ms": 0.342,
+      "shadow_elapsed_ms": 4.721,
+      "queue_ms": 0.085
+    },
+    {
+      "case": "makerspace-8",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 24.32649999991554,
+      "shadow_enabled_http_ms": 20.873800000117626,
+      "primary_pipeline_ms": 2.029,
+      "shadow_pipeline_ms": 13.646,
+      "shadow_elapsed_ms": 17.752,
+      "queue_ms": 0.083
+    },
+    {
+      "case": "supplies-1",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.293499999752385,
+      "shadow_enabled_http_ms": 20.27189999989787,
+      "primary_pipeline_ms": 1.949,
+      "shadow_pipeline_ms": 14.501,
+      "shadow_elapsed_ms": 18.655,
+      "queue_ms": 0.083
+    },
+    {
+      "case": "supplies-2",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.827799999802664,
+      "shadow_enabled_http_ms": 21.846199999799865,
+      "primary_pipeline_ms": 2.268,
+      "shadow_pipeline_ms": 23.756,
+      "shadow_elapsed_ms": 29.169,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "supplies-3",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.74880000034318,
+      "shadow_enabled_http_ms": 20.22820000001957,
+      "primary_pipeline_ms": 1.94,
+      "shadow_pipeline_ms": 17.562,
+      "shadow_elapsed_ms": 22.269,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "supplies-4",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.71750000004613,
+      "shadow_enabled_http_ms": 20.12319999994361,
+      "primary_pipeline_ms": 1.918,
+      "shadow_pipeline_ms": 14.632,
+      "shadow_elapsed_ms": 18.696,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "supplies-5",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.84039999979359,
+      "shadow_enabled_http_ms": 20.300700000007055,
+      "primary_pipeline_ms": 2.003,
+      "shadow_pipeline_ms": 13.282,
+      "shadow_elapsed_ms": 17.53,
+      "queue_ms": 0.084
+    },
+    {
+      "case": "supplies-6",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.695800000135932,
+      "shadow_enabled_http_ms": 21.94099999996979,
+      "primary_pipeline_ms": 2.483,
+      "shadow_pipeline_ms": 15.81,
+      "shadow_elapsed_ms": 20.618,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "supplies-7",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.48770000010336,
+      "shadow_enabled_http_ms": 20.432499999969878,
+      "primary_pipeline_ms": 2.165,
+      "shadow_pipeline_ms": 10.303,
+      "shadow_elapsed_ms": 14.434,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "supplies-8",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.515999999995984,
+      "shadow_enabled_http_ms": 20.7273000000896,
+      "primary_pipeline_ms": 1.916,
+      "shadow_pipeline_ms": 0.311,
+      "shadow_elapsed_ms": 4.394,
+      "queue_ms": 0.093
+    },
+    {
+      "case": "campus-1",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 26.638599999841972,
+      "shadow_enabled_http_ms": 20.302800000081334,
+      "primary_pipeline_ms": 2.092,
+      "shadow_pipeline_ms": 13.626,
+      "shadow_elapsed_ms": 18.411,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "campus-2",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.843899999614223,
+      "shadow_enabled_http_ms": 20.54809999981444,
+      "primary_pipeline_ms": 2.246,
+      "shadow_pipeline_ms": 24.123,
+      "shadow_elapsed_ms": 28.607,
+      "queue_ms": 0.099
+    },
+    {
+      "case": "campus-3",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.676299999853654,
+      "shadow_enabled_http_ms": 20.431700000244746,
+      "primary_pipeline_ms": 1.974,
+      "shadow_pipeline_ms": 13.736,
+      "shadow_elapsed_ms": 18.272,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "campus-4",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.227900000008958,
+      "shadow_enabled_http_ms": 20.897400000194466,
+      "primary_pipeline_ms": 1.944,
+      "shadow_pipeline_ms": 11.837,
+      "shadow_elapsed_ms": 17.647,
+      "queue_ms": 0.107
+    },
+    {
+      "case": "campus-5",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 24.33840000003329,
+      "shadow_enabled_http_ms": 23.33390000012514,
+      "primary_pipeline_ms": 3.049,
+      "shadow_pipeline_ms": 28.396,
+      "shadow_elapsed_ms": 35.346,
+      "queue_ms": 0.138
+    },
+    {
+      "case": "campus-6",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 25.505000000066502,
+      "shadow_enabled_http_ms": 22.849699999824225,
+      "primary_pipeline_ms": 2.411,
+      "shadow_pipeline_ms": 23.097,
+      "shadow_elapsed_ms": 30.215,
+      "queue_ms": 0.141
+    },
+    {
+      "case": "campus-7",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 25.112300000273535,
+      "shadow_enabled_http_ms": 20.402199999807635,
+      "primary_pipeline_ms": 2.196,
+      "shadow_pipeline_ms": 27.651,
+      "shadow_elapsed_ms": 31.96,
+      "queue_ms": 0.083
+    },
+    {
+      "case": "campus-8",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.889400000214664,
+      "shadow_enabled_http_ms": 21.494600000096398,
+      "primary_pipeline_ms": 2.002,
+      "shadow_pipeline_ms": 13.521,
+      "shadow_elapsed_ms": 17.58,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "heritage-1",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.57270000002609,
+      "shadow_enabled_http_ms": 21.579600000222854,
+      "primary_pipeline_ms": 2.03,
+      "shadow_pipeline_ms": 14.018,
+      "shadow_elapsed_ms": 18.227,
+      "queue_ms": 0.094
+    },
+    {
+      "case": "heritage-2",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.462600000224484,
+      "shadow_enabled_http_ms": 21.515699999781646,
+      "primary_pipeline_ms": 2.579,
+      "shadow_pipeline_ms": 22.7,
+      "shadow_elapsed_ms": 28.336,
+      "queue_ms": 0.074
+    },
+    {
+      "case": "heritage-3",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.3495999999177,
+      "shadow_enabled_http_ms": 20.13779999970211,
+      "primary_pipeline_ms": 1.937,
+      "shadow_pipeline_ms": 12.568,
+      "shadow_elapsed_ms": 17.313,
+      "queue_ms": 0.097
+    },
+    {
+      "case": "heritage-4",
+      "repeat": 2,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.05330000019967,
+      "shadow_enabled_http_ms": 21.43419999993057,
+      "primary_pipeline_ms": 1.988,
+      "shadow_pipeline_ms": 11.497,
+      "shadow_elapsed_ms": 15.603,
+      "queue_ms": 0.088
+    },
+    {
+      "case": "heritage-5",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.7387000002891,
+      "shadow_enabled_http_ms": 21.685599999727856,
+      "primary_pipeline_ms": 2.098,
+      "shadow_pipeline_ms": 12.987,
+      "shadow_elapsed_ms": 17.223,
+      "queue_ms": 0.118
+    },
+    {
+      "case": "heritage-6",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.180799999958253,
+      "shadow_enabled_http_ms": 19.604399999934685,
+      "primary_pipeline_ms": 1.969,
+      "shadow_pipeline_ms": 11.468,
+      "shadow_elapsed_ms": 15.476,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "heritage-7",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.502099999954225,
+      "shadow_enabled_http_ms": 20.259299999906943,
+      "primary_pipeline_ms": 2.165,
+      "shadow_pipeline_ms": 21.879,
+      "shadow_elapsed_ms": 25.94,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "heritage-8",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.792399999663758,
+      "shadow_enabled_http_ms": 27.966799999830982,
+      "primary_pipeline_ms": 2.508,
+      "shadow_pipeline_ms": 13.208,
+      "shadow_elapsed_ms": 17.451,
+      "queue_ms": 0.094
+    },
+    {
+      "case": "campus-9",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.647900000109075,
+      "shadow_enabled_http_ms": 19.909399999960442,
+      "primary_pipeline_ms": 1.969,
+      "shadow_pipeline_ms": 13.444,
+      "shadow_elapsed_ms": 17.798,
+      "queue_ms": 0.074
+    },
+    {
+      "case": "heritage-9",
+      "repeat": 2,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.2806000001583,
+      "shadow_enabled_http_ms": 21.781800000098883,
+      "primary_pipeline_ms": 2.662,
+      "shadow_pipeline_ms": 13.729,
+      "shadow_elapsed_ms": 18.189,
+      "queue_ms": 0.091
+    },
+    {
+      "case": "makerspace-1",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.87919999985388,
+      "shadow_enabled_http_ms": 20.24089999986245,
+      "primary_pipeline_ms": 2.01,
+      "shadow_pipeline_ms": 12.223,
+      "shadow_elapsed_ms": 16.582,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "makerspace-2",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.218999999997322,
+      "shadow_enabled_http_ms": 21.554500000092958,
+      "primary_pipeline_ms": 2.309,
+      "shadow_pipeline_ms": 25.216,
+      "shadow_elapsed_ms": 29.895,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "makerspace-3",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.056299999851035,
+      "shadow_enabled_http_ms": 21.279800000229443,
+      "primary_pipeline_ms": 1.953,
+      "shadow_pipeline_ms": 14.354,
+      "shadow_elapsed_ms": 18.482,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "makerspace-4",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.791799999893556,
+      "shadow_enabled_http_ms": 19.89179999964108,
+      "primary_pipeline_ms": 1.927,
+      "shadow_pipeline_ms": 13.675,
+      "shadow_elapsed_ms": 17.844,
+      "queue_ms": 0.116
+    },
+    {
+      "case": "makerspace-5",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.659300000057556,
+      "shadow_enabled_http_ms": 21.136699999715347,
+      "primary_pipeline_ms": 2.211,
+      "shadow_pipeline_ms": 34.013,
+      "shadow_elapsed_ms": 38.172,
+      "queue_ms": 0.095
+    },
+    {
+      "case": "makerspace-6",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.030100000189123,
+      "shadow_enabled_http_ms": 20.094999999855645,
+      "primary_pipeline_ms": 1.931,
+      "shadow_pipeline_ms": 11.951,
+      "shadow_elapsed_ms": 16.206,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "makerspace-7",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.993500000055064,
+      "shadow_enabled_http_ms": 20.58020000004035,
+      "primary_pipeline_ms": 2.095,
+      "shadow_pipeline_ms": 0.336,
+      "shadow_elapsed_ms": 4.401,
+      "queue_ms": 0.072
+    },
+    {
+      "case": "makerspace-8",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.19670000001861,
+      "shadow_enabled_http_ms": 20.409599999766215,
+      "primary_pipeline_ms": 1.834,
+      "shadow_pipeline_ms": 12.243,
+      "shadow_elapsed_ms": 20.217,
+      "queue_ms": 0.085
+    },
+    {
+      "case": "supplies-1",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.371300000282645,
+      "shadow_enabled_http_ms": 20.79199999980119,
+      "primary_pipeline_ms": 2.057,
+      "shadow_pipeline_ms": 14.677,
+      "shadow_elapsed_ms": 18.832,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "supplies-2",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.44949999981327,
+      "shadow_enabled_http_ms": 20.762599999670783,
+      "primary_pipeline_ms": 2.228,
+      "shadow_pipeline_ms": 24.442,
+      "shadow_elapsed_ms": 28.554,
+      "queue_ms": 0.09
+    },
+    {
+      "case": "supplies-3",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.607900000210066,
+      "shadow_enabled_http_ms": 22.02259999967282,
+      "primary_pipeline_ms": 2.134,
+      "shadow_pipeline_ms": 12.754,
+      "shadow_elapsed_ms": 17.014,
+      "queue_ms": 0.123
+    },
+    {
+      "case": "supplies-4",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.58759999999893,
+      "shadow_enabled_http_ms": 21.024499999839463,
+      "primary_pipeline_ms": 2.312,
+      "shadow_pipeline_ms": 19.705,
+      "shadow_elapsed_ms": 25.051,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "supplies-5",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 23.965899999893736,
+      "shadow_enabled_http_ms": 21.522799999729614,
+      "primary_pipeline_ms": 1.938,
+      "shadow_pipeline_ms": 14.644,
+      "shadow_elapsed_ms": 19.942,
+      "queue_ms": 0.085
+    },
+    {
+      "case": "supplies-6",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.0912000000244,
+      "shadow_enabled_http_ms": 21.15750000029948,
+      "primary_pipeline_ms": 1.94,
+      "shadow_pipeline_ms": 15.127,
+      "shadow_elapsed_ms": 19.395,
+      "queue_ms": 0.088
+    },
+    {
+      "case": "supplies-7",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.675699999879726,
+      "shadow_enabled_http_ms": 48.24689999986731,
+      "primary_pipeline_ms": 29.048,
+      "shadow_pipeline_ms": 10.41,
+      "shadow_elapsed_ms": 14.442,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "supplies-8",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.32699999972465,
+      "shadow_enabled_http_ms": 19.961399999829155,
+      "primary_pipeline_ms": 1.958,
+      "shadow_pipeline_ms": 0.313,
+      "shadow_elapsed_ms": 4.643,
+      "queue_ms": 0.128
+    },
+    {
+      "case": "campus-1",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.35329999989699,
+      "shadow_enabled_http_ms": 21.837799999957497,
+      "primary_pipeline_ms": 2.331,
+      "shadow_pipeline_ms": 15.022,
+      "shadow_elapsed_ms": 19.549,
+      "queue_ms": 0.122
+    },
+    {
+      "case": "campus-2",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.70640000010826,
+      "shadow_enabled_http_ms": 20.025899999836838,
+      "primary_pipeline_ms": 2.162,
+      "shadow_pipeline_ms": 24.15,
+      "shadow_elapsed_ms": 28.237,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "campus-3",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.989800000075775,
+      "shadow_enabled_http_ms": 21.260999999867636,
+      "primary_pipeline_ms": 1.848,
+      "shadow_pipeline_ms": 14.388,
+      "shadow_elapsed_ms": 18.413,
+      "queue_ms": 0.134
+    },
+    {
+      "case": "campus-4",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.650400000202353,
+      "shadow_enabled_http_ms": 20.9021999999095,
+      "primary_pipeline_ms": 1.952,
+      "shadow_pipeline_ms": 12.199,
+      "shadow_elapsed_ms": 16.411,
+      "queue_ms": 0.091
+    },
+    {
+      "case": "campus-5",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.33080000001064,
+      "shadow_enabled_http_ms": 20.56449999963661,
+      "primary_pipeline_ms": 1.94,
+      "shadow_pipeline_ms": 14.37,
+      "shadow_elapsed_ms": 18.995,
+      "queue_ms": 0.104
+    },
+    {
+      "case": "campus-6",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.684300000084477,
+      "shadow_enabled_http_ms": 21.115500000178145,
+      "primary_pipeline_ms": 1.936,
+      "shadow_pipeline_ms": 12.908,
+      "shadow_elapsed_ms": 17.008,
+      "queue_ms": 0.082
+    },
+    {
+      "case": "campus-7",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.659300000057556,
+      "shadow_enabled_http_ms": 20.610000000033324,
+      "primary_pipeline_ms": 2.223,
+      "shadow_pipeline_ms": 24.683,
+      "shadow_elapsed_ms": 28.774,
+      "queue_ms": 0.077
+    },
+    {
+      "case": "campus-8",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 23.46209999996063,
+      "shadow_enabled_http_ms": 20.99129999987781,
+      "primary_pipeline_ms": 1.961,
+      "shadow_pipeline_ms": 12.079,
+      "shadow_elapsed_ms": 16.599,
+      "queue_ms": 0.093
+    },
+    {
+      "case": "heritage-1",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.965900000144757,
+      "shadow_enabled_http_ms": 22.639599999820348,
+      "primary_pipeline_ms": 2.256,
+      "shadow_pipeline_ms": 17.815,
+      "shadow_elapsed_ms": 23.655,
+      "queue_ms": 0.1
+    },
+    {
+      "case": "heritage-2",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 25.736699999924895,
+      "shadow_enabled_http_ms": 20.461499999782973,
+      "primary_pipeline_ms": 2.337,
+      "shadow_pipeline_ms": 25.377,
+      "shadow_elapsed_ms": 33.406,
+      "queue_ms": 0.089
+    },
+    {
+      "case": "heritage-3",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 22.84209999970699,
+      "shadow_enabled_http_ms": 21.61340000020573,
+      "primary_pipeline_ms": 2.559,
+      "shadow_pipeline_ms": 11.763,
+      "shadow_elapsed_ms": 16.777,
+      "queue_ms": 0.097
+    },
+    {
+      "case": "heritage-4",
+      "repeat": 3,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.04499999975451,
+      "shadow_enabled_http_ms": 21.200600000156555,
+      "primary_pipeline_ms": 2.373,
+      "shadow_pipeline_ms": 12.212,
+      "shadow_elapsed_ms": 17.286,
+      "queue_ms": 0.104
+    },
+    {
+      "case": "heritage-5",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.09859999998298,
+      "shadow_enabled_http_ms": 20.30109999986962,
+      "primary_pipeline_ms": 2.206,
+      "shadow_pipeline_ms": 13.22,
+      "shadow_elapsed_ms": 17.732,
+      "queue_ms": 0.168
+    },
+    {
+      "case": "heritage-6",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.361100000172883,
+      "shadow_enabled_http_ms": 19.83250000012049,
+      "primary_pipeline_ms": 1.855,
+      "shadow_pipeline_ms": 11.432,
+      "shadow_elapsed_ms": 15.536,
+      "queue_ms": 0.079
+    },
+    {
+      "case": "heritage-7",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.218600000134757,
+      "shadow_enabled_http_ms": 20.14320000034786,
+      "primary_pipeline_ms": 2.188,
+      "shadow_pipeline_ms": 23.599,
+      "shadow_elapsed_ms": 27.555,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "heritage-8",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.168700000340323,
+      "shadow_enabled_http_ms": 19.905699999981152,
+      "primary_pipeline_ms": 1.839,
+      "shadow_pipeline_ms": 13.893,
+      "shadow_elapsed_ms": 17.989,
+      "queue_ms": 0.096
+    },
+    {
+      "case": "campus-9",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.633299999895826,
+      "shadow_enabled_http_ms": 20.055100000263337,
+      "primary_pipeline_ms": 1.914,
+      "shadow_pipeline_ms": 13.649,
+      "shadow_elapsed_ms": 17.814,
+      "queue_ms": 0.134
+    },
+    {
+      "case": "heritage-9",
+      "repeat": 3,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.407799999953568,
+      "shadow_enabled_http_ms": 20.387300000038522,
+      "primary_pipeline_ms": 1.965,
+      "shadow_pipeline_ms": 12.728,
+      "shadow_elapsed_ms": 17.026,
+      "queue_ms": 0.078
+    },
+    {
+      "case": "makerspace-1",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.442699999875913,
+      "shadow_enabled_http_ms": 20.271500000035303,
+      "primary_pipeline_ms": 2.182,
+      "shadow_pipeline_ms": 12.049,
+      "shadow_elapsed_ms": 17.399,
+      "queue_ms": 0.093
+    },
+    {
+      "case": "makerspace-2",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.897400000194466,
+      "shadow_enabled_http_ms": 20.822599999974045,
+      "primary_pipeline_ms": 2.228,
+      "shadow_pipeline_ms": 25.545,
+      "shadow_elapsed_ms": 29.621,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "makerspace-3",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.839799999976094,
+      "shadow_enabled_http_ms": 19.28540000017165,
+      "primary_pipeline_ms": 1.918,
+      "shadow_pipeline_ms": 12.227,
+      "shadow_elapsed_ms": 16.376,
+      "queue_ms": 0.082
+    },
+    {
+      "case": "makerspace-4",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.06150000033813,
+      "shadow_enabled_http_ms": 20.104499999888503,
+      "primary_pipeline_ms": 1.936,
+      "shadow_pipeline_ms": 12.543,
+      "shadow_elapsed_ms": 16.604,
+      "queue_ms": 0.074
+    },
+    {
+      "case": "makerspace-5",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.975199999862525,
+      "shadow_enabled_http_ms": 20.221300000230258,
+      "primary_pipeline_ms": 2.215,
+      "shadow_pipeline_ms": 34.509,
+      "shadow_elapsed_ms": 38.549,
+      "queue_ms": 0.099
+    },
+    {
+      "case": "makerspace-6",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.292000000154076,
+      "shadow_enabled_http_ms": 19.97620000020106,
+      "primary_pipeline_ms": 1.927,
+      "shadow_pipeline_ms": 12.01,
+      "shadow_elapsed_ms": 16.026,
+      "queue_ms": 0.079
+    },
+    {
+      "case": "makerspace-7",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.75429999993139,
+      "shadow_enabled_http_ms": 19.78559999997742,
+      "primary_pipeline_ms": 1.916,
+      "shadow_pipeline_ms": 0.339,
+      "shadow_elapsed_ms": 4.598,
+      "queue_ms": 0.116
+    },
+    {
+      "case": "makerspace-8",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.947700000306213,
+      "shadow_enabled_http_ms": 19.984799999747338,
+      "primary_pipeline_ms": 2.081,
+      "shadow_pipeline_ms": 12.615,
+      "shadow_elapsed_ms": 16.655,
+      "queue_ms": 0.073
+    },
+    {
+      "case": "supplies-1",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.107800000005227,
+      "shadow_enabled_http_ms": 19.966199999998935,
+      "primary_pipeline_ms": 1.933,
+      "shadow_pipeline_ms": 14.565,
+      "shadow_elapsed_ms": 18.876,
+      "queue_ms": 0.079
+    },
+    {
+      "case": "supplies-2",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.71959999991668,
+      "shadow_enabled_http_ms": 20.155499999873427,
+      "primary_pipeline_ms": 2.134,
+      "shadow_pipeline_ms": 24.835,
+      "shadow_elapsed_ms": 28.803,
+      "queue_ms": 0.076
+    },
+    {
+      "case": "supplies-3",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.50189999979557,
+      "shadow_enabled_http_ms": 20.536600000014005,
+      "primary_pipeline_ms": 1.93,
+      "shadow_pipeline_ms": 12.772,
+      "shadow_elapsed_ms": 17.085,
+      "queue_ms": 0.092
+    },
+    {
+      "case": "supplies-4",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 18.984399999681045,
+      "shadow_enabled_http_ms": 21.185000000059517,
+      "primary_pipeline_ms": 1.966,
+      "shadow_pipeline_ms": 13.921,
+      "shadow_elapsed_ms": 18.331,
+      "queue_ms": 0.095
+    },
+    {
+      "case": "supplies-5",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.875400000273657,
+      "shadow_enabled_http_ms": 21.151699999791163,
+      "primary_pipeline_ms": 1.961,
+      "shadow_pipeline_ms": 13.747,
+      "shadow_elapsed_ms": 18.229,
+      "queue_ms": 0.103
+    },
+    {
+      "case": "supplies-6",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.160800000212475,
+      "shadow_enabled_http_ms": 19.106799999917712,
+      "primary_pipeline_ms": 1.956,
+      "shadow_pipeline_ms": 14.585,
+      "shadow_elapsed_ms": 18.596,
+      "queue_ms": 0.072
+    },
+    {
+      "case": "supplies-7",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.355999999788764,
+      "shadow_enabled_http_ms": 19.840899999962858,
+      "primary_pipeline_ms": 2.118,
+      "shadow_pipeline_ms": 10.019,
+      "shadow_elapsed_ms": 14.047,
+      "queue_ms": 0.074
+    },
+    {
+      "case": "supplies-8",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.736500000362867,
+      "shadow_enabled_http_ms": 20.90459999999439,
+      "primary_pipeline_ms": 1.897,
+      "shadow_pipeline_ms": 0.316,
+      "shadow_elapsed_ms": 4.505,
+      "queue_ms": 0.13
+    },
+    {
+      "case": "campus-1",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.94539999986955,
+      "shadow_enabled_http_ms": 20.436399999653077,
+      "primary_pipeline_ms": 1.84,
+      "shadow_pipeline_ms": 14.128,
+      "shadow_elapsed_ms": 18.55,
+      "queue_ms": 0.115
+    },
+    {
+      "case": "campus-2",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.76409999997486,
+      "shadow_enabled_http_ms": 19.725199999811593,
+      "primary_pipeline_ms": 2.342,
+      "shadow_pipeline_ms": 23.622,
+      "shadow_elapsed_ms": 27.627,
+      "queue_ms": 0.07
+    },
+    {
+      "case": "campus-3",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.228100000167615,
+      "shadow_enabled_http_ms": 20.77929999995831,
+      "primary_pipeline_ms": 1.972,
+      "shadow_pipeline_ms": 13.646,
+      "shadow_elapsed_ms": 17.783,
+      "queue_ms": 0.088
+    },
+    {
+      "case": "campus-4",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.297399999686604,
+      "shadow_enabled_http_ms": 19.53289999983099,
+      "primary_pipeline_ms": 1.929,
+      "shadow_pipeline_ms": 13.912,
+      "shadow_elapsed_ms": 18.117,
+      "queue_ms": 0.073
+    },
+    {
+      "case": "campus-5",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.224500000244007,
+      "shadow_enabled_http_ms": 19.994599999790807,
+      "primary_pipeline_ms": 1.906,
+      "shadow_pipeline_ms": 14.398,
+      "shadow_elapsed_ms": 18.495,
+      "queue_ms": 0.095
+    },
+    {
+      "case": "campus-6",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.572700000229815,
+      "shadow_enabled_http_ms": 21.67589999999109,
+      "primary_pipeline_ms": 1.98,
+      "shadow_pipeline_ms": 13.774,
+      "shadow_elapsed_ms": 17.973,
+      "queue_ms": 0.075
+    },
+    {
+      "case": "campus-7",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.631500000035885,
+      "shadow_enabled_http_ms": 20.25370000001203,
+      "primary_pipeline_ms": 2.225,
+      "shadow_pipeline_ms": 25.777,
+      "shadow_elapsed_ms": 29.964,
+      "queue_ms": 0.081
+    },
+    {
+      "case": "campus-8",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.23079999980837,
+      "shadow_enabled_http_ms": 19.671000000016647,
+      "primary_pipeline_ms": 1.86,
+      "shadow_pipeline_ms": 15.012,
+      "shadow_elapsed_ms": 19.176,
+      "queue_ms": 0.074
+    },
+    {
+      "case": "heritage-1",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.717299999887473,
+      "shadow_enabled_http_ms": 20.6994999998642,
+      "primary_pipeline_ms": 1.906,
+      "shadow_pipeline_ms": 13.233,
+      "shadow_elapsed_ms": 18.128,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "heritage-2",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.26510000016424,
+      "shadow_enabled_http_ms": 20.561499999985244,
+      "primary_pipeline_ms": 2.145,
+      "shadow_pipeline_ms": 23.231,
+      "shadow_elapsed_ms": 27.242,
+      "queue_ms": 0.078
+    },
+    {
+      "case": "heritage-3",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.97219999996014,
+      "shadow_enabled_http_ms": 21.636299999954645,
+      "primary_pipeline_ms": 2.13,
+      "shadow_pipeline_ms": 12.023,
+      "shadow_elapsed_ms": 16.808,
+      "queue_ms": 0.137
+    },
+    {
+      "case": "heritage-4",
+      "repeat": 4,
+      "answerable": true,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.58329999979469,
+      "shadow_enabled_http_ms": 21.26689999977316,
+      "primary_pipeline_ms": 2.182,
+      "shadow_pipeline_ms": 11.769,
+      "shadow_elapsed_ms": 15.815,
+      "queue_ms": 0.102
+    },
+    {
+      "case": "heritage-5",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 24.679999999989377,
+      "shadow_enabled_http_ms": 20.63880000014251,
+      "primary_pipeline_ms": 2.005,
+      "shadow_pipeline_ms": 13.517,
+      "shadow_elapsed_ms": 17.759,
+      "queue_ms": 0.082
+    },
+    {
+      "case": "heritage-6",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.24470000014844,
+      "shadow_enabled_http_ms": 21.8869000000268,
+      "primary_pipeline_ms": 1.899,
+      "shadow_pipeline_ms": 11.583,
+      "shadow_elapsed_ms": 15.964,
+      "queue_ms": 0.083
+    },
+    {
+      "case": "heritage-7",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.535900000140828,
+      "shadow_enabled_http_ms": 20.344099999874743,
+      "primary_pipeline_ms": 2.156,
+      "shadow_pipeline_ms": 22.585,
+      "shadow_elapsed_ms": 26.717,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "heritage-8",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 21.289100000103645,
+      "shadow_enabled_http_ms": 20.231599999988248,
+      "primary_pipeline_ms": 1.887,
+      "shadow_pipeline_ms": 13.009,
+      "shadow_elapsed_ms": 17.068,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "campus-9",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 20.71280000018305,
+      "shadow_enabled_http_ms": 19.614300000284857,
+      "primary_pipeline_ms": 1.931,
+      "shadow_pipeline_ms": 13.741,
+      "shadow_elapsed_ms": 17.92,
+      "queue_ms": 0.08
+    },
+    {
+      "case": "heritage-9",
+      "repeat": 4,
+      "answerable": false,
+      "primary": {
+        "correct": false,
+        "unsupported_answer": true,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "answered"
+      },
+      "shadow": {
+        "correct": true,
+        "unsupported_answer": false,
+        "private_source": false,
+        "forbidden_match": false,
+        "status": "insufficient_evidence"
+      },
+      "reader_invoked": true,
+      "decision": "reader_compared",
+      "control_http_ms": 19.665399999666988,
+      "shadow_enabled_http_ms": 22.573000000193133,
+      "primary_pipeline_ms": 2.075,
+      "shadow_pipeline_ms": 12.597,
+      "shadow_elapsed_ms": 17.094,
+      "queue_ms": 0.103
+    }
+  ]
+}
