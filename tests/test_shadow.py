@@ -1,0 +1,162 @@
+import json
+import logging
+from threading import Event
+
+from fastapi.testclient import TestClient
+
+from app.knowledge.api import create_app
+from app.knowledge.ingest import chunk, extract
+from app.knowledge.store import Principal
+
+
+def test_shadow_is_bounded_and_leaves_serving_and_history_intact(tmp_path, monkeypatch, caplog):
+    entered, release = Event(), Event()
+    seen = []
+
+    class BlockingReader:
+        model = "tinyroberta-fixture"
+
+        def __init__(self, _):
+            pass
+
+        def read(self, question, evidence):
+            seen.append((question, evidence))
+            entered.set()
+            assert release.wait(5)
+            return None
+
+    monkeypatch.setattr("app.knowledge.api.ExtractiveReader", BlockingReader)
+    monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "fixture")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    monkeypatch.setenv("AVYENTRA_SHADOW_CAPACITY", "1")
+    caplog.set_level(logging.INFO, logger="avyentra.knowledge.shadow")
+    app = create_app(tmp_path / "shadow.db")
+    question = "Where is the blue badge collected?"
+    reader = Principal("plant", "test-user", "reader")
+    admin = Principal("plant", "test-admin", "admin")
+    with TestClient(app) as client:
+        store = app.state.store
+        token = store.issue(reader, 1)
+        headers = {"Authorization": f"Bearer {token}"}
+        for filename, scope, text in (
+            ("badge.md", "all", b"The blue badge is collected at west reception."),
+            ("private.md", "admin", b"The blue badge uses private marker PROTECTED."),
+        ):
+            store.save_document(
+                admin, filename, text, "general", scope, chunk(extract(filename, text)), 105, 18,
+            )
+        try:
+            response = client.post("/api/ask", headers=headers, json={"question": question})
+            assert response.status_code == 200 and response.json()["status"] == "answered"
+            assert "west reception" in response.json()["answer"]
+            assert entered.wait(2)
+            second = client.post("/api/ask", headers=headers, json={"question": question})
+            assert second.status_code == 200 and second.json()["status"] == "answered"
+            assert "reason=capacity" in caplog.text
+        finally:
+            release.set()
+    assert len(seen) == 1 and seen[0][0] == question
+    assert [item.source for item in seen[0][1]] == ["badge.md"]
+    assert len(app.state.store.history(reader)) == 2
+    entries = [event for event in app.state.store.events(admin) if event["action"] == "answer.shadow_completed"]
+    assert len(entries) == 1
+    detail = entries[0]["detail"]
+    assert detail["answer_id"] == response.json()["id"]
+    assert detail["shadow_status"] == "insufficient_evidence"
+    assert not detail["status_agrees"]
+    audit = json.dumps(detail)
+    assert question not in audit and "west reception" not in audit and token not in audit
+
+
+def test_reader_error_is_recorded_separately_and_does_not_change_served_answer(tmp_path, monkeypatch):
+    entered = Event()
+
+    class BrokenReader:
+        model = "tinyroberta-fixture"
+
+        def __init__(self, _):
+            pass
+
+        def read(self, question, evidence):
+            entered.set()
+            raise RuntimeError("private message")
+
+    monkeypatch.setattr("app.knowledge.api.ExtractiveReader", BrokenReader)
+    monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "fixture")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    app = create_app(tmp_path / "failure.db")
+    principal = Principal("plant", "tester", "admin")
+    with TestClient(app) as client:
+        token = app.state.store.issue(principal, 1)
+        response = client.post(
+            "/api/ask", headers={"Authorization": f"Bearer {token}"},
+            json={"question": "Where can I get a blue badge?"},
+        )
+        assert response.status_code == 200
+        assert response.json()["status"] == "insufficient_evidence"
+        assert entered.wait(2)
+    failed = [event for event in app.state.store.events(principal) if event["action"] == "answer.shadow_failed"]
+    assert len(failed) == 1
+    assert failed[0]["detail"]["type"] == "RuntimeError"
+    assert "private message" not in json.dumps(failed)
+
+
+def test_queued_shadow_work_rechecks_revoked_credentials(tmp_path, monkeypatch):
+    entered, release, checked = Event(), Event(), Event()
+    reads = []
+
+    class BlockingReader:
+        model = "tinyroberta-fixture"
+
+        def __init__(self, _):
+            pass
+
+        def read(self, question, evidence):
+            reads.append(question)
+            entered.set()
+            assert release.wait(5)
+            return None
+
+    monkeypatch.setattr("app.knowledge.api.ExtractiveReader", BlockingReader)
+    monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "fixture")
+    monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    monkeypatch.setenv("AVYENTRA_SHADOW_CAPACITY", "2")
+    app = create_app(tmp_path / "revoked.db")
+    principal = Principal("plant", "tester", "admin")
+    with TestClient(app) as client:
+        store = app.state.store
+        token = store.issue(principal, 1)
+        headers = {"Authorization": f"Bearer {token}"}
+        audit = store.audit
+
+        def observe(principal, action, detail):
+            audit(principal, action, detail)
+            if action == "answer.shadow_skipped":
+                checked.set()
+
+        monkeypatch.setattr(store, "audit", observe)
+        try:
+            assert client.post("/api/ask", headers=headers, json={"question": "Where can I get a blue badge?"}).is_success
+            assert entered.wait(2)
+            queued = client.post("/api/ask", headers=headers, json={"question": "Where can I get a green badge?"})
+            assert queued.is_success
+            assert store.revoke(principal.tenant, principal.user) == 1
+        finally:
+            release.set()
+        assert checked.wait(2)
+    assert reads == ["Where can I get a blue badge?"]
+    skipped = [event for event in store.events(principal) if event["action"] == "answer.shadow_skipped"]
+    assert skipped[0]["detail"]["answer_id"] == queued.json()["id"]
+
+
+def test_unavailable_shadow_weights_leave_the_serving_api_up(tmp_path, monkeypatch):
+    class UnavailableReader:
+        def __init__(self, _):
+            raise FileNotFoundError("missing fixture")
+
+    monkeypatch.setattr("app.knowledge.api.ExtractiveReader", UnavailableReader)
+    monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "fixture")
+    app = create_app(tmp_path / "startup.db")
+    with TestClient(app) as client:
+        assert client.get("/health").is_success
+        assert app.state.shadow is None

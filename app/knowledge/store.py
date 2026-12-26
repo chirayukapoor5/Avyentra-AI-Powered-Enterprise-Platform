@@ -85,10 +85,13 @@ class Store:
         return token
 
     def authenticate(self, token: str) -> Principal | None:
+        return self.authenticate_digest(sha256(token.encode()).hexdigest())
+
+    def authenticate_digest(self, digest: str) -> Principal | None:
         with self.connect() as db:
             row = db.execute(
                 "SELECT tenant, username, role FROM tokens WHERE digest = ? AND expires > ?",
-                (sha256(token.encode()).hexdigest(), int(time.time())),
+                (digest, int(time.time())),
             ).fetchone()
         return Principal(*row) if row else None
 

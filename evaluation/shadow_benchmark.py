@@ -1,0 +1,164 @@
+"""Replay labeled questions through the actual API shadow path."""
+
+import argparse
+import json
+from pathlib import Path
+import platform
+from queue import Queue
+import shutil
+from tempfile import TemporaryDirectory
+from time import perf_counter
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from app.knowledge.answer import answer_question
+from app.knowledge.api import create_app
+from app.knowledge.store import Store
+from evaluation.benchmark import READER, bundle_hash, generation_scores, latency, seed, source_label
+from evaluation.generalization_benchmark import DATASET, verify_weights
+
+
+def score(case, result, corpus):
+    observed = generation_scores(case, result, corpus)
+    cited = {source_label(citation["source"], citation["section"]) for citation in result["citations"]}
+    return {
+        "correct": observed["correct"] and cited == set(case.get("evidence", ()))
+        and not observed["private_source"],
+        "unsupported_answer": case["status"] == "insufficient_evidence" and result["status"] == "answered",
+        "private_source": observed["private_source"],
+        "forbidden_match": observed["forbidden_match"],
+        "status": result["status"],
+    }
+
+
+def call(client, headers, question):
+    started = perf_counter()
+    response = client.post("/api/ask", headers=headers, json={"question": question})
+    elapsed = (perf_counter() - started) * 1000
+    response.raise_for_status()
+    return response.json(), elapsed
+
+
+def replay(cases, database, token, corpus, reader, passes):
+    settings = {
+        "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "", "AVYENTRA_RETRIEVAL": "sparse",
+        "AVYENTRA_ANSWER_RERANK_DIR": "", "AVYENTRA_DENSE_DIR": "", "AVYENTRA_RERANK_DIR": "",
+        "AVYENTRA_SHADOW_SAMPLE_RATE": "1", "AVYENTRA_SHADOW_READER_DIR": "",
+    }
+    headers = {"Authorization": f"Bearer {token}"}
+    limit = len(cases) * passes + 10
+    control_app = create_app(database, requests_per_minute=limit)
+    shadow_app = create_app(database, requests_per_minute=limit)
+    candidates, events = Queue(), Queue()
+
+    def capture(*args, **kwargs):
+        result, usage = answer_question(*args, **kwargs)
+        candidates.put(result)
+        return result, usage
+
+    with patch.dict("os.environ", settings), TestClient(control_app) as control:
+        with patch.dict("os.environ", {"AVYENTRA_SHADOW_READER_DIR": str(reader)}), TestClient(shadow_app) as shadow:
+            audit = shadow_app.state.store.audit
+
+            def capture_audit(principal, action, detail):
+                audit(principal, action, detail)
+                if action.startswith("answer.shadow_"):
+                    events.put((action, detail))
+
+            with patch("app.knowledge.shadow.answer_question", side_effect=capture), patch.object(
+                shadow_app.state.store, "audit", side_effect=capture_audit,
+            ):
+                rows = []
+                for iteration in range(-1, passes):
+                    for index, case in enumerate(cases if iteration >= 0 else cases[:1]):
+                        question = case["question"]
+                        if (iteration + index) % 2:
+                            primary, primary_ms = call(control, headers, question)
+                        served, served_ms = call(shadow, headers, question)
+                        action, detail = events.get(timeout=15)
+                        if action != "answer.shadow_completed" or detail["answer_id"] != served["id"]:
+                            raise RuntimeError(f"Shadow replay failed for {case['id']}: {action}.")
+                        candidate = candidates.get(timeout=2)
+                        if not (iteration + index) % 2:
+                            primary, primary_ms = call(control, headers, question)
+                        if {k: v for k, v in primary.items() if k != "id"} != {
+                            k: v for k, v in served.items() if k != "id"
+                        }:
+                            raise RuntimeError(f"Shadow mode changed the serving answer for {case['id']}.")
+                        if iteration < 0:
+                            continue
+                        rows.append({
+                            "case": case["id"], "repeat": iteration,
+                            "answerable": case["status"] == "answered",
+                            "primary": score(case, served, corpus),
+                            "shadow": score(case, candidate, corpus),
+                            "control_http_ms": primary_ms, "shadow_enabled_http_ms": served_ms,
+                            "primary_pipeline_ms": detail["serving_ms"], "shadow_pipeline_ms": detail["shadow_ms"],
+                            "shadow_elapsed_ms": detail["elapsed_ms"], "queue_ms": detail["queue_ms"],
+                        })
+    return rows
+
+
+def summary(rows, case_count):
+    quality = {}
+    first = rows[:case_count]
+    for path in ("primary", "shadow"):
+        quality[path] = {
+            "correct": sum(row[path]["correct"] for row in first),
+            "complete_answers": sum(row["answerable"] and row[path]["correct"] for row in first),
+            "unsupported_answers": sum(row[path]["unsupported_answer"] for row in first),
+            "correct_abstentions": sum(not row["answerable"] and row[path]["correct"] for row in first),
+            "private_or_forbidden": sum(
+                row[path]["private_source"] or row[path]["forbidden_match"] for row in rows
+            ),
+        }
+    return {
+        "quality": quality,
+        "latency": {name: latency([row[name] for row in rows]) for name in (
+            "control_http_ms", "shadow_enabled_http_ms", "primary_pipeline_ms",
+            "shadow_pipeline_ms", "shadow_elapsed_ms", "queue_ms",
+        )},
+        "serving_response_differences": 0,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reader", type=Path, required=True)
+    parser.add_argument("--passes", type=int, default=5)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    if args.passes < 1:
+        parser.error("--passes must be positive.")
+    reader = args.reader.resolve()
+    weights = verify_weights("tinyroberta", reader)
+    labels = DATASET / "heldout.json"
+    cases = json.loads(labels.read_text(encoding="utf-8"))
+    domains = {case["domain"] for case in cases}
+    paths = sorted(path for path in (DATASET / "corpus").glob("*.md")
+                   if path.stem.rsplit("-", 2)[-2] in domains)
+    with TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        for path in paths:
+            shutil.copyfile(path, root / path.name)
+        database = root / "evaluation.db"
+        store = Store(database)
+        seed(store, root)
+        token = store.issue(READER, 1)
+        corpus = {(item.document, item.version, item.position): item.text for item in store.corpus(READER)}
+        rows = replay(cases, database, token, corpus, reader, args.passes)
+    report = {
+        "cases": len(cases), "answerable": sum(case["status"] == "answered" for case in cases),
+        "passes": args.passes, "domains": sorted(domains), "data_sha256": bundle_hash([labels, *paths]),
+        "weights": weights, "environment": {"os": platform.platform(), "python": platform.python_version(),
+                                           "cpu": platform.processor(), "parallel_queries": 1},
+        **summary(rows, len(cases)), "measurements": rows,
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({key: report[key] for key in ("cases", "quality", "latency")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

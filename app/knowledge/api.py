@@ -1,5 +1,6 @@
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from hashlib import sha256
 import json
 import logging
 import os
@@ -22,6 +23,7 @@ from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extra
 from app.knowledge.models import CrossEncoder, MiniLM
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
+from app.knowledge.shadow import ShadowJob, ShadowReader, citation_keys
 from app.knowledge.store import Conflict, Principal, Store
 
 
@@ -125,6 +127,7 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         rerank_path = os.getenv("AVYENTRA_RERANK_DIR")
         evidence_path = os.getenv("AVYENTRA_ANSWER_RERANK_DIR")
         reader_path = os.getenv("AVYENTRA_READER_DIR")
+        shadow_path = os.getenv("AVYENTRA_SHADOW_READER_DIR")
         app.state.reader = ExtractiveReader(reader_path) if reader_path else None
         app.state.embedder = MiniLM(dense_path) if dense_path else None
         app.state.reranker = CrossEncoder(rerank_path) if rerank_path else None
@@ -140,7 +143,26 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             raise RuntimeError("Set AVYENTRA_DENSE_DIR for dense or fused retrieval.")
         if app.state.mode == "rerank" and not app.state.reranker:
             raise RuntimeError("Set AVYENTRA_RERANK_DIR for cross-encoder retrieval.")
-        yield
+        if shadow_path and (app.state.reader or app.state.selector):
+            raise RuntimeError("The TinyRoBERTa shadow comparison requires the default rules answer path.")
+        app.state.shadow = None
+        if shadow_path:
+            sample_rate = float(os.getenv("AVYENTRA_SHADOW_SAMPLE_RATE", "0.1"))
+            capacity = int(os.getenv("AVYENTRA_SHADOW_CAPACITY", "4"))
+            try:
+                shadow_reader = ExtractiveReader(shadow_path)
+            except Exception as error:
+                LOGGER.warning("answer.shadow_disabled type=%s", type(error).__name__)
+            else:
+                app.state.shadow = ShadowReader(
+                    app.state.store, shadow_reader, sample_rate=sample_rate, capacity=capacity,
+                    embedder=app.state.embedder, reranker=app.state.reranker,
+                )
+        try:
+            yield
+        finally:
+            if app.state.shadow:
+                await run_in_threadpool(app.state.shadow.close)
 
     app = FastAPI(title="Avyentra Knowledge Workspace", version="0.1.0", lifespan=lifespan)
     bearer = HTTPBearer(auto_error=False)
@@ -165,10 +187,12 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
 
     def identity(request: Request, credentials=Depends(bearer)) -> Principal:
         token = credentials.credentials if isinstance(credentials, HTTPAuthorizationCredentials) else ""
-        principal = request.app.state.store.authenticate(token) if TOKEN_PATTERN.fullmatch(token) else None
+        digest = sha256(token.encode()).hexdigest() if TOKEN_PATTERN.fullmatch(token) else ""
+        principal = request.app.state.store.authenticate_digest(digest) if digest else None
         if principal is None:
             raise HTTPException(401, "A valid workspace token is required.", headers={"WWW-Authenticate": "Bearer"})
         limiter.check((principal.tenant, principal.user))
+        request.state.token_digest = digest
         return principal
 
     def require_role(principal: Principal, *roles: str):
@@ -331,7 +355,13 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             LOGGER.warning("answer.failed type=%s mode=%s", type(error).__name__, mode)
             raise HTTPException(503, "The answer service is temporarily unavailable.") from None
         telemetry.update(status=result["status"], total_ms=round((perf_counter() - started) * 1000, 3))
-        return {"id": state.store.save_answer(principal, result, telemetry), **result}
+        answer_id = state.store.save_answer(principal, result, telemetry)
+        if state.shadow:
+            state.shadow.submit(ShadowJob(
+                answer_id, principal, request.state.token_digest, payload.question, payload.category,
+                mode, evidence, result["status"], citation_keys(result), telemetry["total_ms"],
+            ))
+        return {"id": answer_id, **result}
 
     @app.get("/api/history", response_model=list[Answer])
     def history(request: Request, principal: Principal = Depends(identity)):

@@ -1,0 +1,103 @@
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+import logging
+from random import random
+from threading import BoundedSemaphore
+from time import perf_counter
+
+from app.knowledge.answer import answer_question
+from app.knowledge.ranking import EmbeddingModel, Ranker, Reranker
+from app.knowledge.reader import ExtractiveReader
+from app.knowledge.store import Evidence, Principal, Store
+
+
+LOGGER = logging.getLogger("avyentra.knowledge.shadow")
+
+
+def citation_keys(answer: dict) -> frozenset[tuple[str, int, int]]:
+    return frozenset(
+        (citation["document"], citation["version"], citation["position"])
+        for citation in answer["citations"]
+    )
+
+
+@dataclass(frozen=True)
+class ShadowJob:
+    answer_id: str
+    principal: Principal
+    token_digest: str
+    question: str
+    category: str | None
+    mode: str
+    corpus: list[Evidence]
+    serving_status: str
+    serving_citations: frozenset[tuple[str, int, int]]
+    serving_ms: float
+
+
+class ShadowReader:
+    def __init__(
+        self, store: Store, reader: ExtractiveReader, *, sample_rate: float,
+        capacity: int, embedder: EmbeddingModel | None = None, reranker: Reranker | None = None,
+    ):
+        if not 0 <= sample_rate <= 1 or not 1 <= capacity <= 32:
+            raise ValueError("Shadow sampling rate must be in [0, 1] and capacity in [1, 32].")
+        self.store = store
+        self.reader = reader
+        self.sample_rate = sample_rate
+        self.embedder = embedder
+        self.reranker = reranker
+        self.slots = BoundedSemaphore(capacity)
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tinyroberta-shadow")
+
+    def submit(self, job: ShadowJob):
+        if random() >= self.sample_rate:
+            return
+        if not self.slots.acquire(blocking=False):
+            LOGGER.info("answer.shadow_dropped reason=capacity")
+            return
+        try:
+            future = self.executor.submit(self.evaluate, job, perf_counter())
+        except RuntimeError:
+            self.slots.release()
+            LOGGER.info("answer.shadow_dropped reason=shutdown")
+            return
+        future.add_done_callback(lambda _: self.slots.release())
+
+    def close(self):
+        self.executor.shutdown(wait=True, cancel_futures=True)
+
+    def evaluate(self, job: ShadowJob, queued_at: float):
+        started = perf_counter()
+        metrics = {
+            "answer_id": job.answer_id, "model": self.reader.model, "mode": job.mode,
+            "serving_status": job.serving_status, "serving_ms": job.serving_ms,
+            "queue_ms": round((started - queued_at) * 1000, 3),
+        }
+        try:
+            if (
+                self.store.authenticate_digest(job.token_digest) != job.principal
+                or self.store.corpus(job.principal, job.category) != job.corpus
+            ):
+                self.store.audit(job.principal, "answer.shadow_skipped", {**metrics, "reason": "snapshot_changed"})
+                return
+            model_started = perf_counter()
+            result, _ = answer_question(
+                job.question, Ranker(job.corpus, self.embedder, self.reranker), job.mode, reader=self.reader,
+            )
+            model_finished = perf_counter()
+            keys = citation_keys(result)
+            metrics.update(
+                shadow_status=result["status"],
+                shadow_ms=round((model_finished - model_started) * 1000, 3),
+                elapsed_ms=round((model_finished - queued_at) * 1000, 3),
+                status_agrees=result["status"] == job.serving_status,
+                citations_agree=keys == job.serving_citations,
+            )
+            self.store.audit(job.principal, "answer.shadow_completed", metrics)
+        except Exception as error:
+            LOGGER.warning("answer.shadow_failed type=%s", type(error).__name__)
+            try:
+                self.store.audit(job.principal, "answer.shadow_failed", {**metrics, "type": type(error).__name__})
+            except Exception:
+                LOGGER.warning("answer.shadow_audit_failed")
