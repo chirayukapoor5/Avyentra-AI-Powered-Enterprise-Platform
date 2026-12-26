@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avyentra Knowledge Workspace</title>
+  <link rel="stylesheet" href="workspace.css">
+  <script defer src="workspace.js"></script>
+</head>
+<body>
+  <header><a href="/workspace/">Avyentra</a><span>Knowledge workspace</span></header>
+  <main>
+    <section id="login">
+      <h1>Find answers in your team’s documents</h1>
+      <p>Sign in with a workspace token from your administrator.</p>
+      <form id="login-form">
+        <label for="token">Workspace token</label>
+        <input id="token" type="password" required autocomplete="off">
+        <button>Sign in</button>
+      </form>
+    </section>
+    <section id="workspace" hidden>
+      <div class="toolbar"><h1 id="workspace-title">Knowledge workspace</h1><button id="signout" type="button" class="secondary">Sign out</button></div>
+      <form id="ask-form">
+        <label for="question">Ask your documents</label>
+        <textarea id="question" maxlength="500" required placeholder="What is the policy for a forgotten access badge?"></textarea>
+        <label for="filter">Category filter</label>
+        <select id="filter"><option value="">All categories</option></select>
+        <button>Ask</button>
+      </form>
+      <article id="answer" aria-live="polite"></article>
+      <section>
+        <h2>Documents</h2>
+        <ul id="documents"></ul>
+        <form id="upload-form" hidden>
+          <h3 id="upload-title">Upload a document</h3>
+          <label for="file">File</label>
+          <input id="file" type="file" accept=".pdf,.docx,.md,.txt" required>
+          <label for="category">Category</label>
+          <input id="category" value="general" maxlength="40" pattern="[a-z0-9-]+" required>
+          <label for="scope">Access</label>
+          <select id="scope">
+            <option value="all">Everyone in this organization</option>
+            <option value="editor">Editors and administrators</option>
+            <option value="admin">Administrators only</option>
+          </select>
+          <button id="upload-submit">Upload</button>
+          <button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
+        </form>
+      </section>
+      <section>
+        <h2>Recent answers</h2>
+        <ul id="history"></ul>
+      </section>
+      <section id="admin" hidden>
+        <h2>Administration</h2>
+        <div class="actions">
+          <button id="audit" type="button" class="secondary">Activity and ingestion status</button>
+          <button id="evaluation" type="button" class="secondary">Evaluation results</button>
+        </div>
+        <pre id="admin-output"></pre>
+      </section>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

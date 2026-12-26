@@ -17,6 +17,10 @@ venv/
 
 # Environment variables
 .env
+.workspace/
+reports/
+data/logs/
+data/vector_store/
 
 # Python caches
 .pytest_cache/

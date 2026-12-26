@@ -1,0 +1,166 @@
+[
+  {
+    "id": "library-1",
+    "domain": "library",
+    "question": "How long do I get to keep a standard library book?",
+    "kind": "single",
+    "status": "answered",
+    "evidence": [
+      "library-1.md#Loan policy"
+    ],
+    "required": [
+      "21 days"
+    ]
+  },
+  {
+    "id": "library-2",
+    "domain": "library",
+    "question": "I need to drop off my book after the library shuts. Where can I take it?",
+    "kind": "single",
+    "status": "answered",
+    "evidence": [
+      "library-2.md#Returns"
+    ],
+    "required": [
+      "King Street"
+    ]
+  },
+  {
+    "id": "library-3",
+    "domain": "library",
+    "question": "When does children's storytime start and how long is a standard loan?",
+    "kind": "multi",
+    "status": "answered",
+    "evidence": [
+      "library-3.md#Events",
+      "library-1.md#Loan policy"
+    ],
+    "required": [
+      "10:30",
+      "21 days"
+    ]
+  },
+  {
+    "id": "library-4",
+    "domain": "library",
+    "question": "Which room hosts children's storytime?",
+    "kind": "single",
+    "status": "answered",
+    "evidence": [
+      "library-3.md#Events"
+    ],
+    "required": [
+      "Juniper Room"
+    ]
+  },
+  {
+    "id": "library-5",
+    "domain": "library",
+    "question": "What is the librarian's date of birth?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "library-6",
+    "domain": "library",
+    "question": "How many dollars is an overdue book fine?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "library-7",
+    "domain": "library",
+    "question": "Where is the late return slot and who designed it?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "library-8",
+    "domain": "library",
+    "question": "When does storytime start and what is the access code for the library vault?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "museum-1",
+    "domain": "museum",
+    "question": "How much does admission cost for an adult?",
+    "kind": "single",
+    "status": "answered",
+    "evidence": [
+      "museum-1.md#Admissions"
+    ],
+    "required": [
+      "12 dollars"
+    ]
+  },
+  {
+    "id": "museum-2",
+    "domain": "museum",
+    "question": "Who gave the Rowan sculpture to the museum?",
+    "kind": "single",
+    "status": "answered",
+    "evidence": [
+      "museum-2.md#Gallery labels"
+    ],
+    "required": [
+      "Elena Park"
+    ]
+  },
+  {
+    "id": "museum-3",
+    "domain": "museum",
+    "question": "Where can I enter without climbing stairs and where is the Rowan sculpture displayed?",
+    "kind": "multi",
+    "status": "answered",
+    "evidence": [
+      "museum-3.md#Accessibility",
+      "museum-2.md#Gallery labels"
+    ],
+    "required": [
+      "courtyard entrance",
+      "Gallery Three"
+    ]
+  },
+  {
+    "id": "museum-4",
+    "domain": "museum",
+    "question": "Where can a visitor borrow portable seating?",
+    "kind": "single",
+    "status": "answered",
+    "evidence": [
+      "museum-3.md#Accessibility"
+    ],
+    "required": [
+      "information desk"
+    ]
+  },
+  {
+    "id": "museum-5",
+    "domain": "museum",
+    "question": "What day was the museum director born?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "museum-6",
+    "domain": "museum",
+    "question": "Where is the Quartz sculpture displayed?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "museum-7",
+    "domain": "museum",
+    "question": "How many adult tickets were sold last year?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  },
+  {
+    "id": "museum-8",
+    "domain": "museum",
+    "question": "Who donated the Rowan sculpture and how much was it insured for?",
+    "kind": "unanswerable",
+    "status": "insufficient_evidence"
+  }
+]
