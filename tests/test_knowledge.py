@@ -260,3 +260,29 @@ def test_evidence_supports_exact_asset_current_policy_and_requested_value():
         missing, _ = answer_question(question, ranker, "sparse")
         assert missing["status"] == "insufficient_evidence"
         assert missing["citations"] == []
+
+
+def test_reader_abstains_when_one_requested_fact_has_no_span():
+    from app.knowledge.reader import ExtractiveReader, Span
+
+    class FixtureReader(ExtractiveReader):
+        def __init__(self):
+            self.min_margin = 0.0
+
+        def spans(self, question, passages):
+            return [
+                Span(0, len(text), 2.0 if "cost" in question else -2.0)
+                for text in passages
+            ]
+
+    item = Evidence("shop", 1, 1, "shop.md", "general", "The Cedar tool costs 12 dollars.", "Prices", None)
+    ranker = Ranker([item])
+    reader = FixtureReader()
+    answer, _ = answer_question("What does the Cedar tool cost?", ranker, "sparse", reader=reader)
+    assert answer["status"] == "answered"
+    assert answer["citations"][0]["quote"] == item.text
+    unanswered, _ = answer_question(
+        "What does the Cedar tool cost and who designed the Cedar tool?", ranker, "sparse", reader=reader,
+    )
+    assert unanswered["status"] == "insufficient_evidence"
+    assert unanswered["citations"] == []

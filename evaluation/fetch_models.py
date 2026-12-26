@@ -8,6 +8,13 @@ from urllib.request import urlopen
 
 
 MODELS = {
+    "tinyroberta": (
+        "onnx-community/tinyroberta-squad2-ONNX", "7c9f69b7e6228375169a4553bcfa6639152e3a69",
+        [
+            ("tokenizer.json", "tokenizer.json", "7b62d797c95d1563d3467f48daad0eca3e150f2d587e7e687b557c9ef1b25473"),
+            ("onnx/model_quantized.onnx", "model.onnx", "4db70e7a019e32bf652fb9d30a5c24d18b6949fae2f1dd00d9fe6d43052b77cd"),
+        ],
+    ),
     "minilm": (
         "sentence-transformers/all-MiniLM-L6-v2", "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
         [
@@ -74,8 +81,11 @@ def main():
     parser.add_argument("--out", type=Path, default=Path(".workspace/models"))
     parser.add_argument("--with-llm", action="store_true", help="Also download the 386 MB local model.")
     parser.add_argument("--compare-llms", action="store_true", help="Download all three selectors (about 1.16 GB).")
+    parser.add_argument("--with-reader", action="store_true", help="Also download the local extractive reader.")
     args = parser.parse_args()
     for model, (repository, revision, files) in MODELS.items():
+        if model == "tinyroberta" and not args.with_reader:
+            continue
         if model in LOCAL_COMPARE and not (args.compare_llms or model == "smollm2" and args.with_llm):
             continue
         folder = args.out / model

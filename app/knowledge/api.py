@@ -20,6 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from app.knowledge.answer import OpenAISelector, answer_question
 from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extract
 from app.knowledge.models import CrossEncoder, MiniLM
+from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
 from app.knowledge.store import Conflict, Principal, Store
 
@@ -123,6 +124,8 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         dense_path = os.getenv("AVYENTRA_DENSE_DIR")
         rerank_path = os.getenv("AVYENTRA_RERANK_DIR")
         evidence_path = os.getenv("AVYENTRA_ANSWER_RERANK_DIR")
+        reader_path = os.getenv("AVYENTRA_READER_DIR")
+        app.state.reader = ExtractiveReader(reader_path) if reader_path else None
         app.state.embedder = MiniLM(dense_path) if dense_path else None
         app.state.reranker = CrossEncoder(rerank_path) if rerank_path else None
         app.state.evidence_reranker = (
@@ -320,7 +323,8 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             evidence = state.store.corpus(principal, payload.category)
             ranker = Ranker(evidence, state.embedder, state.reranker)
             result, telemetry = answer_question(
-                payload.question, ranker, mode, state.selector, evidence_reranker=state.evidence_reranker,
+                payload.question, ranker, mode, state.selector,
+                evidence_reranker=state.evidence_reranker, reader=state.reader,
             )
         except Exception as error:
             state.store.audit(principal, "answer.failed", {"type": type(error).__name__, "mode": mode})

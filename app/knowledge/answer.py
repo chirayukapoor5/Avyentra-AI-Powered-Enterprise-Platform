@@ -6,6 +6,7 @@ from typing import Protocol
 
 from app.knowledge.multidoc import Candidate, Facet, INSTRUCTION, plan, shortlist
 from app.knowledge.ranking import Ranker, Reranker, terms
+from app.knowledge.reader import ExtractiveReader
 from app.knowledge.store import Evidence
 
 
@@ -164,9 +165,9 @@ def choose_facets(
 
 def answer_question(
     question: str, ranker: Ranker, mode: str, selector: Selector | None = None,
-    *, evidence_reranker: Reranker | None = None,
+    *, evidence_reranker: Reranker | None = None, reader: ExtractiveReader | None = None,
 ) -> tuple[dict, dict]:
-    model = selector.model if selector else "extractive"
+    model = reader.model if reader else selector.model if selector else "extractive"
     telemetry = {
         "mode": mode, "model": model, "prompt_version": PROMPT_VERSION,
         "retrieval_ms": 0.0, "generation_ms": 0.0, "prompt_tokens": None,
@@ -181,7 +182,21 @@ def answer_question(
         return abstain("clarify", "Which policy, asset or process do you mean?")
     facets = plan(question)
     start = perf_counter()
-    if facets:
+    if reader:
+        queries = [facet.query for facet in facets] or [question]
+        if len(queries) > 3:
+            return abstain("clarify", "Ask about up to three related items at a time.")
+        evidence = [ranker.search(query, mode, k=5) for query in queries]
+        read_start = perf_counter()
+        candidates = [reader.read(query, items) for query, items in zip(queries, evidence, strict=True)]
+        telemetry.update(
+            answer_strategy="span_reader", prompt_version=None, facet_count=len(queries),
+            facets_with_candidates=sum(candidate is not None for candidate in candidates),
+            retrieval_ms=round((read_start - start) * 1000, 3),
+            generation_ms=round((perf_counter() - read_start) * 1000, 3),
+        )
+        selected = [candidate for candidate in candidates if candidate is not None] if all(candidates) else []
+    elif facets:
         telemetry.update(
             prompt_version=FACET_PROMPT_VERSION, answer_strategy="faceted", facet_count=len(facets),
             evidence_ranking="cross_encoder" if evidence_reranker else "lexical",
