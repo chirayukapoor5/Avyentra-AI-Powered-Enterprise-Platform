@@ -44,7 +44,9 @@ For the three-model comparison, run `python -m evaluation.fetch_models --compare
 | `AVYENTRA_ANSWER_RERANK_DIR` | Optional cross-encoder ONNX and tokenizer directory for ranking candidate sentences in compound answers |
 | `AVYENTRA_READER_DIR` | Optional local TinyRoBERTa reader directory. Download with `python -m evaluation.fetch_models --with-reader`. |
 | `AVYENTRA_SHADOW_READER_DIR` | TinyRoBERTa directory that enables `reader` or `verified_fallback` shadow evaluation when rules serve the answer |
-| `AVYENTRA_SHADOW_POLICY` | Defaults to `reader` for direct comparison. Set `verified_fallback` to check a reader proposal after the rules abstain, or `verified_rules` to replay the rules with evidence verification and no reader model. |
+| `AVYENTRA_SHADOW_POLICY` | Defaults to `reader` for direct comparison. Use `verified_fallback` to check reader proposals after rules abstain, `verified_rules` for fixed evidence checks, or `verified_semantic` for QNLI evidence scoring. |
+| `AVYENTRA_SHADOW_VERIFIER_DIR` | Required for `verified_semantic`. Directory containing a QNLI `model.onnx` and `tokenizer.json`. Download the pinned models with `python -m evaluation.fetch_models --with-verifiers`. |
+| `AVYENTRA_SHADOW_VERIFIER_MIN_SCORE` | Minimum sigmoid score for `verified_semantic`, strictly between 0 and 1. Defaults to 0.50, the evaluated ELECTRA threshold. The evaluated DistilRoBERTa threshold is 0.97. |
 | `AVYENTRA_SHADOW_SAMPLE_RATE` | Fraction of eligible requests sampled per process. Defaults to 0.10. |
 | `AVYENTRA_SHADOW_CAPACITY` | Maximum active and queued shadow requests per process. Defaults to 4. |
 | `AVYENTRA_PROVIDER` | `extractive` by default, or `local` or `openai` |
