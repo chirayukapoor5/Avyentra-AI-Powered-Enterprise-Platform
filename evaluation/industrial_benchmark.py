@@ -2,16 +2,19 @@
 
 import argparse
 from collections import Counter
+from dataclasses import asdict
 import csv
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import platform
 import re
 from statistics import mean
 from tempfile import TemporaryDirectory
-from time import perf_counter
+from time import perf_counter, sleep
+from unittest.mock import patch
 from urllib.request import urlopen
 
 from fastapi.testclient import TestClient
@@ -22,6 +25,8 @@ from app.knowledge.api import create_app
 from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, Passage, chunk, extract
 from app.knowledge.models import CrossEncoder, MiniLM
 from app.knowledge.ranking import Ranker
+from app.knowledge.reader import ExtractiveReader
+from app.knowledge.recovery import EvidenceRecovery, SHADOW_THRESHOLDS
 from app.knowledge.store import Principal, Store
 from app.knowledge.verification import AdaptiveVerifier, NliVerifier, QnliVerifier
 from evaluation.benchmark import latency
@@ -193,6 +198,73 @@ def candidates(model_dir):
         "deberta": {"verifier": nli},
         "borderline": {"verifier": BorderlineVerifier(nli, qnli, low=-2.5, high=0.5, qnli_cutoff=4)},
         "adaptive": {"verifier": AdaptiveVerifier(nli)},
+        "evidence_recovery": {"recovery": EvidenceRecovery(qnli, ExtractiveReader(model_dir / "tinyroberta"), SHADOW_THRESHOLDS)},
+    }
+
+
+def complete_transitions(control, candidate):
+    before = {row["id"] for row in control if row["correct"] and row["expected"] == "answered"}
+    after = {row["id"] for row in candidate if row["correct"] and row["expected"] == "answered"}
+    return {"retained": sorted(before & after), "lost": sorted(before - after), "gained": sorted(after - before)}
+
+
+def ask(client, token, question):
+    started = perf_counter()
+    response = client.post("/api/ask", json={"question": question, "mode": "sparse"},
+                           headers={"Authorization": f"Bearer {token}"})
+    elapsed_ms = (perf_counter() - started) * 1000
+    response.raise_for_status()
+    payload = response.json()
+    answer_id = payload.pop("id")
+    return answer_id, payload, elapsed_ms
+
+
+def replay_shadow(db, store, models, cases, control_payloads):
+    """Measure the real shadow worker and compare every returned response with the control."""
+    config = {
+        "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "",
+        "AVYENTRA_SHADOW_POLICY": "evidence_recovery", "AVYENTRA_SHADOW_SAMPLE_RATE": "1",
+        "AVYENTRA_SHADOW_CAPACITY": "1",
+        "AVYENTRA_SHADOW_VERIFIER_DIR": str(models / "qnli-roberta"),
+        "AVYENTRA_SHADOW_READER_DIR": str(models / "tinyroberta"),
+    }
+    rows = []
+    token = store.issue(READER, 1)
+    with patch.dict(os.environ, config), TestClient(create_app(db, requests_per_minute=len(cases) + 1)) as client:
+        for case, control in zip(cases, control_payloads, strict=True):
+            answer_id, result, request_ms = ask(client, token, case["question"])
+            deadline = perf_counter() + 10
+            while perf_counter() < deadline:
+                with store.connect() as conn:
+                    event = conn.execute(
+                        """SELECT action, detail FROM audit WHERE tenant = ? AND action IN (
+                              'answer.shadow_completed', 'answer.shadow_skipped', 'answer.shadow_failed')
+                           AND json_extract(detail, '$.answer_id') = ? ORDER BY id DESC LIMIT 1""",
+                        (READER.tenant, answer_id),
+                    ).fetchone()
+                if event is not None:
+                    break
+                sleep(0.01)
+            if event is None or event["action"] != "answer.shadow_completed":
+                raise RuntimeError(f"Shadow replay failed to complete for {case['id']}.")
+            detail = json.loads(event["detail"])
+            rows.append({
+                "id": case["id"], "response_matches": result == control, "request_ms": request_ms,
+                "worker_ms": detail["shadow_ms"], "worker_with_queue_ms": detail["elapsed_ms"],
+                "status": detail["shadow_status"], "model": detail["model"],
+                "primary_pairs": detail["recovery_primary_pairs"], "window_pairs": detail["recovery_window_pairs"],
+                "decision": detail["decision"],
+            })
+            # Audit commits just before the worker releases its semaphore.
+            sleep(0.01)
+    if not all(row["response_matches"] for row in rows):
+        raise RuntimeError("The live shadow replay changed at least one serving response.")
+    return {
+        "matched_responses": len(rows),
+        "serving_request_latency": latency([row["request_ms"] for row in rows]),
+        "worker_latency": latency([row["worker_ms"] for row in rows]),
+        "worker_with_queue_latency": latency([row["worker_with_queue_ms"] for row in rows]),
+        "rows": rows,
     }
 
 
@@ -224,17 +296,15 @@ def run(args, db, sources, cases):
         }
     print(f"Retrieval replayed on {len(visible)} current passages.", flush=True)
     serving = []
+    control_payloads = []
     token = store.issue(READER, 1)
     with TestClient(create_app(db, requests_per_minute=max(60, len(cases) + 1))) as client:
         for case in cases:
-            started = perf_counter()
-            response = client.post("/api/ask", json={"question": case["question"], "mode": "sparse"},
-                                   headers={"Authorization": f"Bearer {token}"})
-            elapsed_ms = (perf_counter() - started) * 1000
-            response.raise_for_status()
+            _, result, elapsed_ms = ask(client, token, case["question"])
+            control_payloads.append(result)
             serving.append({
                 "id": case["id"], "kind": case["kind"], "elapsed_ms": elapsed_ms,
-                **answer_case(case, response.json(), current),
+                **answer_case(case, result, current),
             })
     answer = {"serving": {**reports(serving), "rows": serving}}
     if not args.legacy:
@@ -245,13 +315,22 @@ def run(args, db, sources, cases):
                 result, telemetry = answer_question(case["question"], ranker, "sparse", **kwargs)
                 rows.append({
                     "id": case["id"], "kind": case["kind"], "elapsed_ms": (perf_counter() - started) * 1000,
-                    "model_pairs": telemetry.get("verifier_pairs", 0),
+                    "model_pairs": telemetry.get("verifier_pairs", 0)
+                    + telemetry.get("recovery_primary_pairs", 0) + telemetry.get("recovery_window_pairs", 0),
+                    **{key: value for key, value in telemetry.items() if key.startswith("recovery_")},
                     **answer_case(case, result, current),
                 })
-            answer[label] = {**reports(rows), "rows": rows}
+            answer[label] = {**reports(rows), "rows": rows,
+                             "complete_answer_transitions": complete_transitions(serving, rows)}
             print(f"{label}: {answer[label]['correct']}/{len(cases)} strict answers or safe responses.", flush=True)
+    shadow = replay_shadow(db, store, args.models, cases, control_payloads) if args.shadow_replay else None
+    if shadow is not None:
+        offline_statuses = [row["status"] for row in answer["evidence_recovery"]["rows"]]
+        if offline_statuses != [row["status"] for row in shadow["rows"]]:
+            raise RuntimeError("Recovery decisions differ between the offline evaluation and shadow worker.")
     return {"ingestion": diagnostics, "visible_passages": len(visible), "dense_index_ms": dense_index_ms,
-            "retrieval": retrieval, "answer": answer}
+            "retrieval": retrieval, "answer": answer, "shadow_replay": shadow,
+            "recovery_thresholds": None if args.legacy else asdict(SHADOW_THRESHOLDS)}
 
 
 def main():
@@ -261,8 +340,11 @@ def main():
     parser.add_argument("--models", type=Path, default=Path(".workspace/models"))
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--legacy", action="store_true", help="Use V2 PDF extraction and serving control only.")
+    parser.add_argument("--shadow-replay", action="store_true", help="Also test the live recovery shadow worker.")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.legacy and args.shadow_replay:
+        parser.error("--shadow-replay requires the current layout profile.")
     args.source_dir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(read(HERE / "sources.json"))
     sources = {item["id"]: item for item in manifest}

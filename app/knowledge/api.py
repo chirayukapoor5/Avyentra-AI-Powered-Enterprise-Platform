@@ -24,6 +24,7 @@ from app.knowledge.answer import OpenAISelector, answer_question
 from app.knowledge.fallback import FALLBACK_CONFIRM_MIN_SCORE, PRIMARY_MIN_SCORE, VerifiedSemanticFallback
 from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extract
 from app.knowledge.models import CrossEncoder, MiniLM
+from app.knowledge.recovery import EvidenceRecovery, SHADOW_THRESHOLDS
 from app.knowledge.reader import ExtractiveReader
 from app.knowledge.ranking import Ranker
 from app.knowledge.shadow import SHADOW_POLICIES, ShadowEvaluator, ShadowJob, citation_keys
@@ -169,8 +170,9 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             raise RuntimeError(f"AVYENTRA_SHADOW_POLICY must be one of {', '.join(SHADOW_POLICIES)}.")
         verifier_path = os.getenv("AVYENTRA_SHADOW_VERIFIER_DIR")
         use_fallback = shadow_policy == "verified_semantic_fallback"
+        use_recovery = shadow_policy == "evidence_recovery"
         use_nli = shadow_policy in ("verified_nli", "adaptive_nli")
-        use_verifier = use_fallback or use_nli or shadow_policy == "verified_semantic"
+        use_verifier = use_fallback or use_recovery or use_nli or shadow_policy == "verified_semantic"
         nli_input = os.getenv("AVYENTRA_SHADOW_NLI_INPUT", "question")
         if shadow_policy == "adaptive_nli" and nli_input != "question":
             raise RuntimeError("The adaptive NLI candidate uses the question input profile.")
@@ -178,6 +180,8 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR for declarative NLI shadow verification.")
         if use_verifier and not verifier_path:
             raise RuntimeError("Set AVYENTRA_SHADOW_VERIFIER_DIR for semantic shadow verification.")
+        if use_recovery and not shadow_path:
+            raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR for shadow evidence recovery.")
         confirmer_path = os.getenv("AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR")
         if use_fallback and not (shadow_path and confirmer_path):
             raise RuntimeError("Set AVYENTRA_SHADOW_READER_DIR and AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR for semantic fallback.")
@@ -191,11 +195,16 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
             shadow_reader = None
             verifier = None
             fallback = None
+            recovery = None
             try:
                 if shadow_policy == "verified_fallback":
                     shadow_reader = ExtractiveReader(shadow_path, verify_facts=True)
                 elif shadow_policy == "reader":
                     shadow_reader = ExtractiveReader(shadow_path)
+                elif use_recovery:
+                    recovery = EvidenceRecovery(
+                        QnliVerifier(verifier_path, 0.97), ExtractiveReader(shadow_path), SHADOW_THRESHOLDS,
+                    )
                 elif use_nli:
                     min_score = float(os.getenv("AVYENTRA_SHADOW_VERIFIER_MIN_SCORE", str(NliVerifier.default_min_score)))
                     verifier = NliVerifier(
@@ -220,6 +229,7 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
                     app.state.store, shadow_reader, sample_rate=sample_rate, capacity=capacity,
                     embedder=app.state.embedder, reranker=app.state.reranker, policy=shadow_policy,
                     evidence_reranker=app.state.evidence_reranker, verifier=verifier, fallback=fallback,
+                    recovery=recovery,
                 )
         try:
             yield

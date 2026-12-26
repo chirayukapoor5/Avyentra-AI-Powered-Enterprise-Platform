@@ -114,6 +114,29 @@ def supports_rule_evidence(question: str, candidate: Candidate) -> bool:
     )
 
 
+def relation_values(question, candidates):
+    """Bind comparable values to the recognized relationship in each source."""
+    rule = next((item for item in RELATIONS if item.question.search(question)), None)
+    if not rule or not rule.value:
+        return {}
+    by_source = {}
+    for candidate in candidates:
+        if not supports_rule_evidence(question, candidate):
+            continue
+        values = {
+            re.sub(r"[\s,]+", "", match.group().casefold())
+            for clause in CLAUSE_BOUNDARY.split(candidate.quote) if rule.predicate.search(clause)
+            for match in rule.value.finditer(clause)
+        }
+        by_source.setdefault(candidate.item.document, set()).update(values)
+    return by_source
+
+
+def has_value_conflict(question, candidates):
+    values = relation_values(question, candidates)
+    return len(values) > 1 and not set.intersection(*values.values())
+
+
 @dataclass(frozen=True)
 class EvidencePair:
     part: int
@@ -305,14 +328,7 @@ class AdaptiveVerifier:
             matches = [candidate for candidate in eligible if supports_rule_evidence(query, candidate)]
             rule = next((item for item in RELATIONS if item.question.search(query)), None)
             if rule and rule.value:
-                by_source = {}
-                for candidate in matches:
-                    values = {
-                        re.sub(r"[\s,]+", "", match.group().casefold())
-                        for clause in CLAUSE_BOUNDARY.split(candidate.quote) if rule.predicate.search(clause)
-                        for match in rule.value.finditer(clause)
-                    }
-                    by_source.setdefault(candidate.item.document, set()).update(values)
+                by_source = relation_values(query, matches)
                 if len(by_source) > 1 and not set.intersection(*by_source.values()):
                     continue
                 # A single matching relation/value is eligible for the cheap path.
