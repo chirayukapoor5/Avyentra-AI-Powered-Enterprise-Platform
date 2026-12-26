@@ -43,6 +43,9 @@ For the three-model comparison, run `python -m evaluation.fetch_models --compare
 | `AVYENTRA_RERANK_DIR` | Directory with the cross-encoder ONNX file and tokenizer |
 | `AVYENTRA_ANSWER_RERANK_DIR` | Optional cross-encoder ONNX and tokenizer directory for ranking candidate sentences in compound answers |
 | `AVYENTRA_READER_DIR` | Optional local TinyRoBERTa reader directory. Download with `python -m evaluation.fetch_models --with-reader`. |
+| `AVYENTRA_SHADOW_READER_DIR` | Optional TinyRoBERTa directory for background evaluation when rules serve the answer |
+| `AVYENTRA_SHADOW_SAMPLE_RATE` | Fraction of eligible requests sampled per process. Defaults to 0.10. |
+| `AVYENTRA_SHADOW_CAPACITY` | Maximum active and queued shadow requests per process. Defaults to 4. |
 | `AVYENTRA_PROVIDER` | `extractive` by default, or `local` or `openai` |
 | `AVYENTRA_LOCAL_URL` | OpenAI-compatible base URL, defaults to http://127.0.0.1:18119/v1 |
 | `AVYENTRA_MODEL` | Model alias, defaults to `smollm2-360m` for local or `gpt-4o-mini` for hosted |
