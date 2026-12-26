@@ -293,6 +293,8 @@ def test_semantic_shadow_uses_only_authorized_quotes_and_does_not_change_served_
 
 def test_semantic_fallback_recovers_only_after_abstention_and_preserves_live_history(tmp_path, monkeypatch):
     reader_queries = []
+    completed = Event()
+    completed_ids = set()
     question = "Which cycle is used for the Ash tablecloth?"
     quote = "Use the delicate cycle for the Ash tablecloth."
 
@@ -328,6 +330,7 @@ def test_semantic_fallback_recovers_only_after_abstention_and_preserves_live_his
     monkeypatch.setenv("AVYENTRA_SHADOW_READER_DIR", "reader")
     monkeypatch.setenv("AVYENTRA_SHADOW_FALLBACK_VERIFIER_DIR", "confirmer")
     monkeypatch.setenv("AVYENTRA_SHADOW_SAMPLE_RATE", "1")
+    monkeypatch.setenv("AVYENTRA_SHADOW_CAPACITY", "2")
     app = create_app(tmp_path / "semantic-fallback.db")
     principal = Principal("plant", "worker", "reader")
     admin = Principal("plant", "lead", "admin")
@@ -336,14 +339,28 @@ def test_semantic_fallback_recovers_only_after_abstention_and_preserves_live_his
         for name, scope, text in (("wash.md", "all", quote), ("hidden.md", "admin", "The Ash tablecloth uses a secret cycle.")):
             raw = text.encode()
             store.save_document(admin, name, raw, "general", scope, chunk(extract(name, raw)), 105, 18)
+        audit = store.audit
+
+        def capture_completion(principal, action, detail):
+            audit(principal, action, detail)
+            if action == "answer.shadow_completed":
+                completed_ids.add(detail["answer_id"])
+                if len(completed_ids) == 2:
+                    completed.set()
+
+        monkeypatch.setattr(store, "audit", capture_completion)
         headers = {"Authorization": f"Bearer {store.issue(principal, 1)}"}
+        answer_ids = set()
         for query in (question, "How do I wash an Ash tablecloth?"):
             response = client.post("/api/ask", headers=headers, json={"question": query})
             assert response.is_success and response.json()["answer"] == quote
+            answer_ids.add(response.json()["id"])
         assert [row["answer"] for row in store.history(principal)] == [quote, quote]
+        assert completed.wait(5), "Both shadow jobs must complete before TestClient shuts down."
     details = [row["detail"] for row in store.events(admin) if row["action"] == "answer.shadow_completed"]
     assert reader_queries == [question]
     recovered = next(detail for detail in details if detail["fallback_attempted"])
     assert recovered["decision"] == "semantic_fallback_accepted" and recovered["shadow_status"] == "answered"
     assert len(details) == 2
+    assert {detail["answer_id"] for detail in details} == answer_ids
     assert sum(detail["reader_invoked"] for detail in details) == 1
