@@ -18,9 +18,9 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest tests -q
-      - run: python -m evaluation.fetch_models --with-verifiers --with-nli-fp32
-      - run: python -m evaluation.industrial_benchmark --split dev --fetch --out reports/industrial-dev.json
-      - run: python -m evaluation.industrial_benchmark --split heldout --fetch --out reports/industrial-heldout.json
+      - run: python -m evaluation.fetch_models --with-verifiers --with-nli-fp32 --with-reader
+      - run: python -m evaluation.industrial_benchmark --split dev --shadow-replay --fetch --out reports/industrial-dev.json
+      - run: python -m evaluation.industrial_benchmark --split heldout --shadow-replay --fetch --out reports/industrial-heldout.json
       - run: |
           python -m evaluation.industrial_gates --dev reports/industrial-dev.json \
             --heldout reports/industrial-heldout.json --out reports/industrial-gates.json

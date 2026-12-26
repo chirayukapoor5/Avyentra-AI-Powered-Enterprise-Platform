@@ -224,7 +224,7 @@ def replay_shadow(db, store, models, cases, control_payloads):
     config = {
         "AVYENTRA_PROVIDER": "extractive", "AVYENTRA_READER_DIR": "",
         "AVYENTRA_SHADOW_POLICY": "evidence_recovery", "AVYENTRA_SHADOW_SAMPLE_RATE": "1",
-        "AVYENTRA_SHADOW_CAPACITY": "1",
+        "AVYENTRA_SHADOW_CAPACITY": "2",
         "AVYENTRA_SHADOW_VERIFIER_DIR": str(models / "qnli-roberta"),
         "AVYENTRA_SHADOW_READER_DIR": str(models / "tinyroberta"),
     }
@@ -255,8 +255,6 @@ def replay_shadow(db, store, models, cases, control_payloads):
                 "primary_pairs": detail["recovery_primary_pairs"], "window_pairs": detail["recovery_window_pairs"],
                 "decision": detail["decision"],
             })
-            # Audit commits just before the worker releases its semaphore.
-            sleep(0.01)
     if not all(row["response_matches"] for row in rows):
         raise RuntimeError("The live shadow replay changed at least one serving response.")
     return {

@@ -149,8 +149,10 @@ class ShadowEvaluator:
                 citations_agree=keys == job.serving_citations,
             )
             if self.recovery:
-                metrics.update({key: value for key, value in telemetry.items() if key.startswith("recovery_")})
-                metrics["reader_invoked"] = bool(telemetry.get("recovery_window_pairs", 0))
+                recovery_fields = ("recovery_primary_pairs", "recovery_window_pairs", "recovery_facets",
+                                   "recovery_conflicts", "recovery_ms")
+                metrics.update({key: telemetry.get(key, 0) for key in recovery_fields})
+                metrics["reader_invoked"] = bool(metrics["recovery_window_pairs"])
             self.store.audit(job.principal, "answer.shadow_completed", metrics)
         except Exception as error:
             LOGGER.warning("answer.shadow_failed type=%s", type(error).__name__)

@@ -55,7 +55,7 @@ Use a Python 3.12 environment. The model download verifies artifact hashes.
 
 
 ```bash
-python -m evaluation.fetch_models --with-verifiers --with-nli-fp32
+python -m evaluation.fetch_models --with-verifiers --with-nli-fp32 --with-reader
 python -m evaluation.industrial_benchmark --split dev --fetch --out reports/industrial-dev.json
 python -m evaluation.industrial_benchmark --split heldout --fetch --out reports/industrial-heldout.json
 python -m evaluation.industrial_benchmark --split heldout --legacy --fetch --out reports/industrial-heldout-v2-pdf.json
