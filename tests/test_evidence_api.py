@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.knowledge.api import create_app
-from app.knowledge.incident_seed import demo_corpus, seed
+from app.knowledge.incident_seed import demo_corpus, provision_reader, seed
 from app.knowledge.store import Principal, Store
 
 PREFIX = "/api/v1/evidence/"
@@ -87,6 +87,83 @@ def test_competing_current_sources_and_expiry(tmp_path):
                                json={"categories": ["obsolete", "checkout-ownership", "missing"],
                                      "snapshot": result["snapshot"]}).json()["verified"]
         assert client.post(PREFIX + "search", content=b"a" * 4097, headers=authorization(reader)).status_code == 413
+
+
+def test_truncated_policy_cannot_be_verified_as_available(tmp_path):
+    with TestClient(create_app(tmp_path / "store.db")) as client:
+        _, reader, _, _ = setup(client.app.state.store)
+        seed(client.app.state.store, "shop", [
+            {"filename": "long.md", "category": "detailed", "text": "a" * 1600},
+        ])
+        caller = authorization(reader)
+        payload = {"categories": ["detailed"]}
+        bundle = client.post(PREFIX + "policy", headers=caller, json=payload).json()
+        assert bundle["groups"][0]["status"] == "too_broad"
+        assert bundle["groups"][0]["passages"][0]["excerpt_truncated"]
+        result = client.post(PREFIX + "verify", headers=caller,
+                             json={**payload, "snapshot": bundle["snapshot"]}).json()
+        assert result["verified"] is False
+        assert result["statuses"] == {"detailed": "too_broad"}
+
+
+def test_policy_date_change_requires_a_new_version(tmp_path):
+    with TestClient(create_app(tmp_path / "store.db")) as client:
+        docs, reader, admin, _ = setup(client.app.state.store)
+        doc = docs["checkout-ownership.md"]["id"]
+        params = {"category": "checkout-ownership", "filename": "checkout-ownership.md",
+                  "expires_on": "2025-04-04"}
+        raw = next(item["text"] for item in demo_corpus() if item["filename"] == params["filename"]).encode()
+        headers = {**authorization(admin), "Content-Type": "application/octet-stream"}
+        ordinary_upload = client.post("/api/documents", headers=headers, content=raw, params=params)
+        assert ordinary_upload.status_code == 409
+        updated = client.put(f"/api/documents/{doc}", headers=headers, content=raw,
+                             params={**params, "expected": 1})
+        assert updated.json()["version"] == 2
+        bundle = client.post(PREFIX + "policy", headers=authorization(reader),
+                             json={"categories": ["checkout-ownership"]}).json()
+        assert bundle["groups"][0]["status"] == "stale"
+
+
+def test_rotating_demo_reader_preserves_corpus_and_revokes_displaced_key(tmp_path):
+    store = Store(tmp_path / "store.db")
+    docs, another_reader, _, _ = setup(store)
+    key = tmp_path / "secrets" / "reader.key"
+    provision_reader(store, "shop", key)
+    previous = key.read_text()
+    provision_reader(store, "shop", key)
+    assert key.read_text() == previous
+    store.revoke("shop", "incident-evidence-reader")
+    provision_reader(store, "shop", key)
+    assert key.read_text() == previous
+    assert store.authenticate(previous) is None
+    provision_reader(store, "shop", key, rotate=True)
+    second = key.read_text()
+    provision_reader(store, "shop", key, rotate=True)
+    assert store.authenticate(second) is None
+    assert store.authenticate(key.read_text()) == Principal("shop", "incident-evidence-reader", "reader")
+    assert store.authenticate(another_reader) is not None
+    assert {row["id"] for row in store.list_documents(Principal("shop", "agent", "reader"))} == {
+        row["id"] for row in docs.values()
+    }
+
+
+def test_mcp_stops_on_oversized_upstream_response():
+    import asyncio
+
+    mcp = pytest.importorskip("mcp")
+    from app.knowledge.evidence_mcp import MAX_RESPONSE_BYTES, create_server
+
+    def upstream(_request):
+        return httpx.Response(200, stream=httpx.ByteStream(b" " * (MAX_RESPONSE_BYTES + 1)))
+
+    async def verify():
+        server = create_server("http://127.0.0.1:8000", "test-token", transport=httpx.MockTransport(upstream))
+        async with mcp.Client(server) as client:
+            response = await client.call_tool("search_knowledge", {"query": "checkout"})
+            assert response.is_error
+            assert "exceeds limit" in response.content[0].text
+
+    asyncio.run(verify())
 
 
 @contextmanager

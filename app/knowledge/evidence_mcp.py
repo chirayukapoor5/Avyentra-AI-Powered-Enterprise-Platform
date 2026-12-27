@@ -3,16 +3,21 @@
 import inspect
 import os
 from pathlib import Path
+from time import monotonic
 from urllib.parse import urlsplit
 
 import httpx
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.mcpserver.tools.base import Tool
 from mcp.shared.exceptions import MCPError
 from mcp.types import ToolAnnotations
 from pydantic import ValidationError
 
 from .evidence_api import Bundle, Document, DocumentVersion, Policy, Result, Search, Verification, Verify
+
+MAX_RESPONSE_BYTES = 400_000
+RESPONSE_TIMEOUT = 3
 
 TOOLS = {
     "search_knowledge": ("search", Search, Result, "Rank authorized passages for a query."),
@@ -39,13 +44,20 @@ def create_server(origin, token, *, transport=None):
             except ValidationError:
                 raise MCPError(-32602, "Invalid evidence tool arguments") from None
             try:
-                with httpx.Client(timeout=3, trust_env=False, transport=transport) as client:
-                    response = client.post(origin.rstrip("/") + "/api/v1/evidence/" + path,
-                                           headers={"Authorization": f"Bearer {token}"}, json=payload)
-                    response.raise_for_status()
-                    return output_model.model_validate_json(response.content)
+                deadline = monotonic() + RESPONSE_TIMEOUT
+                with httpx.Client(timeout=RESPONSE_TIMEOUT, trust_env=False, transport=transport) as client:
+                    with client.stream("POST", origin.rstrip("/") + "/api/v1/evidence/" + path,
+                                       headers={"Authorization": f"Bearer {token}", "Accept-Encoding": "identity"},
+                                       json=payload) as response:
+                        response.raise_for_status()
+                        body = bytearray()
+                        for block in response.iter_raw():
+                            if len(body) + len(block) > MAX_RESPONSE_BYTES or monotonic() > deadline:
+                                raise ToolError("Avyentra evidence response exceeds limit")
+                            body.extend(block)
+                return output_model.model_validate_json(body)
             except (httpx.HTTPError, ValidationError):
-                raise MCPError(-32000, "Avyentra evidence unavailable") from None
+                raise ToolError("Avyentra evidence unavailable") from None
 
         call.__signature__ = inspect.Signature(
             [inspect.Parameter(key, inspect.Parameter.KEYWORD_ONLY, annotation=field.rebuild_annotation(),

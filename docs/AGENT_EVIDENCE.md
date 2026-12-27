@@ -27,11 +27,11 @@ python -m app.knowledge.incident_seed --key-file .workspace/incident-reader.key
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Issue a separate least-privilege token per service. Tokens use the existing workspace expiry and revoke controls. The seeded reader token expires after 24 hours. Use a fresh demo state directory or existing workspace token administration for another session. [Deployment guide](../DEPLOYMENT_GUIDE.md)
+Issue a separate least-privilege token per service. The seeded reader token expires after 24 hours. To replace it, run the same seed command with `--rotate-reader`. Rotation replaces the key file, revokes the displaced credential and preserves the records and their access scopes. Restart any stdio adapter that already loaded the old key. [Deployment guide](../DEPLOYMENT_GUIDE.md)
 
 ## Read-only tool contract
 
-Every operation accepts a provisioned Bearer capability, a strict JSON body and optional UUID `X-Trace-Id`. Caller identity and tenant derive from the credential. The server returns the trace ID in the header and response. Use UTC ISO dates. Existing editors may set optional `effective_date` and exclusive `expires_on` on ingestion or version replacement.
+Every operation accepts a provisioned Bearer capability, a strict JSON body and optional UUID `X-Trace-Id`. Caller identity and tenant derive from the credential. The server returns the trace ID in the header and response. Use UTC ISO dates. Existing editors may set optional `effective_date` and exclusive `expires_on` on ingestion or version replacement. Re-uploading identical bytes with different dates returns a conflict. Use a version replacement to apply the new dates.
 
 | Tool | POST path under `/api/v1/evidence` | Input |
 |---|---|---|
@@ -43,7 +43,7 @@ Every operation accepts a provisioned Bearer capability, a strict JSON body and 
 
 A passage includes the document ID, version, position, exact excerpt from the normalized indexed text, excerpt digest, filename, page or section, dates, status and score semantics where applicable. Normalization collapses whitespace at ingestion. The service supplies up to 1,500 excerpt characters, flags truncation, and ranks over a bounded prefix for unusually long chunks. Scores describe matching or ranking for the selected mode. A score conveys neither source authority nor factual support.
 
-Status `candidate` means a search match. `available` means the curated slot contains one eligible current document. `stale` covers supersession, future effective dates or expiry. `conflict` means more than one visible eligible document occupies the same curated slot. Content-level contradiction detection across arbitrary prose remains a separate problem. `missing_or_inaccessible` deliberately combines absence with lack of access. `too_broad` requires a narrower search or policy slot. A policy snapshot includes the ordered reference and date set. Verification checks the whole current snapshot plus slot statuses, including newly competing records, within a single authorized SQLite read transaction. Historical versions require workspace admin access.
+Status `candidate` means a search match. `available` means the curated slot contains one eligible current document whose excerpts fit the policy limits. `stale` covers supersession, future effective dates or expiry. `conflict` means more than one visible eligible document occupies the same curated slot. Content-level contradiction detection across arbitrary prose remains a separate problem. `missing_or_inaccessible` deliberately combines absence with lack of access. `too_broad` means the search, policy slot or current excerpt exceeds a limit. A policy snapshot includes the ordered reference and date set. Verification checks the whole current snapshot plus slot statuses, including newly competing records, within a single authorized SQLite read transaction. Historical versions require workspace admin access.
 
 ## MCP stdio
 

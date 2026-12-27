@@ -19,6 +19,7 @@ from .ranking import Ranker
 LOGGER = logging.getLogger("uvicorn.error")
 MAX_CORPUS = 5000
 MAX_POLICY_CHUNKS = 8
+MAX_EXCERPT_LENGTH = 1500
 Category = Annotated[str, Field(pattern=r"^[a-z0-9-]{1,40}$")]
 DocumentId = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -136,7 +137,7 @@ class EvidenceRoute(APIRoute):
 
 
 def passage(row, status, score=None, meaning=None):
-    excerpt = row["text"][:1500]
+    excerpt = row["text"][:MAX_EXCERPT_LENGTH]
     return Passage(
         reference=Reference(document_id=row["id"], version=row["number"], position=row["position"],
                             excerpt_sha256=sha256(excerpt.encode()).hexdigest()),
@@ -168,6 +169,8 @@ def policy_bundle(store, principal, digest, categories, trace):
                 status = "conflict"
             elif not eligible:
                 status = "stale"
+            elif any(row["text_length"] > MAX_EXCERPT_LENGTH for row in eligible):
+                status = "too_broad"
             else:
                 status = "available"
             # Conflict here means competing current sources within a curated slot.

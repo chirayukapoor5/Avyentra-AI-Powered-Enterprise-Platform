@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -107,6 +108,11 @@ class Store:
                 "DELETE FROM tokens WHERE tenant = ? AND username = ?", (tenant, username)
             ).rowcount
 
+    def revoke_token(self, principal: Principal, token: str) -> None:
+        with self.connect(write=True) as db:
+            db.execute("DELETE FROM tokens WHERE digest = ? AND tenant = ? AND username = ? AND role = ?",
+                       (sha256(token.encode()).hexdigest(), principal.tenant, principal.user, principal.role))
+
     def list_documents(self, principal: Principal) -> list[dict]:
         with self.connect() as db:
             rows = db.execute(
@@ -141,6 +147,8 @@ class Store:
             raise PermissionError
         if principal.role != "admin" and scope == "admin":
             raise PermissionError
+        effective_date = date.fromisoformat(effective_date).isoformat() if effective_date is not None else None
+        expires_on = date.fromisoformat(expires_on).isoformat() if expires_on is not None else None
         digest = sha256(raw).hexdigest()
         with self.connect(write=True) as db:
             if document is not None:
@@ -165,14 +173,18 @@ class Store:
             if effective_date and expires_on and effective_date >= expires_on:
                 raise ValueError("The expiry date must follow the effective date.")
             duplicate = db.execute(
-                """SELECT d.id, d.current FROM documents d
+                """SELECT d.id, d.current, dates.effective_date, dates.expires_on FROM documents d
                    JOIN versions v ON v.document = d.id AND v.number = d.current
+                   LEFT JOIN evidence_dates dates ON dates.document = d.id AND dates.version = v.number
                    WHERE d.tenant = ? AND v.digest = ? AND d.scope = ? AND d.id <> ?""",
                 (principal.tenant, digest, scope, document or ""),
             ).fetchone()
             if duplicate:
                 if document is not None:
                     raise Conflict("These bytes already exist under this access scope.")
+                if ((effective_date is not None and effective_date != duplicate["effective_date"])
+                        or (expires_on is not None and expires_on != duplicate["expires_on"])):
+                    raise Conflict("Replace the existing document version to change its policy dates.")
                 return {"id": duplicate["id"], "version": duplicate["current"], "duplicate": True}
             version = (expected or 0) + 1
             if document is None:

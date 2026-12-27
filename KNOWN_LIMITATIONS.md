@@ -13,3 +13,5 @@
 ## Evidence pilot scope
 
 The agent evidence contract uses the existing SQLite tenant and document-role boundary. A verified snapshot establishes current visibility and source identity for curated categories. It gives no automatic assurance of factual or operational correctness. Competing eligible records are flagged by category and general-purpose semantic conflict detection remains unverified. [Evidence setup and limits](docs/AGENT_EVIDENCE.md)
+
+The release review found open dependency advisories for the retained ChromaDB and orjson versions. ChromaDB supports the legacy vector-store entry point. orjson also supports inherited LangGraph and LangSmith dependencies. A trial orjson upgrade still reported the existing findings plus an additional one. Have the security owner decide whether to accept these dependencies for the isolated pilot and resolve or isolate the affected packages before a hosted release. [ChromaDB advisory](https://osv.dev/vulnerability/PYSEC-2026-311) · [orjson advisory](https://osv.dev/vulnerability/PYSEC-2026-4403)

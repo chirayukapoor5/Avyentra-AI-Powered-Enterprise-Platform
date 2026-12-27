@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import json
 import os
+from tempfile import NamedTemporaryFile
 
 from .ingest import chunk, extract
 from .store import Principal, Store
@@ -34,13 +35,44 @@ def demo_corpus():
     return result
 
 
+def provision_reader(store, tenant, key_file, *, rotate=False):
+    principal = Principal(tenant, "incident-evidence-reader", "reader")
+    key_file.parent.mkdir(parents=True, exist_ok=True)
+    lock = key_file.with_name(key_file.name + ".lock")
+    with lock.open("xb"):
+        pass
+    try:
+        previous = key_file.read_text(encoding="utf-8").strip() if key_file.exists() else ""
+        if previous and not rotate:
+            return
+        token = store.issue(principal, 24)
+        temporary = None
+        try:
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=key_file.parent, delete=False) as handle:
+                temporary = Path(handle.name)
+                handle.write(token)
+            os.replace(temporary, key_file)
+        except OSError:
+            store.revoke_token(principal, token)
+            raise
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+        if previous:
+            store.revoke_token(principal, previous)
+    finally:
+        lock.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", default=os.environ.get("AVYENTRA_DB", ".workspace/knowledge.db"))
     parser.add_argument("--tenant", default="local-evidence")
     parser.add_argument("--key-file", type=Path)
     parser.add_argument("--corpus-json", type=Path)
-    parser.add_argument("--withhold-ownership", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--withhold-ownership", action="store_true")
+    modes.add_argument("--rotate-reader", action="store_true", help="Replace the reader credential without reseeding")
     args = parser.parse_args()
     store = Store(args.database)
     if args.withhold_ownership:
@@ -56,13 +88,14 @@ def main():
         print("Checkout ownership is now restricted.")
         return
     if not args.key_file:
-        parser.error("--key-file is required when seeding an incident workspace")
+        parser.error("--key-file is required to provision the incident reader")
+    if args.rotate_reader:
+        provision_reader(store, args.tenant, args.key_file, rotate=True)
+        print("Checkout reader credential replaced.")
+        return
     corpus = json.loads(args.corpus_json.read_text(encoding="utf-8")) if args.corpus_json else demo_corpus()
     records = seed(store, args.tenant, corpus)
-    if not args.key_file.exists():
-        args.key_file.parent.mkdir(parents=True, exist_ok=True)
-        with os.fdopen(os.open(args.key_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as key:
-            key.write(store.issue(Principal(args.tenant, "incident-evidence-reader", "reader"), 24))
+    provision_reader(store, args.tenant, args.key_file)
     print(json.dumps(records))
 
 
