@@ -1,4 +1,6 @@
-# Avyentra Knowledge Workspace
+# Avyentra — Enterprise Knowledge and Evidence Layer for AI Agents
+
+Avyentra retrieves excerpts from company records, identifies exact document versions and checks whether those records are still current and accessible. Agents can use five read-only HTTP and MCP tools to retrieve and verify evidence before taking an action. Humans can use the existing knowledge workspace to find and inspect the same sources. [Evidence architecture, API and MCP](docs/AGENT_EVIDENCE.md) · [AgentShield incident pilot](https://github.com/chirayukapoor5/agentshield/blob/codex/evidence-bound-incidents/docs/EVIDENCE_INCIDENT_DEMO.md)
 
 Avyentra lets employees ask questions about company procedures and check the source for each answer. An employee can find where to get a temporary badge, see the relevant policy excerpt, and open the original document. Access is limited to the organization and documents associated with the employee’s account.
 
@@ -121,7 +123,7 @@ These measurements cover the workspace benchmark. The inherited OpenAI-backed pi
 ## Five-minute demo after setup
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-workspace.txt
 python -m app.knowledge.cli demo
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```

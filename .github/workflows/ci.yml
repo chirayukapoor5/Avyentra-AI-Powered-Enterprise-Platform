@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-workspace.txt -r requirements-mcp.txt pytest
       - run: python -m compileall -q app evaluation main.py legacy_main.py
       - run: python -c "from main import app; print(app.title, app.version)"
       - run: python -m pytest tests -q
@@ -39,6 +39,7 @@ jobs:
           docker run --detach --rm --name avyentra-ci --publish 127.0.0.1:8000:8000 avyentra:ci
           trap 'docker stop avyentra-ci' EXIT
           curl --retry 12 --retry-all-errors --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8000/health
+          docker exec avyentra-ci python -c "from importlib.util import find_spec; assert all(find_spec(name) is None for name in ('chromadb', 'orjson'))"
           docker exec avyentra-ci python -m app.knowledge.cli demo > /dev/null
 
   deploy-to-render:

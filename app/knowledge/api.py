@@ -1,5 +1,6 @@
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from datetime import date
 from hashlib import sha256
 import json
 import logging
@@ -19,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
 from app.knowledge.answer import OpenAISelector, answer_question
+from app.knowledge.evidence_api import evidence_router
 from app.knowledge.fallback import FALLBACK_CONFIRM_MIN_SCORE, PRIMARY_MIN_SCORE, VerifiedSemanticFallback
 from app.knowledge.ingest import InvalidDocument, MAX_UPLOAD_BYTES, chunk, extract
 from app.knowledge.models import CrossEncoder, MiniLM
@@ -235,6 +237,8 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         request.state.token_digest = digest
         return principal
 
+    app.include_router(evidence_router(identity))
+
     def require_role(principal: Principal, *roles: str):
         if principal.role not in roles:
             raise HTTPException(403, "You do not have permission for this action.")
@@ -304,12 +308,15 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         request: Request, filename: Annotated[str, Query(min_length=1, max_length=180)],
         category: Category = "general", scope: Scope = "all",
         size: int = Query(105, ge=30, le=220), overlap: int = Query(18, ge=0, le=219),
+        effective_date: date | None = None, expires_on: date | None = None,
         principal: Principal = Depends(identity),
     ):
         require_role(principal, "admin" if scope == "admin" else "editor", "admin")
         raw = await receive(request)
         return await run_in_threadpool(
             save, request.app.state.store, principal, filename, raw, category, scope, size, overlap,
+            effective_date=effective_date.isoformat() if effective_date else None,
+            expires_on=expires_on.isoformat() if expires_on else None,
         )
 
     @app.put("/api/documents/{document}", response_model=WriteResult)
@@ -317,6 +324,7 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         document: DocumentId, request: Request, filename: Annotated[str, Query(min_length=1, max_length=180)],
         expected: Annotated[int, Query(ge=1)], category: Category = "general", scope: Scope = "all",
         size: int = Query(105, ge=30, le=220), overlap: int = Query(18, ge=0, le=219),
+        effective_date: date | None = None, expires_on: date | None = None,
         principal: Principal = Depends(identity),
     ):
         require_role(principal, "editor", "admin")
@@ -330,6 +338,8 @@ def create_app(database=None, *, requests_per_minute=60) -> FastAPI:
         return await run_in_threadpool(
             save, store, principal, filename, raw, category, scope, size, overlap,
             document=document, expected=expected,
+            effective_date=effective_date.isoformat() if effective_date else None,
+            expires_on=expires_on.isoformat() if expires_on else None,
         )
 
     @app.patch("/api/documents/{document}/metadata", response_model=WriteResult)

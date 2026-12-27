@@ -59,7 +59,7 @@ class Ranker:
     def ordered(scores):
         return sorted(range(len(scores)), key=lambda index: (-scores[index], index))
 
-    def sparse(self, query: str) -> list[int]:
+    def sparse_scores(self, query: str) -> list[float]:
         words = set(terms(query))
         scores = []
         for count, length in zip(self.counts, self.lengths, strict=True):
@@ -68,6 +68,10 @@ class Ranker:
                 self.idf[word] * 2.2 * count[word] / (count[word] + norm)
                 for word in words if word in count
             ))
+        return scores
+
+    def sparse(self, query: str) -> list[int]:
+        scores = self.sparse_scores(query)
         return [index for index in self.ordered(scores) if scores[index] > 0]
 
     def dense(self, query: str) -> list[int]:
@@ -75,6 +79,9 @@ class Ranker:
         return self.ordered(self.vectors @ self.embedder.query(query))
 
     def search(self, query: str, mode: str = "sparse", k: int = 5) -> list[Evidence]:
+        return [self.corpus[index] for index, _, _ in self.scored(query, mode, k)]
+
+    def scored(self, query: str, mode: str, k: int) -> list[tuple[int, float, str]]:
         if mode not in MODES or k < 1:
             raise ValueError("Unknown retrieval method or invalid k.")
         if not self.corpus or not terms(query):
@@ -82,10 +89,16 @@ class Ranker:
         if mode == "exact":
             phrase = re.sub(r"\s+", " ", query.casefold()).strip(" ?.!")
             order = [index for index, item in enumerate(self.corpus) if phrase in item.text.casefold()]
+            return [(index, 1.0, "exact phrase match") for index in order[:k]]
         elif mode == "sparse":
-            order = self.sparse(query)
+            scores = self.sparse_scores(query)
+            return [(index, scores[index], "BM25 lexical relevance")
+                    for index in self.ordered(scores) if scores[index] > 0][:k]
         elif mode == "dense":
-            order = self.dense(query)
+            self.prepare_dense()
+            scores = self.vectors @ self.embedder.query(query)
+            return [(index, float(scores[index]), "embedding dot-product similarity")
+                    for index in self.ordered(scores)[:k]]
         else:
             depth = max(k * 2, 10)
             weights = Counter()
@@ -98,5 +111,6 @@ class Ranker:
                     raise ValueError("Reranking needs a cross-encoder model.")
                 candidates = order[:depth]
                 scores = self.reranker.scores(query, [self.passage_text(self.corpus[i]) for i in candidates])
-                order = [candidates[i] for i in self.ordered(scores)]
-        return [self.corpus[index] for index in order[:k]]
+                return [(candidates[i], float(scores[i]), "cross-encoder relevance score")
+                        for i in self.ordered(scores)[:k]]
+        return [(index, weights[index], "reciprocal rank fusion score") for index in order[:k]]

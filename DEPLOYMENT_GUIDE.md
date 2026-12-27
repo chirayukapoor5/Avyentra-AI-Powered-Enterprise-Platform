@@ -1,11 +1,13 @@
 # Deployment guide
 
+The HTTP and MCP evidence tools use the same local service and versioned store. See the [evidence guide](docs/AGENT_EVIDENCE.md) for a dedicated reader capability, the fictional Checkout corpus, and an incident integration.
+
 ## Local Python
 
 Use Python 3.12. Install the existing pinned dependencies and start the credential-free workspace.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-workspace.txt
 python -m app.knowledge.cli demo
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
@@ -62,7 +64,7 @@ Download the models for the semantic cascade with `python -m evaluation.fetch_mo
 
 Use `AVYENTRA_SHADOW_POLICY=verified_nli` with `AVYENTRA_SHADOW_VERIFIER_DIR` pointing to a pinned DeBERTa directory to run the NLI comparison in shadow. `AVYENTRA_SHADOW_NLI_INPUT` defaults to `question`. Set it to `declarative` with a TinyRoBERTa directory in `AVYENTRA_SHADOW_READER_DIR` to use span-filled claims. `AVYENTRA_SHADOW_NLI_SCORE` defaults to `margin` and also accepts `entailment`. The FP32 replay used `AVYENTRA_SHADOW_VERIFIER_MIN_SCORE=0.11920292202211755`. [Model downloads and benchmark](NLI_VERIFIER_BENCHMARK.md)
 
-The inherited prototype still starts with `python -m uvicorn legacy_main:app --host 127.0.0.1 --port 8000` using its original OpenAI configuration. Serve its frontend separately on port 5500 and use synthetic data. Avoid running it alongside the workspace on the same port.
+Install `requirements.txt` in a separate environment for the inherited prototype and start it with `python -m uvicorn legacy_main:app --host 127.0.0.1 --port 8000` using its original OpenAI configuration. Serve its frontend separately on port 5500 and use synthetic data. Keep that environment isolated while the legacy dependencies have open advisories. For a legacy Docker image, build with `--build-arg AVYENTRA_REQUIREMENTS=requirements.txt` and set `legacy_main:app` as the Uvicorn entry point.
 
 ## Azure preparation
 

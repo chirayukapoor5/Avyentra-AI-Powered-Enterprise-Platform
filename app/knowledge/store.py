@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -58,6 +59,12 @@ class Store:
                 db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
             elif version != 1:
                 raise RuntimeError(f"Unsupported workspace database schema: {version}")
+            db.execute("""CREATE TABLE IF NOT EXISTS evidence_dates (
+                document TEXT NOT NULL, version INTEGER NOT NULL,
+                effective_date TEXT, expires_on TEXT,
+                PRIMARY KEY (document, version),
+                FOREIGN KEY (document, version) REFERENCES versions(document, number) ON DELETE CASCADE
+            )""")
 
     @contextmanager
     def connect(self, *, write=False, snapshot=False):
@@ -101,6 +108,11 @@ class Store:
                 "DELETE FROM tokens WHERE tenant = ? AND username = ?", (tenant, username)
             ).rowcount
 
+    def revoke_token(self, principal: Principal, token: str) -> None:
+        with self.connect(write=True) as db:
+            db.execute("DELETE FROM tokens WHERE digest = ? AND tenant = ? AND username = ? AND role = ?",
+                       (sha256(token.encode()).hexdigest(), principal.tenant, principal.user, principal.role))
+
     def list_documents(self, principal: Principal) -> list[dict]:
         with self.connect() as db:
             rows = db.execute(
@@ -129,11 +141,14 @@ class Store:
         self, principal: Principal, filename: str, raw: bytes, category: str, scope: str,
         passages: list[Passage], size: int, overlap: int, *,
         document: str | None = None, expected: int | None = None, reindex: bool = False,
+        effective_date: str | None = None, expires_on: str | None = None,
     ) -> dict:
         if principal.role not in ("editor", "admin") or scope not in SCOPES:
             raise PermissionError
         if principal.role != "admin" and scope == "admin":
             raise PermissionError
+        effective_date = date.fromisoformat(effective_date).isoformat() if effective_date is not None else None
+        expires_on = date.fromisoformat(expires_on).isoformat() if expires_on is not None else None
         digest = sha256(raw).hexdigest()
         with self.connect(write=True) as db:
             if document is not None:
@@ -147,17 +162,29 @@ class Store:
                     raise KeyError(document)
                 if expected != current["current"]:
                     raise Conflict("The document changed. Refresh and retry.")
-                if not reindex and tuple(current)[1:] == (scope, digest, filename, category, size, overlap):
+                dates = db.execute("SELECT effective_date, expires_on FROM evidence_dates WHERE document = ? AND version = ?",
+                                   (document, expected)).fetchone()
+                old_dates = tuple(dates) if dates else (None, None)
+                effective_date = effective_date or old_dates[0]
+                expires_on = expires_on or old_dates[1]
+                if (not reindex and tuple(current)[1:] == (scope, digest, filename, category, size, overlap)
+                        and old_dates == (effective_date, expires_on)):
                     return {"id": document, "version": expected, "duplicate": True}
+            if effective_date and expires_on and effective_date >= expires_on:
+                raise ValueError("The expiry date must follow the effective date.")
             duplicate = db.execute(
-                """SELECT d.id, d.current FROM documents d
+                """SELECT d.id, d.current, dates.effective_date, dates.expires_on FROM documents d
                    JOIN versions v ON v.document = d.id AND v.number = d.current
+                   LEFT JOIN evidence_dates dates ON dates.document = d.id AND dates.version = v.number
                    WHERE d.tenant = ? AND v.digest = ? AND d.scope = ? AND d.id <> ?""",
                 (principal.tenant, digest, scope, document or ""),
             ).fetchone()
             if duplicate:
                 if document is not None:
                     raise Conflict("These bytes already exist under this access scope.")
+                if ((effective_date is not None and effective_date != duplicate["effective_date"])
+                        or (expires_on is not None and expires_on != duplicate["expires_on"])):
+                    raise Conflict("Replace the existing document version to change its policy dates.")
                 return {"id": duplicate["id"], "version": duplicate["current"], "duplicate": True}
             version = (expected or 0) + 1
             if document is None:
@@ -169,6 +196,9 @@ class Store:
                 "INSERT INTO versions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (document, version, filename, digest, raw, category, size, overlap, int(time.time())),
             )
+            if effective_date or expires_on:
+                db.execute("INSERT INTO evidence_dates VALUES (?, ?, ?, ?)",
+                           (document, version, effective_date, expires_on))
             db.executemany(
                 "INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?)",
                 [(document, version, position, item.text, item.section, item.page)
@@ -202,6 +232,37 @@ class Store:
                 (*principal.scope_parameters, category, category),
             )
             return [Evidence(*row) for row in rows]
+
+    @contextmanager
+    def evidence_snapshot(self, principal, digest):
+        with self.connect(snapshot=True) as db:
+            row = db.execute("SELECT tenant, username, role FROM tokens WHERE digest = ? AND expires > ?",
+                             (digest, int(time.time()))).fetchone()
+            if not row or Principal(*row) != principal:
+                raise PermissionError
+            yield db
+
+    @staticmethod
+    def evidence_rows(db, principal, *, category=None, document=None, version=None, after_position=0, limit):
+        return db.execute(
+            f"""SELECT d.id, d.current, v.number, v.filename, v.category, c.position,
+                       substr(c.text, 1, 4096) AS text, length(c.text) AS text_length,
+                       substr(c.section, 1, 300) AS section, c.page,
+                       dates.effective_date, dates.expires_on
+                FROM documents d JOIN versions v ON v.document = d.id AND v.number = coalesce(?, d.current)
+                JOIN chunks c ON c.document = d.id AND c.version = v.number
+                LEFT JOIN evidence_dates dates ON dates.document = d.id AND dates.version = v.number
+                WHERE d.tenant = ? AND {VISIBLE} AND (v.number = d.current OR ? = 'admin')
+                  AND (? IS NULL OR v.category = ?) AND (? IS NULL OR d.id = ?) AND c.position > ?
+                ORDER BY v.filename, d.id, c.position LIMIT ?""",
+            (version, *principal.scope_parameters, principal.role,
+             category, category, document, document, after_position, limit),
+        ).fetchall()
+
+    @staticmethod
+    def to_evidence(row):
+        return Evidence(row["id"], row["number"], row["position"], row["filename"],
+                        row["category"], row["text"], row["section"], row["page"])
 
     @staticmethod
     def record(db, principal: Principal, action: str, detail: dict):

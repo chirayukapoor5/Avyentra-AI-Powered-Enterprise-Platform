@@ -9,3 +9,9 @@
 - The benchmark uses a small, mostly synthetic English corpus with shared documents across splits. Held-out questions exercise fixed methods but do not validate new document domains, multilingual data, semantic entailment, real customer outcomes, population-level security or load.
 - Logs and model usage are local and structured; there is no observability collector, centralized alerting, export pipeline or append-only external audit store. Raw documents, source versions and history require an operator-managed retention and backup policy.
 - Provider measurements cover one small local model. Hosted OpenAI and the inherited provider-backed experience require credentials and separate live evaluation. Production SSO, private networks, managed backup and cloud deployment remain unverified.
+
+## Evidence pilot scope
+
+The agent evidence contract uses the existing SQLite tenant and document-role boundary. A verified snapshot establishes current visibility and source identity for curated categories. It gives no automatic assurance of factual or operational correctness. Competing eligible records are flagged by category and general-purpose semantic conflict detection remains unverified. [Evidence setup and limits](docs/AGENT_EVIDENCE.md)
+
+The workspace dependency profile and default Docker image exclude ChromaDB and orjson. Both packages remain in the opt-in legacy prototype profile, which has open dependency advisories and is intended for isolated experiments. Review those dependencies before deploying the legacy prototype. [ChromaDB advisory](https://osv.dev/vulnerability/PYSEC-2026-311) · [orjson advisory](https://osv.dev/vulnerability/PYSEC-2026-4403)

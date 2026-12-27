@@ -1,0 +1,12 @@
+# Workspace, evidence API, and optional CPU and OpenAI-compatible inference.
+-c requirements.txt
+fastapi
+httpx
+numpy
+onnxruntime
+openai
+pypdf
+python-docx
+snowballstemmer
+tokenizers
+uvicorn[standard]
