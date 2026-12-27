@@ -1,5 +1,7 @@
 # Deployment guide
 
+The HTTP and MCP evidence tools use the same local service and versioned store. See the [evidence guide](docs/AGENT_EVIDENCE.md) for a dedicated reader capability, the fictional Checkout corpus, and an incident integration.
+
 ## Local Python
 
 Use Python 3.12. Install the existing pinned dependencies and start the credential-free workspace.
