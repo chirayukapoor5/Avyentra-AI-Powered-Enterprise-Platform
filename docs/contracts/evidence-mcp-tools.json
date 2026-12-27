@@ -1,0 +1,1106 @@
+{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "Avyentra Evidence",
+      "version": ""
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "private",
+  "tools": [
+    {
+      "name": "search_knowledge",
+      "description": "Rank authorized passages for a query.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Query",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Category"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "exact",
+                  "sparse",
+                  "dense",
+                  "hybrid",
+                  "rerank"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mode"
+          },
+          "limit": {
+            "default": 5,
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "Search"
+      },
+      "outputSchema": {
+        "$defs": {
+          "Passage": {
+            "properties": {
+              "reference": {
+                "$ref": "#/$defs/Reference"
+              },
+              "source": {
+                "title": "Source",
+                "type": "string"
+              },
+              "category": {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "title": "Category",
+                "type": "string"
+              },
+              "section": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Section"
+              },
+              "page": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Page"
+              },
+              "excerpt": {
+                "title": "Excerpt",
+                "type": "string"
+              },
+              "excerpt_truncated": {
+                "title": "Excerpt Truncated",
+                "type": "boolean"
+              },
+              "effective_date": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Effective Date"
+              },
+              "expires_on": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires On"
+              },
+              "retrieval_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retrieval Score"
+              },
+              "score_meaning": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Score Meaning"
+              },
+              "status": {
+                "enum": [
+                  "available",
+                  "candidate",
+                  "stale",
+                  "conflict",
+                  "missing_or_inaccessible",
+                  "too_broad"
+                ],
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference",
+              "source",
+              "category",
+              "section",
+              "page",
+              "excerpt",
+              "excerpt_truncated",
+              "effective_date",
+              "expires_on",
+              "status"
+            ],
+            "title": "Passage",
+            "type": "object"
+          },
+          "Reference": {
+            "properties": {
+              "document_id": {
+                "pattern": "^[a-f0-9]{32}$",
+                "title": "Document Id",
+                "type": "string"
+              },
+              "version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Version",
+                "type": "integer"
+              },
+              "position": {
+                "title": "Position",
+                "type": "integer"
+              },
+              "excerpt_sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Excerpt Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_id",
+              "version",
+              "position",
+              "excerpt_sha256"
+            ],
+            "title": "Reference",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "trace_id": {
+            "format": "uuid",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "candidate",
+              "stale",
+              "conflict",
+              "missing_or_inaccessible",
+              "too_broad"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/$defs/Passage"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "next_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Position"
+          }
+        },
+        "required": [
+          "trace_id",
+          "status",
+          "passages"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_document",
+      "description": "Read passages from the current authorized document.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "after_position": {
+            "default": 0,
+            "maximum": 2147483647,
+            "minimum": 0,
+            "title": "After Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "Document"
+      },
+      "outputSchema": {
+        "$defs": {
+          "Passage": {
+            "properties": {
+              "reference": {
+                "$ref": "#/$defs/Reference"
+              },
+              "source": {
+                "title": "Source",
+                "type": "string"
+              },
+              "category": {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "title": "Category",
+                "type": "string"
+              },
+              "section": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Section"
+              },
+              "page": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Page"
+              },
+              "excerpt": {
+                "title": "Excerpt",
+                "type": "string"
+              },
+              "excerpt_truncated": {
+                "title": "Excerpt Truncated",
+                "type": "boolean"
+              },
+              "effective_date": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Effective Date"
+              },
+              "expires_on": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires On"
+              },
+              "retrieval_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retrieval Score"
+              },
+              "score_meaning": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Score Meaning"
+              },
+              "status": {
+                "enum": [
+                  "available",
+                  "candidate",
+                  "stale",
+                  "conflict",
+                  "missing_or_inaccessible",
+                  "too_broad"
+                ],
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference",
+              "source",
+              "category",
+              "section",
+              "page",
+              "excerpt",
+              "excerpt_truncated",
+              "effective_date",
+              "expires_on",
+              "status"
+            ],
+            "title": "Passage",
+            "type": "object"
+          },
+          "Reference": {
+            "properties": {
+              "document_id": {
+                "pattern": "^[a-f0-9]{32}$",
+                "title": "Document Id",
+                "type": "string"
+              },
+              "version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Version",
+                "type": "integer"
+              },
+              "position": {
+                "title": "Position",
+                "type": "integer"
+              },
+              "excerpt_sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Excerpt Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_id",
+              "version",
+              "position",
+              "excerpt_sha256"
+            ],
+            "title": "Reference",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "trace_id": {
+            "format": "uuid",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "candidate",
+              "stale",
+              "conflict",
+              "missing_or_inaccessible",
+              "too_broad"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/$defs/Passage"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "next_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Position"
+          }
+        },
+        "required": [
+          "trace_id",
+          "status",
+          "passages"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_policy",
+      "description": "Read a snapshot of named policy categories.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "pattern": "^[a-z0-9-]{1,40}$",
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Categories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "title": "Policy"
+      },
+      "outputSchema": {
+        "$defs": {
+          "Group": {
+            "properties": {
+              "category": {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "title": "Category",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "available",
+                  "candidate",
+                  "stale",
+                  "conflict",
+                  "missing_or_inaccessible",
+                  "too_broad"
+                ],
+                "title": "Status",
+                "type": "string"
+              },
+              "passages": {
+                "items": {
+                  "$ref": "#/$defs/Passage"
+                },
+                "title": "Passages",
+                "type": "array"
+              }
+            },
+            "required": [
+              "category",
+              "status",
+              "passages"
+            ],
+            "title": "Group",
+            "type": "object"
+          },
+          "Passage": {
+            "properties": {
+              "reference": {
+                "$ref": "#/$defs/Reference"
+              },
+              "source": {
+                "title": "Source",
+                "type": "string"
+              },
+              "category": {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "title": "Category",
+                "type": "string"
+              },
+              "section": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Section"
+              },
+              "page": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Page"
+              },
+              "excerpt": {
+                "title": "Excerpt",
+                "type": "string"
+              },
+              "excerpt_truncated": {
+                "title": "Excerpt Truncated",
+                "type": "boolean"
+              },
+              "effective_date": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Effective Date"
+              },
+              "expires_on": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires On"
+              },
+              "retrieval_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retrieval Score"
+              },
+              "score_meaning": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Score Meaning"
+              },
+              "status": {
+                "enum": [
+                  "available",
+                  "candidate",
+                  "stale",
+                  "conflict",
+                  "missing_or_inaccessible",
+                  "too_broad"
+                ],
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference",
+              "source",
+              "category",
+              "section",
+              "page",
+              "excerpt",
+              "excerpt_truncated",
+              "effective_date",
+              "expires_on",
+              "status"
+            ],
+            "title": "Passage",
+            "type": "object"
+          },
+          "Reference": {
+            "properties": {
+              "document_id": {
+                "pattern": "^[a-f0-9]{32}$",
+                "title": "Document Id",
+                "type": "string"
+              },
+              "version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Version",
+                "type": "integer"
+              },
+              "position": {
+                "title": "Position",
+                "type": "integer"
+              },
+              "excerpt_sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Excerpt Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_id",
+              "version",
+              "position",
+              "excerpt_sha256"
+            ],
+            "title": "Reference",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "trace_id": {
+            "format": "uuid",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "reader",
+              "editor",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "snapshot": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Snapshot",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/$defs/Group"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "trace_id",
+          "tenant",
+          "role",
+          "snapshot",
+          "groups"
+        ],
+        "title": "Bundle",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_document_version",
+      "description": "Read passages from an authorized version.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "after_position": {
+            "default": 0,
+            "maximum": 2147483647,
+            "minimum": 0,
+            "title": "After Position",
+            "type": "integer"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id",
+          "version"
+        ],
+        "title": "DocumentVersion"
+      },
+      "outputSchema": {
+        "$defs": {
+          "Passage": {
+            "properties": {
+              "reference": {
+                "$ref": "#/$defs/Reference"
+              },
+              "source": {
+                "title": "Source",
+                "type": "string"
+              },
+              "category": {
+                "pattern": "^[a-z0-9-]{1,40}$",
+                "title": "Category",
+                "type": "string"
+              },
+              "section": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Section"
+              },
+              "page": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Page"
+              },
+              "excerpt": {
+                "title": "Excerpt",
+                "type": "string"
+              },
+              "excerpt_truncated": {
+                "title": "Excerpt Truncated",
+                "type": "boolean"
+              },
+              "effective_date": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Effective Date"
+              },
+              "expires_on": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires On"
+              },
+              "retrieval_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retrieval Score"
+              },
+              "score_meaning": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Score Meaning"
+              },
+              "status": {
+                "enum": [
+                  "available",
+                  "candidate",
+                  "stale",
+                  "conflict",
+                  "missing_or_inaccessible",
+                  "too_broad"
+                ],
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference",
+              "source",
+              "category",
+              "section",
+              "page",
+              "excerpt",
+              "excerpt_truncated",
+              "effective_date",
+              "expires_on",
+              "status"
+            ],
+            "title": "Passage",
+            "type": "object"
+          },
+          "Reference": {
+            "properties": {
+              "document_id": {
+                "pattern": "^[a-f0-9]{32}$",
+                "title": "Document Id",
+                "type": "string"
+              },
+              "version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Version",
+                "type": "integer"
+              },
+              "position": {
+                "title": "Position",
+                "type": "integer"
+              },
+              "excerpt_sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Excerpt Sha256",
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_id",
+              "version",
+              "position",
+              "excerpt_sha256"
+            ],
+            "title": "Reference",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "trace_id": {
+            "format": "uuid",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "candidate",
+              "stale",
+              "conflict",
+              "missing_or_inaccessible",
+              "too_broad"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/$defs/Passage"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "next_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Position"
+          }
+        },
+        "required": [
+          "trace_id",
+          "status",
+          "passages"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "verify_evidence",
+      "description": "Recheck access, status and identity of a policy snapshot.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "pattern": "^[a-z0-9-]{1,40}$",
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Categories",
+            "type": "array"
+          },
+          "snapshot": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Snapshot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categories",
+          "snapshot"
+        ],
+        "title": "Verify"
+      },
+      "outputSchema": {
+        "properties": {
+          "trace_id": {
+            "format": "uuid",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "reader",
+              "editor",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "current_snapshot": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Current Snapshot",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "statuses": {
+            "additionalProperties": {
+              "enum": [
+                "available",
+                "candidate",
+                "stale",
+                "conflict",
+                "missing_or_inaccessible",
+                "too_broad"
+              ],
+              "type": "string"
+            },
+            "title": "Statuses",
+            "type": "object"
+          }
+        },
+        "required": [
+          "trace_id",
+          "tenant",
+          "role",
+          "current_snapshot",
+          "verified",
+          "statuses"
+        ],
+        "title": "Verification",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "resultType": "complete"
+}
