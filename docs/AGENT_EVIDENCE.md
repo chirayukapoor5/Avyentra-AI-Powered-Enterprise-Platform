@@ -20,7 +20,7 @@ flowchart LR
 
 From the repository root, `docker compose up --build -d` runs the existing workspace and evidence API. Configure a workspace, ingest documents, and issue a reader token using the [deployment guide](../DEPLOYMENT_GUIDE.md). Use `/docs` for interactive discovery or `/openapi.json` for machine clients. A ready-to-use incident corpus lives in [examples/incident-corpus](../examples/incident-corpus).
 
-For a local Python pilot, install the pinned `requirements.txt`, set a dedicated `AVYENTRA_DB` path, and run these commands with that same environment:
+For a local Python pilot, install `requirements-workspace.txt`, set a dedicated `AVYENTRA_DB` path, and run these commands with that same environment:
 
 ```powershell
 python -m app.knowledge.incident_seed --key-file .workspace/incident-reader.key

@@ -2,9 +2,10 @@ FROM python:3.12-slim
 
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 AVYENTRA_DB=/workspace/state/knowledge.db
-COPY requirements.txt .
+ARG AVYENTRA_REQUIREMENTS=requirements-workspace.txt
+COPY requirements.txt requirements-workspace.txt ./
 RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1 \
-    && python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip install --no-cache-dir -r "$AVYENTRA_REQUIREMENTS" \
     && groupadd --system avyentra \
     && useradd --system --gid avyentra avyentra \
     && install -d -o avyentra -g avyentra /workspace/state

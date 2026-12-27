@@ -123,7 +123,7 @@ These measurements cover the workspace benchmark. The inherited OpenAI-backed pi
 ## Five-minute demo after setup
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-workspace.txt
 python -m app.knowledge.cli demo
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
