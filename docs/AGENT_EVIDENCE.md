@@ -56,4 +56,4 @@ The adapter lists the same five tool names with typed input and structured outpu
 
 ## Scope and limitations
 
-This pilot uses existing tenant and per-document role scopes. Version and excerpt verification establish provenance of stored evidence. Operators are responsible for document authenticity, curated categories and internal approval. Raw content, credentials and queries are kept out of evidence telemetry. The optional reranker and models are still available in the existing application. The agent integration uses CPU BM25 and curated evidence slots. [Security](../SECURITY.md) · [Known limitations](../KNOWN_LIMITATIONS.md)
+This pilot uses existing tenant and per-document role scopes. Version and excerpt verification establish provenance of stored evidence. Operators are responsible for document authenticity, curated categories and internal approval. Raw content, credentials and queries are kept out of evidence telemetry. The search tool defaults to CPU BM25 and supports the optional retrieval models. The Checkout integration requests the four curated evidence slots directly. [Security](../SECURITY.md) · [Known limitations](../KNOWN_LIMITATIONS.md)
